@@ -1,0 +1,5 @@
+.DS_Store
+# 手元の参考資料は入れない
+captures/
+analysis-*/
+*.zip
