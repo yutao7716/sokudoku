@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const src = html.slice(html.indexOf("/* ===== コースを組む"), html.indexOf("/* ===== コースを組むおわり"));
-const A = new Function(src + "return{EST,CAT,TIMES,plan,adjust,learn,modeOf,needOf,restsAt,catOf}")();
+const A = new Function(src + "return{EST,CAT,TIMES,plan,adjust,learn,modeOf,needOf,restsAt,catOf,KYU,kyuOf,kyuTalk}")();
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const log = (...v) => v.map(ok => ({ ok: !!ok }));
 assert.equal(A.modeOf([]), "mid"); assert.equal(A.modeOf(log(1, 1, 1, 1, 0)), "up"); assert.equal(A.modeOf(log(1, 0, 0, 1, 0)), "und");
@@ -41,4 +41,14 @@ const share = (mode, cats) => { let n = 0, t = 0; const l = log(...(mode == "up"
 const a = share("up", ["see", "read"]), b = share("und", ["see", "read"]), c = share("up", ["und"]), d = share("und", ["und"]);
 console.log(`見る・読む ${(a * 100).toFixed()}% → ${(b * 100).toFixed()}%、中身 ${(c * 100).toFixed()}% → ${(d * 100).toFixed()}%（よく読める → 苦手）`);
 assert.ok(a > b + 0.1 && d > c + 0.1);
+/* ふかよみ級 */
+const sp = (...v) => v.map(([c, ok]) => ({ c, ok: !!ok })), three = c => sp([c, 1], [c, 1], [c, 1]);
+assert.equal(A.kyuTalk([]).have, -1);
+assert.match(A.kyuTalk(sp([400, 1], [420, 1])).text, /あと1回/);
+let q = A.kyuTalk(three(320)); assert.equal(q.have, 1); assert.equal(q.star, 0); assert.match(q.text, /★1まで、あと30文字.*8級までは、あと130/);
+q = A.kyuTalk(three(410), 1); assert.equal(q.star, 2); assert.match(q.text, /あと40文字\/分はやくなると、8級/);
+q = A.kyuTalk(sp([500, 1], [900, 0], [520, 1], [900, 0], [510, 1])); assert.equal(q.have, -1, "中身がわからない速さは級にならない"); assert.match(q.text, /あと\d回/);
+assert.equal(A.kyuTalk(three(200), 5).have, 5, "一度もらった級は下がらない");
+assert.equal(A.kyuTalk(three(2400)).have, 9);
+A.KYU.forEach((t, i) => i && assert.ok(t > A.KYU[i - 1]));
 console.log("すべて通りました");

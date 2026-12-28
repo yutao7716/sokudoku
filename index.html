@@ -132,6 +132,7 @@ h1:focus,h2:focus{outline:none}
 .res table{margin:18px auto 0;border-collapse:collapse;text-align:left}.res td{padding:7px 16px;border-bottom:2px solid #8fcfd9}.res td+td{font-weight:900;text-align:right}
 .hero .times{padding:0;justify-content:flex-start;margin-bottom:14px}
 .steps{columns:2;margin:12px 0 18px;padding-left:1.6em;font-weight:700}.steps li{break-inside:avoid;margin-bottom:4px}.why{color:#a3300f;font-weight:700}
+.kyu{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:12px 0;padding:10px 16px;border-radius:16px;background:#fff;color:var(--ink);font-weight:700}.kyu b{font-size:24px;font-weight:900}.res>strong{display:block;font-size:24px;color:var(--coral2)}.res .kyu{justify-content:center}
 </style>
 <main id="app"></main>
 <script>
@@ -290,6 +291,9 @@ if(!S.g){S.g={low:ONE(),mid:{...ONE(),depth:S.depth||0,best:S.best||{}}};if(!S.g
 }
 load();
 const my=()=>{const o=S.g[S.gr||'mid'];o.stat||={};return o};/* 学年ごとのきろく */
+/* 級を調べて、上がっていたら残す */
+const kyuNow=()=>{const o=my(),old=o.kyu??-1,t=kyuTalk(logs(),old);if(t.have>old){o.kyu=t.have;save()}return{...t,up:t.have>old,old}};
+const kyuBox=(q=kyuNow())=>`<div class="kyu">${q.have>=0?`<b>ふかよみ級 ${kyuName(q.have)}${'★'.repeat(q.star)}</b>`:''}<span>${q.text}</span></div>`;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,moved:undefined}))}catch{}};
 /* きろくと速さは、文章の学年ごとに分ける。前の版のきろくは3・4年用として読む */
 const low=()=>S.gr=='low',logs=()=>S.log.filter(x=>(x.g||'mid')==(S.gr||'mid'));
@@ -299,7 +303,7 @@ const len=t=>t.replace(/\s/g,'').length;
 const base=()=>{const d=low()?300:500,L=logs().filter(x=>x.ok).slice(-3).map(x=>x.c).sort((a,b)=>a-b);return L.length?Math.min(1500,Math.max(200,Math.round(L[L.length>>1]/100)*100)):d};
 const dkey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 /* 1・2年のときは、まだ習わない漢字の言葉をひらがなにする */
-const YOMI=[['合言葉','あいことば'],['家族','家ぞく'],['参加','さんか'],['競え','きそえ'],['1位','1い'],['位','い'],['登録','とうろく'],['決め','きめ'],['送','おく'],['待','ま'],['電波','でんぱ'],['使','つか'],['練習する','れんしゅうする'],['本名','ほんみょう'],['残','のこ'],['5つ続けて','5つ つづけて'],['だけ練習','だけ れんしゅう'],['読む練習','読む れんしゅう'],['見る練習','見る れんしゅう'],['頭の練習','頭の れんしゅう'],['短文チェック','みじかい文'],['一番','いちばん'],['仲間はずれ','なかまはずれ'],['全体','ぜんたい'],['全部','ぜんぶ'],['文ぼう具','文ぼうぐ'],['台所の物','だいどころ'],['動か','うごか'],['問題','もんだい'],['問','もん'],['場所','ばしょ'],['文章','ぶんしょう'],['最後','さいご'],['横','よこ'],['次','つぎ'],['流','なが'],['深','ふか'],['物語','ものがたり'],['短文','みじかい文'],['秒','びょう'],['約','やく'],['結果','けっか'],['続','つづ'],['緑','みどり'],['練習','れんしゅう'],['言葉','ことば'],['記号','きごう'],['追','お'],['速','はや'],['進','すす'],['順','じゅん'],['消','け'],['急','いそ'],['感','かん'],['終','お'],['選','えら'],['始','はじ'],['番目','ばんめ'],['度','ど'],['目的','めあて'],['別','べつ'],['指','ゆび'],['重','おも'],['倍','ばい'],['育','そだ'],['助','たす'],['旅','たび']];
+const YOMI=[['合言葉','あいことば'],['級','きゅう'],['中身','なかみ'],['合かく','ごうかく'],['家族','家ぞく'],['参加','さんか'],['競え','きそえ'],['1位','1い'],['位','い'],['登録','とうろく'],['決め','きめ'],['送','おく'],['待','ま'],['電波','でんぱ'],['使','つか'],['練習する','れんしゅうする'],['本名','ほんみょう'],['残','のこ'],['5つ続けて','5つ つづけて'],['だけ練習','だけ れんしゅう'],['読む練習','読む れんしゅう'],['見る練習','見る れんしゅう'],['頭の練習','頭の れんしゅう'],['短文チェック','みじかい文'],['一番','いちばん'],['仲間はずれ','なかまはずれ'],['全体','ぜんたい'],['全部','ぜんぶ'],['文ぼう具','文ぼうぐ'],['台所の物','だいどころ'],['動か','うごか'],['問題','もんだい'],['問','もん'],['場所','ばしょ'],['文章','ぶんしょう'],['最後','さいご'],['横','よこ'],['次','つぎ'],['流','なが'],['深','ふか'],['物語','ものがたり'],['短文','みじかい文'],['秒','びょう'],['約','やく'],['結果','けっか'],['続','つづ'],['緑','みどり'],['練習','れんしゅう'],['言葉','ことば'],['記号','きごう'],['追','お'],['速','はや'],['進','すす'],['順','じゅん'],['消','け'],['急','いそ'],['感','かん'],['終','お'],['選','えら'],['始','はじ'],['番目','ばんめ'],['度','ど'],['目的','めあて'],['別','べつ'],['指','ゆび'],['重','おも'],['倍','ばい'],['育','そだ'],['助','たす'],['旅','たび']];
 const YRE=new RegExp(YOMI.map(y=>y[0]).join('|'),'g'),YM=Object.fromEntries(YOMI),yomi=t=>t.replace(YRE,m=>YM[m]);
 const easy=n=>{if(n.nodeType==3){const t=yomi(n.data);if(t!==n.data)n.data=t}else if(n.nodeName!='H1'&&!n.dataset?.raw)n.childNodes.forEach(easy)};
 const easyMO=new MutationObserver(L=>{if(low())for(const m of L)m.addedNodes.forEach(easy)});easyMO.observe(app,{childList:true,subtree:true});
@@ -438,6 +442,32 @@ function learn(st,id,dur,score,now=Date.now()){
  x.t=Math.round(x.n?x.t*.7+dur*.3:(EST[id]+dur)/2);
  if(score!=null)x.a=+(x.a==null?score:x.a*.6+score*.4).toFixed(2);
  x.n++;x.last=now;st[id]=x}
+/* ふかよみ級: 10級から1級まで。数字は、その級に必要な読む速さ（文字/分）。
+   日本速読解力協会が公開している「算定読書速度目安」を参考にした、このアプリだけのめやす（検定の認定ではない） */
+const KYU=[0,300,450,600,900,1000,1200,1500,2000,2300];
+const kyuName=i=>(10-i)+'級';
+/* 級の間が広いので、3つに区切って★にする */
+const starAt=(n,k)=>Math.round((KYU[n-1]+(KYU[n]-KYU[n-1])*k/3)/10)*10;
+/* 速さ: 中身の問題にせいかいした、新しい3回のまん中。中身: 新しい5回のうち8割以上せいかい */
+function kyuOf(log){
+ const good=log.filter(x=>x.ok).slice(-3).map(x=>x.c).sort((a,b)=>a-b);
+ if(good.length<3)return{need:3-good.length};
+ const c=good[1],ratio=L=>{const l=L.slice(-5);return l.filter(x=>x.ok).length/l.length},ok=ratio(log)>=.8;
+ const bySpeed=KYU.findLastIndex(t=>c>=t);let more=0;
+ if(!ok){const L=[...log];while(ratio(L)<.8){L.push({ok:true});more++}}
+ return{c,ok,more,i:ok?bySpeed:-1,bySpeed}
+}
+/* 今の級（もらった中でいちばん上）と、★と、次の目ひょうまでの声かけ */
+function kyuTalk(log,best){
+ const k=kyuOf(log),have=Math.max(best??-1,k.i??-1);
+ if(k.need)return{have,star:0,text:`中身の問題にあと${k.need}回せいかいすると、級がわかります。`};
+ if(have>=KYU.length-1)return{have,star:0,text:'いちばん上の級です。中身がわかる読み方を、つづけましょう。'};
+ const n=have+1,gap=KYU[n]-k.c;
+ if(have<0||gap<=0)return{have,star:0,text:`速さは${kyuName(Math.max(n,k.bySpeed))}にとどいています。中身の問題にあと${k.more}回つづけてせいかいすると、合かくです。`};
+ const star=k.ok?[1,2].filter(j=>k.c>=starAt(n,j)).length:0,next=star<2?starAt(n,star+1):KYU[n];
+ const goal=next<KYU[n]?`★${star+1}まで、あと${next-k.c}文字/分。${kyuName(n)}までは、あと${gap}文字/分。`:`あと${gap}文字/分はやくなると、${kyuName(n)}です。`;
+ return{have,star,text:`いつもの速さは${k.c}文字/分。${goal}`}
+}
 /* ===== コースを組むおわり ===== */
 /* ===== はじめての人 ===== */
 function first(){
@@ -451,7 +481,9 @@ function home(){
 <section class="band rank" id="rank" hidden></section>
 <section class="band drills"><div class="set"><div class="seg" role="group" aria-label="文章の学年"><span>文章</span>${[['low','1・2年'],['mid','3・4年']].map(([k,n])=>`<button data-gr="${k}" aria-pressed="${S.gr==k}">${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="文字の大きさ"><span>文字</span>${['小','中','大'].map((n,k)=>`<button data-fs="${k}" aria-pressed="${S.fs==k}">${n}</button>`).join('')}</div></div><h2>一つだけ練習する</h2>${GROUP.map(g=>`<h3>${g[0]}</h3><ul>${g[1].map(id=>{const i=D.findIndex(d=>d.id==id),d=D[i];return`<li><button data-i="${i}">${ICON[id]}<b>${d.n}</b><small>${d.s}</small></button></li>`}).join('')}</ul>`).join('')}</section>
 <section class="band log"><div class="row"><h2>読む速さのきろく（${low()?'1・2年':'3・4年'}の文章）</h2><div class="nums"><span>もぐった深さ <b>${my().depth}</b> m</span>${L.length?`<span>一番新しい速さ <b>${L.at(-1).c}</b> 文字/分</span>`:''}</div></div>
+${kyuBox()}
 <div class="week" role="img" aria-label="この1週間に練習した回数">${[6,5,4,3,2,1,0].map(k=>{const d=new Date();d.setDate(d.getDate()-k);const n=my().days[dkey(d)]||0;return`<span class="${n?'did':''}"><i>${n||''}</i>${k?'日月火水木金土'[d.getDay()]:'今日'}</span>`}).join('')}<small>この1週間に練習した回数</small></div>
+<p class="note">ふかよみ級は、このアプリだけのめやすです。けんていでもらう級とは、べつのものです。</p>
 ${L.length?`<svg id="chart" role="img" aria-label="読む速さのグラフ"></svg><p>●は中身の問題にせいかい、○はまちがい。新しい20回分です。</p><button id="wipe">この学年のきろくを消す</button>`:`<p>「速さしらべ」をすると、ここに読む速さのグラフができます。</p>`}</section>`);
  $('#start').onclick=preview;
  app.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{S.min=+b.dataset.min;save();home()});
@@ -518,13 +550,13 @@ function ask({q,opts,good,pic,tries=1,done}){
   $('#say').innerHTML=`<b>${ok?'せいかい！':'ざんねん。緑のわくがせいかいです。'}</b><button class="go">結果を見る</button>`;
   $('#say button').onclick=()=>done(ok?n:0)});
 }
-function result(i,{big,m,rows=[],stars,note,score=null,again='もう一回',ev={}}){
+function result(i,{big,m,rows=[],stars,note,extra='',score=null,again='もう一回',ev={}}){
  const id=D[i].id,dur=Math.min((performance.now()-began)/1000,EST[id]*2.5);/* 画面をはなれていた時間で、計画がくずれないようにする */learn(my().stat,id,dur,score);
  if(course){course.spent+=dur;course.since+=dur;course.q.push({score,c:ev.c})}
  record({game:D[i].id,m,...ev});
  my().depth+=m;const day=dkey(new Date());my().days[day]=(my().days[day]||0)+1;save();if(course){course.m+=m;course.rows.push([D[i].n,m])}
  const star=on=>`<svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 39l30-3z" fill="${on?'#ffc53d':'#fff'}" stroke="#0a2c3c" stroke-width="5" stroke-linejoin="round"/></svg>`;
- show(`<section class="page"><div class="res"><h2>${D[i].n}</h2>${stars?`<div role="img" aria-label="星${stars}つ">${[1,2,3].map(k=>star(k<=stars)).join('')}</div>`:''}<div class="big">${big??m+'<small> m もぐった</small>'}</div>${note?`<p>${note}</p>`:''}<p class="myrank" id="myrank" aria-live="polite"></p><table>${rows.map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join('')}${big?`<tr><td>もぐった深さ<td>${m} m`:''}</table>
+ show(`<section class="page"><div class="res"><h2>${D[i].n}</h2>${stars?`<div role="img" aria-label="星${stars}つ">${[1,2,3].map(k=>star(k<=stars)).join('')}</div>`:''}<div class="big">${big??m+'<small> m もぐった</small>'}</div>${note?`<p>${note}</p>`:''}${extra}<p class="myrank" id="myrank" aria-live="polite"></p><table>${rows.map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join('')}${big?`<tr><td>もぐった深さ<td>${m} m`:''}</table>
 <div class="row"><button class="go" id="nx">${course?(course.k<course.list.length-1?'次へ':'まとめを見る'):'ホームへ'}</button><button class="sub" id="ag">${again}</button>${course?'<button class="sub" id="quit">ここで終わる</button>':''}</div></div></section>`);
  $('#nx').onclick=()=>next(i);if(course)$('#quit').onclick=home;
  $('#ag').onclick=()=>{began=performance.now();if(course){course.m-=m;course.rows.pop();course.q.pop()}GAME[D[i].id](i)};
@@ -556,7 +588,7 @@ function summary(){
  const rows=[['決めた時間',mins(c.sec)],['かかった時間',mins(c.spent)]];
  if(pc!=null)rows.push(['せいかいのわりあい',pc+'%']);
  if(sp.length>1)rows.push(['読む速さ（はじめ→あと）',`${sp[0].c} → ${sp.at(-1).c} 文字/分`]);
- show(`<section class="page"><div class="res">${art('くじら','c')}<h2>おかえりなさい！</h2><div class="big">${c.m}<small> m もぐった</small></div><table>${rows.map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join('')}</table><p><b>次のコース:</b> ${NOTE[modeOf(logs())]}</p><table>${c.rows.map(r=>`<tr><td>${r[0]}<td>${r[1]} m`).join('')}</table><div class="row"><button class="go" id="h">ホームへ</button></div></div></section>`);
+ show(`<section class="page"><div class="res">${art('くじら','c')}<h2>おかえりなさい！</h2><div class="big">${c.m}<small> m もぐった</small></div><table>${rows.map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join('')}</table>${kyuBox()}<p><b>次のコース:</b> ${NOTE[modeOf(logs())]}</p><table>${c.rows.map(r=>`<tr><td>${r[0]}<td>${r[1]} m`).join('')}</table><div class="row"><button class="go" id="h">ホームへ</button></div></div></section>`);
  $('#h').onclick=home;
 }
 function rest(){
@@ -613,10 +645,11 @@ speed(i){
  play(i,{html:`<div class="read"><p>${x.t}</p></div>`,tap(t){
   if(t<1000)return;stop();
   const n=len(x.t),c=Math.round(n/t*60000);my().last=[...my().last,k].slice(-4);save();
-  if(c>(low()?2000:3000)){show(`<section class="page"><div class="res">${art('たこ','c')}<h2>速すぎるみたい</h2><p>まちがえてさわったかもしれません。別の文章で、もう一度はかりましょう。</p><div class="row"><button class="go" id="g">もう一度はかる</button></div></div></section>`);$('#g').onclick=()=>GAME.speed(i);return}
+  if(c>3000){show(`<section class="page"><div class="res">${art('たこ','c')}<h2>速すぎるみたい</h2><p>まちがえてさわったかもしれません。別の文章で、もう一度はかりましょう。</p><div class="row"><button class="go" id="g">もう一度はかる</button></div></div></section>`);$('#g').onclick=()=>GAME.speed(i);return}
   ask({q:x.q,opts:x.a,good:x.a[0],done(ok){
-   const p=logs().at(-1),st=1+(ok?1:0)+(ok&&(!p||c>=p.c*.9)?1:0);S.log.push({d:Date.now(),c,ok:!!ok,g:S.gr});S.log=S.log.slice(-300);
-   result(i,{big:c+'<small> 文字/分</small>',score:ok?1:0,m:ok?200:100,stars:st,ev:{c,ok:!!ok},again:'別の文章ではかる',note:ok?'中身もしっかり読めました。':'次は、少しゆっくりでもだいじょうぶ。中身がわかることが大切です。',rows:[['文字数',n+' 文字'],['かかった時間',(t/1000).toFixed(1)+' 秒'],...(p?[['前回',p.c+' 文字/分']]:[])]})}})}});
+   const p=logs().at(-1),st=1+(ok?1:0)+(ok&&(!p||c>=p.c*.9)?1:0);const was=kyuNow();S.log.push({d:Date.now(),c,ok:!!ok,g:S.gr});S.log=S.log.slice(-300);const q=kyuNow();
+   const cheer=q.have>was.have?`<strong>${was.have<0?'級がきまりました。':'級が上がりました！'}${kyuName(q.have)}です。</strong>`:q.have==was.have&&q.star>was.star?'<strong>★がふえました！</strong>':'';
+   result(i,{extra:cheer+kyuBox(q),big:c+'<small> 文字/分</small>',score:ok?1:0,m:ok?200:100,stars:st,ev:{c,ok:!!ok},again:'別の文章ではかる',note:ok?'中身もしっかり読めました。':'次は、少しゆっくりでもだいじょうぶ。中身がわかることが大切です。',rows:[['文字数',n+' 文字'],['かかった時間',(t/1000).toFixed(1)+' 秒'],...(p?[['前回',p.c+' 文字/分']]:[])]})}})}});
 },
 jump(i){
  const N=T.jump.sec*1000/T.jump.step,P=[...Array(N)].map((_,k)=>k<32?[6+88*k/31,k%2?92:8]:k<64?[k%2?94:6,8+84*(k-32)/31]:k%2?[94-88*(k-64)/36,92]:[6+88*(k-64)/36,8]);
