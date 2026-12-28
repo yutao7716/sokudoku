@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const src = html.slice(html.indexOf("/* ===== コースを組む"), html.indexOf("/* ===== コースを組むおわり"));
-const A = new Function(src + "return{EST,CAT,TIMES,plan,adjust,learn,modeOf,needOf,restsAt,catOf,KYU,kyuOf,kyuTalk,EXK,exName,exScore,exGrade}")();
+const A = new Function(src + "return{EST,CAT,TIMES,plan,adjust,learn,modeOf,needOf,restsAt,catOf,KYU,kyuOf,kyuTalk,EXK,exName,exScore,exGrade,exOrder,weakOf,pickCheck,tallyTo,SKILL}")();
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const log = (...v) => v.map(ok => ({ ok: !!ok }));
 assert.equal(A.modeOf([]), "mid"); assert.equal(A.modeOf(log(1, 1, 1, 1, 0)), "up"); assert.equal(A.modeOf(log(1, 0, 0, 1, 0)), "und");
@@ -52,10 +52,38 @@ assert.equal(A.kyuTalk(three(200), 5).have, 5, "一度もらった級は下が�
 assert.equal(A.kyuTalk(three(2400)).have, 9);
 A.KYU.forEach((t, i) => i && assert.ok(t > A.KYU[i - 1]));
 /* 級だめし */
-const full = { o: 4, c: 5, f: 4, m: 1 }; assert.equal(A.exScore(full), 100);
+const full = { k: { sa: 3, ko: 2, tsu: 4, ka: 3, ma: 2 }, w: true }; assert.equal(A.exScore(full), 100);
+assert.deepEqual([[0, 1, 2, 3], [1, 0, 2, 3], [3, 2, 1, 0]].map(A.exOrder), [2, 1, 0]);
 const part = (sec, score) => ({ chars: 2700, sec, score });
 let g = A.exGrade([part(540, 90), part(540, 80)]); assert.equal(g.v, 300); assert.equal(A.exName(g.i), "6級"); assert.equal(g.pass, 2); assert.match(g.next, /あと50文字\/分.*5級.*2分35秒/);
 g = A.exGrade([part(540, 70), part(540, 60)]); assert.equal(g.pass, 1); assert.match(g.next, /あと30点/);
 g = A.exGrade([part(60, 50), part(60, 60)]); assert.equal(g.i, -1, "速くても点が低ければ級は出ない");
 assert.equal(A.exName(A.exGrade([part(900, 100), part(900, 100)]).i), "8級"); assert.equal(A.EXK.length, 15); assert.equal(A.exName(14), "5だん");
+/* 読み方の5分類: 教材がそろっているか */
+const lit = (from, to) => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from)));
+const EXAM = new Function(lit("const EXAM={", "/* ===== 道具") + "return EXAM")(), LOW = new Function(lit("const LOW=", "const MID=") + "return LOW")(), MID = new Function(lit("const MID=", "const e2=") + "return MID")();
+for (const L of Object.values(EXAM)) for (const x of L) {
+  const n = { sa: 0, ko: 0, tsu: 2, ka: 0, ma: 0 }; x.q.forEach(q => { n[q[0]]++; assert.equal(new Set(q[2]).size, 4, q[1]); });
+  assert.deepEqual(n, { sa: 3, ko: 2, tsu: 4, ka: 3, ma: 2 }, x.t); assert.ok(x.p.join("").replace(/\s/g, "").length >= 2000, x.t);
+  /* 正しい答えだけが長いと、読まなくても当たる */
+  const longest = x.q.filter(q => q[2].slice(1).every(o => o.replace(/\s/g, "").length < q[2][0].replace(/\s/g, "").length)).length;
+  console.log(x.t, "正答だけが一番長い問題", longest, "/ 12"); assert.ok(longest <= 5, x.t);
+}
+for (const B of [LOW.check, MID.check]) for (const x of B) for (const [k, q, a] of [[x.k, x.q, x.a], x.r]) { assert.ok(A.SKILL[k], q); assert.equal(new Set(a).size, 5, q); }
+/* 苦手の見つけ方 */
+const z = (ok, n = 20) => Array.from({ length: n }, (_, i) => i < ok ? 1 : 0);
+assert.equal(A.weakOf({}), null); assert.equal(A.weakOf({ sa: z(18), ka: z(1, 8), tsu: z(18) }), null, "数が足りないうちは決めない");
+assert.equal(A.weakOf({ sa: z(18), ka: z(8), tsu: z(16) }), "ka"); assert.equal(A.weakOf({ sa: z(10), ka: z(10), tsu: z(10) }), null, "全部同じなら苦手とは言わない");
+/* 分類ごとに正答率を決めた子に20回やらせて、苦手が見つかり、その問題がふえるか */
+for (const [g, B] of [["low", LOW.check], ["mid", MID.check]]) for (const target of ["ka", "ma", "ko", "tsu", null]) {
+  let found = 0, share = [0, 0];
+  for (let kid = 0; kid < 40; kid++) { const sk = {}, cv = {}; let ck = [], hit = 0;
+    for (let d = 0; d < 40; d++) { const Q = A.pickCheck({ items: B, ck, seen: cv, sk, rnd }); assert.equal(new Set(Q.map(x => x.i)).size, 7);
+      for (const x of Q) { cv[x.i] = x.v; A.tallyTo(sk, x.k, rnd() < (x.k == target ? .3 : target ? .85 : .75)); if (d >= 20) { share[1]++; if (x.k == target) share[0]++; } }
+      ck = [...ck, ...Q.map(x => x.i)].slice(-28); if (d >= 20 && (target ? A.weakOf(sk) == target : A.weakOf(sk))) hit++; }
+    if (hit >= 10) found++; }
+  if (!target) { console.log(g, `苦手のない子（全部75%）をまちがって苦手とした ${found}/40人`); assert.ok(found <= 6); continue; }
+  console.log(g, A.SKILL[target], "が苦手な子", `見つかった ${found}/40人  出題 ${(share[0] / share[1] * 100).toFixed()}%`); assert.ok(found >= 30, g + target);
+}
+const p1 = A.plan({ stat: {}, log: log(1, 1, 1, 1, 1), sec: 900, sk: { sa: z(8), ka: z(18), tsu: z(18) }, rnd }); assert.equal(p1.weak, "sa"); assert.ok(p1.list.includes("check") && p1.f < 1);
 console.log("すべて通りました");
