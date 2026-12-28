@@ -3,3 +3,6 @@
 captures/
 analysis-*/
 *.zip
+node_modules/
+.wrangler/
+.dev.vars

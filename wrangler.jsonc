@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sokudoku",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-22",
+  // 公開するのは index.html だけ（.assetsignore で、ほかのファイルを外している）
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "RANKING", "class_name": "Ranking" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ranking"] }]
+  // シークレット（Cloudflare の画面で設定する）: FAMILY_KEY = 家族の合言葉（8文字以上）
+}
