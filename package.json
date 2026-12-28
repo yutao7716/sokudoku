@@ -2,6 +2,6 @@
   "name": "sokudoku",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy", "test": "node test/ranking.mjs" },
+  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy", "test": "node test/plan.mjs && node test/ranking.mjs", "test:plan": "node test/plan.mjs" },
   "devDependencies": { "wrangler": "^4.177.0" }
 }

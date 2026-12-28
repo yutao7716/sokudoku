@@ -23,6 +23,8 @@ button:focus-visible{outline:4px solid #ffc53d;outline-offset:3px}
 .sub{background:#fff;font-weight:700;border-radius:99px;padding:10px 24px;min-height:48px;box-shadow:0 0 0 2px var(--ink) inset}
 .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero .times{padding:0;justify-content:flex-start;margin-bottom:14px}
+.steps{columns:2;margin:12px 0 18px;padding-left:1.6em;font-weight:700}.steps li{break-inside:avoid;margin-bottom:4px}.why{color:#a3300f;font-weight:700}
 </style></head><body>
 <style>
 .hero{position:relative;height:clamp(330px,52vh,520px);background:var(--sky);overflow:hidden}
@@ -128,6 +130,8 @@ h1:focus,h2:focus{outline:none}
 .big{font-size:clamp(56px,11vw,104px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.big small{font-size:.3em}
 .res svg.star{width:58px;height:58px}.res .c{height:130px}
 .res table{margin:18px auto 0;border-collapse:collapse;text-align:left}.res td{padding:7px 16px;border-bottom:2px solid #8fcfd9}.res td+td{font-weight:900;text-align:right}
+.hero .times{padding:0;justify-content:flex-start;margin-bottom:14px}
+.steps{columns:2;margin:12px 0 18px;padding-left:1.6em;font-weight:700}.steps li{break-inside:avoid;margin-bottom:4px}.why{color:#a3300f;font-weight:700}
 </style>
 <main id="app"></main>
 <script>
@@ -276,8 +280,8 @@ let F={key:'',me:null,q:[]};try{F={...F,...JSON.parse(localStorage.getItem('fuka
 const saveF=()=>{try{localStorage.setItem('fukayomi-family',JSON.stringify(F))}catch{}};
 const keyOf=me=>'fukayomi-v1'+(me?':'+me.id:'');
 let KEY=keyOf(F.me);
-const ONE=()=>({depth:0,best:{},days:{},last:[],ck:[],ox:-1});
-const NEW=()=>({log:[],pos:0,pos2:0,lv:20,gr:null,fs:0,g:null});
+const ONE=()=>({depth:0,best:{},days:{},last:[],ck:[],ox:-1,stat:{}});
+const NEW=()=>({log:[],pos:0,pos2:0,lv:20,min:10,gr:null,fs:0,g:null});
 let S;
 function load(){
 S=NEW();
@@ -285,7 +289,7 @@ try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 if(!S.g){S.g={low:ONE(),mid:{...ONE(),depth:S.depth||0,best:S.best||{}}};if(!S.gr&&(S.log.length||S.depth))S.gr='mid'}
 }
 load();
-const my=()=>S.g[S.gr||'mid'];/* 学年ごとのきろく */
+const my=()=>{const o=S.g[S.gr||'mid'];o.stat||={};return o};/* 学年ごとのきろく */
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,moved:undefined}))}catch{}};
 /* きろくと速さは、文章の学年ごとに分ける。前の版のきろくは3・4年用として読む */
 const low=()=>S.gr=='low',logs=()=>S.log.filter(x=>(x.g||'mid')==(S.gr||'mid'));
@@ -301,7 +305,7 @@ const easy=n=>{if(n.nodeType==3){const t=yomi(n.data);if(t!==n.data)n.data=t}els
 const easyMO=new MutationObserver(L=>{if(low())for(const m of L)m.addedNodes.forEach(easy)});easyMO.observe(app,{childList:true,subtree:true});
 /* 画面が変わった直後の連打で、次の画面のボタンを押さないようにする */
 let shown=0;app.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-shown<350){e.stopPropagation();e.preventDefault()}},true);
-let run=null,course=null,pace=base(),chartRO=null;
+let run=null,began=0,course=null,pace=base(),chartRO=null;
 const show=h=>{stop();app.className=low()?'low':'';app.style.setProperty('--fs',[1,1.2,1.4][S.fs]);chartRO?.disconnect();app.innerHTML=h;app.scrollTop=0;shown=performance.now();const f=app.querySelector('h1,h2');if(f&&S.moved){f.tabIndex=-1;f.focus({preventScroll:true})}S.moved=true};
 const stop=()=>{if(run){cancelAnimationFrame(run.raf);run=null}};
 /* ===== 家族ランキング ===== */
@@ -379,6 +383,62 @@ function famMenu(){
  $('#sw').onclick=async()=>{try{await sync();R=await call('state');who()}catch(x){msg(why(x))}};
  $('#rm').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.y){b.dataset.y=1;b.textContent='もう一度おすと、ぬけます';msg('ランキングのきろくは消えます。このホームで見られるきろくは残ります。');return}
   try{await call('members/'+F.me.id,'DELETE');F.q=F.q.filter(x=>x.who!=F.me.id);const k=keyOf(F.me);try{localStorage.setItem('fukayomi-v1',localStorage.getItem(k)||'{}')}catch{}leave();home()}catch(x){msg(why(x))}}}
+/* ===== コースを組む（ここから「コースを組むおわり」までは、試験でも読みこむ） ===== */
+/* はじめの見つもり（秒。せつめいと答える時間をふくむ）。練習するたびに、本人の実際の時間に近づく */
+const EST={speed:50,jump:50,ring:50,trace:75,words:55,tri:80,sides:45,page:45,miss:60,rule:75,cards:60,bub:45,check:150,ox:135,more:80,face:55};
+const CAT={see:['jump','ring','words','tri'],read:['trace','sides','page'],und:['check','ox'],head:['more','miss','rule','face','cards','bub']};
+/* 中身の問題のできぐあいで、時間の分け方と読む速さを変える */
+const MODE={up:{see:.35,read:.35,und:.1,head:.2,f:1.1},mid:{see:.3,read:.3,und:.2,head:.2,f:1},und:{see:.25,read:.15,und:.4,head:.2,f:.85}};
+const REST=20,EVERY=270,TIMES=[5,10,15,20];
+const catOf=id=>Object.keys(CAT).find(c=>CAT[c].includes(id));
+const estOf=(st,id)=>st[id]?.t||EST[id];
+/* 休けいは、約4分半つづけたところで入れる。のこりが少ないときは入れない */
+function restsAt(ids,st,since=0){const at=[];let w=since,left=ids.reduce((a,id)=>a+estOf(st,id),0);ids.forEach((id,i)=>{const t=estOf(st,id);w+=t;left-=t;if(w>=EVERY&&left>60){at.push(i);w=0}});return at}
+const needOf=(ids,st,since)=>ids.reduce((a,id)=>a+estOf(st,id),0)+restsAt(ids,st,since).length*REST;
+const modeOf=log=>{const L=log.slice(-5);if(L.length<3)return'mid';const r=L.filter(x=>x.ok).length/L.length;return r>=.8?'up':r<.6?'und':'mid'};
+/* 苦手なもの、しばらくしていないものを先にえらぶ */
+function prio(st,id,now,rnd){const x=st[id],a=x?.a??.5,days=x?.last?Math.min(7,(now-x.last)/864e5):7;return .5*(1-a)+.35*days/7+.15*rnd()}
+function plan({stat:st,log,sec,now=Date.now(),rnd=Math.random}){
+ const mode=modeOf(log),M=MODE[mode],two=sec>=540,end=two?['speed']:[];
+ const pick={see:[],read:[],und:[],head:[]},used={see:0,read:0,und:0,head:0},count={};
+ const all=()=>['speed',...pick.see,...pick.read,...end,...pick.und,...pick.head];
+ const budget=sec-estOf(st,'speed')*(two?2:1)-Math.floor(sec/(EVERY+40))*REST;
+ const key=Object.fromEntries(Object.values(CAT).flat().map(id=>[id,prio(st,id,now,rnd)]));
+ for(;;){
+  const room=sec+20-needOf(all(),st);
+  /* 同じ練習は、ほかに入るものがなくなるまで2回入れない */
+  let C=[];for(let n=1;n<=3&&!C.length;n++)C=Object.values(CAT).flat().filter(id=>(count[id]||0)<n&&estOf(st,id)<=room);
+  if(!C.length)break;
+  const cat=[...new Set(C.map(catOf))].sort((a,b)=>(M[b]*budget-used[b])-(M[a]*budget-used[a]))[0];
+  const id=C.filter(x=>catOf(x)==cat).sort((a,b)=>(count[a]||0)-(count[b]||0)||key[b]-key[a])[0];
+  pick[cat].push(id);used[cat]+=estOf(st,id);count[id]=(count[id]||0)+1}
+ /* 順番: 速さをはかる → 見る練習と読む練習を交代で → もう一度はかる → 中身 → 頭。おわりは得意なもの */
+ const mixed=[];for(let i=0;i<Math.max(pick.see.length,pick.read.length);i++)for(const c of['see','read'])if(pick[c][i])mixed.push(pick[c][i]);
+ /* 2回入るものは、間をあける */
+ const spread=(L,f)=>{const n={};return L.map(id=>({id,r:n[id]=(n[id]||0)+1})).sort((a,b)=>a.r-b.r||f(a.id)-f(b.id)).map(x=>x.id)};
+ pick.und=spread(pick.und,()=>0);pick.head=spread(pick.head,id=>st[id]?.a??.5);
+ return{mode,f:M.f,list:['speed',...mixed,...end,...pick.und,...pick.head]}
+}
+/* コースの途中で、のこり時間と成績に合わせて、この先を組み直す。done はおわった数 */
+function adjust({list,done,spent,since,sec,stat:st,miss,now=Date.now(),rnd=Math.random}){
+ const head=list.slice(0,done),tail=list.slice(done),left=sec-spent,need=()=>needOf(tail,st,since);let why='';
+ /* はじめの速さしらべで中身をまちがえたら、読む練習を1つ、中身の練習にかえる */
+ if(miss&&!tail.some(id=>catOf(id)=='und')){const k=tail.findIndex(id=>catOf(id)=='read');if(k>=0){tail.splice(k,1);tail.push('check');why='und'}}
+ while(need()>left+60){
+  const k=['head','see','read','und'].map(c=>tail.findLastIndex(id=>catOf(id)==c)).find(k=>k>=0);
+  if(k==null)break;tail.splice(k,1);why='short'}
+ if(!why&&done<list.length&&need()<left-90){
+  const id=Object.values(CAT).flat().filter(x=>!head.includes(x)&&!tail.includes(x)&&estOf(st,x)<=left-need()).sort((a,b)=>prio(st,b,now,rnd)-prio(st,a,now,rnd))[0];
+  if(id){tail.push(id);why='long'}}
+ return{list:[...head,...tail],why}
+}
+/* 1回分の結果を、その練習のきろくに足す。score は 0〜1（正解のない練習は null） */
+function learn(st,id,dur,score,now=Date.now()){
+ const x=st[id]||{n:0};dur=Math.min(Math.max(dur,10),EST[id]*2.5);
+ x.t=Math.round(x.n?x.t*.7+dur*.3:(EST[id]+dur)/2);
+ if(score!=null)x.a=+(x.a==null?score:x.a*.6+score*.4).toFixed(2);
+ x.n++;x.last=now;st[id]=x}
+/* ===== コースを組むおわり ===== */
 /* ===== はじめての人 ===== */
 function first(){
  S.gr=null;show(`<section class="page"><div class="res">${art('かに','c')}<h2>だれが 読みますか？</h2><p>文の むずかしさが かわります。あとで ホームで かえられます。</p><div class="row"><button class="go" data-first="low">1・2年生</button><button class="go" data-first="mid">3・4年生</button></div></div></section>`);
@@ -387,14 +447,14 @@ function first(){
 /* ===== ホーム ===== */
 function home(){
  course=null;const L=logs();
- show(`<section class="hero">${SCENE}<div><h1>ふかよみ号</h1><p>速く読む。深くわかる。</p><button class="go" id="start">5つ続けてもぐる<small>5〜6分・休けいあり</small></button><p style="margin-top:16px"><button class="sub" id="long">長くもぐる（13回・約15分）</button></p></div></section>
+ show(`<section class="hero">${SCENE}<div><h1>ふかよみ号</h1><p>速く読む。深くわかる。</p><div class="seg times" role="group" aria-label="コースの長さ">${TIMES.map(n=>`<button data-min="${n}" aria-pressed="${n==S.min}">${n}分</button>`).join('')}</div><button class="go" id="start">きょうのコースでもぐる<small>${S.min}分・休けいあり</small></button></div></section>
 <section class="band rank" id="rank" hidden></section>
 <section class="band drills"><div class="set"><div class="seg" role="group" aria-label="文章の学年"><span>文章</span>${[['low','1・2年'],['mid','3・4年']].map(([k,n])=>`<button data-gr="${k}" aria-pressed="${S.gr==k}">${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="文字の大きさ"><span>文字</span>${['小','中','大'].map((n,k)=>`<button data-fs="${k}" aria-pressed="${S.fs==k}">${n}</button>`).join('')}</div></div><h2>一つだけ練習する</h2>${GROUP.map(g=>`<h3>${g[0]}</h3><ul>${g[1].map(id=>{const i=D.findIndex(d=>d.id==id),d=D[i];return`<li><button data-i="${i}">${ICON[id]}<b>${d.n}</b><small>${d.s}</small></button></li>`}).join('')}</ul>`).join('')}</section>
 <section class="band log"><div class="row"><h2>読む速さのきろく（${low()?'1・2年':'3・4年'}の文章）</h2><div class="nums"><span>もぐった深さ <b>${my().depth}</b> m</span>${L.length?`<span>一番新しい速さ <b>${L.at(-1).c}</b> 文字/分</span>`:''}</div></div>
 <div class="week" role="img" aria-label="この1週間に練習した回数">${[6,5,4,3,2,1,0].map(k=>{const d=new Date();d.setDate(d.getDate()-k);const n=my().days[dkey(d)]||0;return`<span class="${n?'did':''}"><i>${n||''}</i>${k?'日月火水木金土'[d.getDay()]:'今日'}</span>`}).join('')}<small>この1週間に練習した回数</small></div>
 ${L.length?`<svg id="chart" role="img" aria-label="読む速さのグラフ"></svg><p>●は中身の問題にせいかい、○はまちがい。新しい20回分です。</p><button id="wipe">この学年のきろくを消す</button>`:`<p>「速さしらべ」をすると、ここに読む速さのグラフができます。</p>`}</section>`);
- const go=(ids,rest)=>{course={list:ids.map(id=>D.findIndex(d=>d.id==id)),k:0,rest,m:0,rows:[]};intro(course.list[0])};
- $('#start').onclick=()=>go(['speed','jump','ring','trace','words'],3);$('#long').onclick=()=>go(['speed','jump','ring','trace','words','tri','sides','page','speed','check','ox','more','face'],4);
+ $('#start').onclick=preview;
+ app.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{S.min=+b.dataset.min;save();home()});
  app.querySelectorAll('[data-gr],[data-fs]').forEach(b=>b.onclick=()=>{const y=app.scrollTop;if(b.dataset.gr)S.gr=b.dataset.gr;else S.fs=+b.dataset.fs;save();home();app.scrollTop=y});
  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>intro(+b.dataset.i));
  const w=$('#wipe');if(w)w.onclick=()=>{if(w.dataset.y){S.log=S.log.filter(x=>(x.g||'mid')!=S.gr);S.g[S.gr]=ONE();save();home()}else{w.dataset.y=1;w.textContent=`もう一度おすと、${low()?'1・2年':'3・4年'}のきろくが全部消えます`}};
@@ -412,8 +472,8 @@ function draw(el){
 }
 /* ===== 説明 ===== */
 function intro(i){
- const d=D[i];pace=base();
- show(`<section class="page"><div><b>${course?`${course.k+1} / ${course.list.length}`:'練習'}</b><h2>${d.n}</h2><div class="how">${ICON[d.id]}<div>${low()?`<h3>やりかた</h3><p>${d.easy}</p>`:`<h3>目的</h3><p>${d.why}</p><h3>やり方</h3><p>${d.how}</p><h3>コツ</h3><p>${d.tip}</p>`}</div></div>
+ const d=D[i];began=performance.now();pace=course?Math.min(1500,Math.max(200,Math.round(base()*course.f/100)*100)):base();
+ show(`<section class="page"><div><b>${course?`${course.k+1} / ${course.list.length}`:'練習'}</b>${course?.why?`<p class="why">${course.why}</p>`:''}<h2>${d.n}</h2><div class="how">${ICON[d.id]}<div>${low()?`<h3>やりかた</h3><p>${d.easy}</p>`:`<h3>目的</h3><p>${d.why}</p><h3>やり方</h3><p>${d.how}</p><h3>コツ</h3><p>${d.tip}</p>`}</div></div>
 ${(d.id=='trace'||d.id=='page')?`<div class="row speed">はじめの速さ<button id="dn" aria-label="おそくする">−</button><output id="pc"></output><button id="up" aria-label="速くする">＋</button></div>`:''}
 ${d.id=='bub'?`<div class="row speed" id="lv">数字の数${[10,20,30].map(n=>`<button data-n="${n}" aria-pressed="${n==S.lv}">${n}</button>`).join('')}</div>`:''}
 <div class="row"><button class="go" id="ok">はじめる</button><button class="sub" id="back">ホームへ</button></div><p class="note">目がつかれたら、いつでも「止める」で休めます。</p></div></section>`);
@@ -438,7 +498,7 @@ function play(i,{html,sec,frame,tap,end}){
  me.now=()=>(me.hold||performance.now())-me.t0;
  me.pause=()=>{if(me.hold)return;me.hold=performance.now();cancelAnimationFrame(me.raf);
   const o=document.createElement('div');o.className='hold';o.innerHTML=`<h2>休けい中</h2><div class="row"><button class="go">続ける</button><button class="sub">やめてホームへ</button></div>`;st.append(o);
-  const[a,b]=o.querySelectorAll('button');a.focus();a.onclick=e=>{e.stopPropagation();o.remove();me.t0+=performance.now()-me.hold;me.hold=0;tick()};b.onclick=home};
+  const[a,b]=o.querySelectorAll('button');a.focus();a.onclick=e=>{e.stopPropagation();o.remove();me.t0+=performance.now()-me.hold;began+=performance.now()-me.hold;me.hold=0;tick()};b.onclick=home};
  $('#halt').onclick=me.pause;fit();tick();
 }
 /* キーボードでも「画面をおす」ができる */
@@ -458,20 +518,45 @@ function ask({q,opts,good,pic,tries=1,done}){
   $('#say').innerHTML=`<b>${ok?'せいかい！':'ざんねん。緑のわくがせいかいです。'}</b><button class="go">結果を見る</button>`;
   $('#say button').onclick=()=>done(ok?n:0)});
 }
-function result(i,{big,m,rows=[],stars,note,again='もう一回',ev={}}){
+function result(i,{big,m,rows=[],stars,note,score=null,again='もう一回',ev={}}){
+ const id=D[i].id,dur=Math.min((performance.now()-began)/1000,EST[id]*2.5);/* 画面をはなれていた時間で、計画がくずれないようにする */learn(my().stat,id,dur,score);
+ if(course){course.spent+=dur;course.since+=dur;course.q.push({score,c:ev.c})}
  record({game:D[i].id,m,...ev});
  my().depth+=m;const day=dkey(new Date());my().days[day]=(my().days[day]||0)+1;save();if(course){course.m+=m;course.rows.push([D[i].n,m])}
  const star=on=>`<svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 39l30-3z" fill="${on?'#ffc53d':'#fff'}" stroke="#0a2c3c" stroke-width="5" stroke-linejoin="round"/></svg>`;
  show(`<section class="page"><div class="res"><h2>${D[i].n}</h2>${stars?`<div role="img" aria-label="星${stars}つ">${[1,2,3].map(k=>star(k<=stars)).join('')}</div>`:''}<div class="big">${big??m+'<small> m もぐった</small>'}</div>${note?`<p>${note}</p>`:''}<p class="myrank" id="myrank" aria-live="polite"></p><table>${rows.map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join('')}${big?`<tr><td>もぐった深さ<td>${m} m`:''}</table>
 <div class="row"><button class="go" id="nx">${course?(course.k<course.list.length-1?'次へ':'まとめを見る'):'ホームへ'}</button><button class="sub" id="ag">${again}</button>${course?'<button class="sub" id="quit">ここで終わる</button>':''}</div></div></section>`);
  $('#nx').onclick=()=>next(i);if(course)$('#quit').onclick=home;
- $('#ag').onclick=()=>{if(course){course.m-=m;course.rows.pop()}GAME[D[i].id](i)};
+ $('#ag').onclick=()=>{began=performance.now();if(course){course.m-=m;course.rows.pop();course.q.pop()}GAME[D[i].id](i)};
+}
+/* ===== コース ===== */
+const NOTE={up:'中身がよく読めているので、読む速さを少し上げます。',mid:'いろいろな力を、バランスよく練習します。',und:'中身がわかることを大切に、ゆっくり読む練習をふやします。'};
+const CWHY={und:'中身をたしかめる練習を入れました。',short:'時間に合わせて、この先をへらしました。',long:'時間があるので、練習を1つふやしました。'};
+const mins=t=>Math.floor(t/60)+'分'+String(Math.round(t%60)).padStart(2,'0')+'秒';
+const nameOf=id=>D.find(d=>d.id==id).n,idxOf=id=>D.findIndex(d=>d.id==id);
+function preview(){
+ course=null;const p=plan({stat:my().stat,log:logs(),sec:S.min*60});
+ show(`<section class="page"><div><h2>きょうのコース（${S.min}分）</h2><p>${NOTE[p.mode]}</p><ol class="steps">${p.list.map(id=>`<li>${nameOf(id)}</li>`).join('')}</ol><div class="row"><button class="go" id="go">はじめる</button><button class="sub" id="back">ホームへ</button></div></div></section>`);
+ $('#back').onclick=home;
+ $('#go').onclick=()=>{course={ids:p.list,list:p.list.map(idxOf),k:0,m:0,rows:[],f:p.f,sec:S.min*60,spent:0,since:0,q:[],why:''};intro(course.list[0])};
 }
 function next(i){
  if(!course)return home();
  const c=course,k=++c.k;
- if(k<c.list.length)return k%c.rest?intro(c.list[k]):rest();
- show(`<section class="page"><div class="res">${art('くじら','c')}<h2>おかえりなさい！</h2><div class="big">${c.m}<small> m もぐった</small></div><table>${c.rows.map(r=>`<tr><td>${r[0]}<td>${r[1]} m`).join('')}</table><div class="row"><button class="go" id="h">ホームへ</button></div></div></section>`);
+ /* 「もう一回」をしたときも、数えるのは最後の結果 */
+ const x=adjust({list:c.ids,done:k,spent:c.spent,since:c.since,sec:c.sec,stat:my().stat,miss:k==1&&c.q[0]?.score===0});
+ c.ids=x.list;c.list=x.list.map(idxOf);c.why=CWHY[x.why]||'';
+ if(k<c.list.length){
+  if(c.since>=EVERY&&needOf(c.ids.slice(k),my().stat)>60){c.since=0;c.spent+=REST;return rest()}
+  return intro(c.list[k])}
+ summary();
+}
+function summary(){
+ const c=course,sc=c.q.filter(x=>x.score!=null),sp=c.q.filter(x=>x.c),pc=sc.length?Math.round(sc.reduce((a,x)=>a+x.score,0)/sc.length*100):null;
+ const rows=[['決めた時間',mins(c.sec)],['かかった時間',mins(c.spent)]];
+ if(pc!=null)rows.push(['せいかいのわりあい',pc+'%']);
+ if(sp.length>1)rows.push(['読む速さ（はじめ→あと）',`${sp[0].c} → ${sp.at(-1).c} 文字/分`]);
+ show(`<section class="page"><div class="res">${art('くじら','c')}<h2>おかえりなさい！</h2><div class="big">${c.m}<small> m もぐった</small></div><table>${rows.map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join('')}</table><p><b>次のコース:</b> ${NOTE[modeOf(logs())]}</p><table>${c.rows.map(r=>`<tr><td>${r[0]}<td>${r[1]} m`).join('')}</table><div class="row"><button class="go" id="h">ホームへ</button></div></div></section>`);
  $('#h').onclick=home;
 }
 function rest(){
@@ -485,7 +570,7 @@ function drill(i,{n,make,q,btn='答える',wide}){
  play(i,{html:`<div class="quiz${wide?' wide':''}"><h2></h2><div class="view"></div><div class="keys"></div></div>`});
  const me=run,later=(f,t)=>setTimeout(()=>run===me&&f(),t),now=()=>Math.max(0,me.now());
  const ask1=()=>{
-  if(k==n){stop();return result(i,{m:Math.round(200*(one+two/2)/n),rows:[['1回でせいかい',`${n}問中 ${one}問`],['2回目でせいかい',two+'問'],['考えた時間',(ms/1000).toFixed(1)+' 秒']]})}
+  if(k==n){stop();return result(i,{score:(one+two/2)/n,m:Math.round(200*(one+two/2)/n),rows:[['1回でせいかい',`${n}問中 ${one}問`],['2回目でせいかい',two+'問'],['考えた時間',(ms/1000).toFixed(1)+' 秒']]})}
   const x=make(k),s=now(),title=y=>$('.quiz h2').textContent=`${k+1}問目　${y}`,K=$('.keys');let miss=0;
   title(x.first??x.q??q);V().innerHTML=x.view;K.innerHTML=`<button class="go">${btn}</button>`;
   K.firstChild.onclick=()=>{title(x.q??q);if(x.hide!=null)V().innerHTML=x.hide;K.innerHTML=x.opts.map(o=>`<button data-o="${o}">${o}</button>`).join('');
@@ -531,7 +616,7 @@ speed(i){
   if(c>(low()?2000:3000)){show(`<section class="page"><div class="res">${art('たこ','c')}<h2>速すぎるみたい</h2><p>まちがえてさわったかもしれません。別の文章で、もう一度はかりましょう。</p><div class="row"><button class="go" id="g">もう一度はかる</button></div></div></section>`);$('#g').onclick=()=>GAME.speed(i);return}
   ask({q:x.q,opts:x.a,good:x.a[0],done(ok){
    const p=logs().at(-1),st=1+(ok?1:0)+(ok&&(!p||c>=p.c*.9)?1:0);S.log.push({d:Date.now(),c,ok:!!ok,g:S.gr});S.log=S.log.slice(-300);
-   result(i,{big:c+'<small> 文字/分</small>',m:ok?200:100,stars:st,ev:{c,ok:!!ok},again:'別の文章ではかる',note:ok?'中身もしっかり読めました。':'次は、少しゆっくりでもだいじょうぶ。中身がわかることが大切です。',rows:[['文字数',n+' 文字'],['かかった時間',(t/1000).toFixed(1)+' 秒'],...(p?[['前回',p.c+' 文字/分']]:[])]})}})}});
+   result(i,{big:c+'<small> 文字/分</small>',score:ok?1:0,m:ok?200:100,stars:st,ev:{c,ok:!!ok},again:'別の文章ではかる',note:ok?'中身もしっかり読めました。':'次は、少しゆっくりでもだいじょうぶ。中身がわかることが大切です。',rows:[['文字数',n+' 文字'],['かかった時間',(t/1000).toFixed(1)+' 秒'],...(p?[['前回',p.c+' 文字/分']]:[])]})}})}});
 },
 jump(i){
  const N=T.jump.sec*1000/T.jump.step,P=[...Array(N)].map((_,k)=>k<32?[6+88*k/31,k%2?92:8]:k<64?[k%2?94:6,8+84*(k-32)/31]:k%2?[94-88*(k-64)/36,92]:[6+88*(k-64)/36,8]);
@@ -541,7 +626,7 @@ jump(i){
   d.style.left=p[0]+'%';d.style.top=p[1]+'%';d.className=k===hit?'at face':'at dot';d.innerHTML=k===hit?art(who[0]):'';
   if(k===hit){d.style.left=Math.min(86,Math.max(14,p[0]))+'%';d.style.top=Math.min(86,Math.max(14,p[1]))+'%'}
   l.setAttribute('x1',o[0]);l.setAttribute('y1',o[1]);l.setAttribute('x2',p[0]);l.setAttribute('y2',p[1])},
- end(){ask({q:'出てきたのはどれ？',opts:who.slice(0,4),good:who[0],pic:1,done:ok=>result(i,{m:ok?200:50,rows:[['問題',ok?'せいかい':'ざんねん']]})})}});
+ end(){ask({q:'出てきたのはどれ？',opts:who.slice(0,4),good:who[0],pic:1,done:ok=>result(i,{score:ok?1:0,m:ok?200:50,rows:[['問題',ok?'せいかい':'ざんねん']]})})}});
 },
 ring(i){
  const C=['#d8432b','#0d6f8c','#7b4bb3','#1d7a4d'],who=mix(NAMES),cues=[4000+rnd(3000),12000+rnd(3000),23000+rnd(3500)],ft=17000+rnd(3500),max=21,hits=new Set;let key='';
@@ -551,7 +636,7 @@ ring(i){
   $('#rg').innerHTML=[...Array(n)].map((_,j)=>{const r=(j+1)/max*48,a=`stroke="${C[(s>>1)%4]}" stroke-width="2.5" vector-effect="non-scaling-stroke"`;return s%2?`<rect x="${50-r}" y="${50-r}" width="${2*r}" height="${2*r}" ${a}/>`:`<ellipse cx="50" cy="50" rx="${r}" ry="${r}" ${a}/>`}).join('');
   $('#ov').innerHTML=cue>=0?`<div class="at touch">${hits.has(cue)?'せいこう！':'タッチ！'}</div>`:f?`<div class="at face" style="left:20%;top:25%">${art(who[0])}</div><div class="at face" style="left:80%;top:75%">${art(who[0])}</div>`:''},
  tap(t){const c=cues.findIndex(c=>t>=c&&t<c+T.ring.cue);if(c>=0)hits.add(c)},
- end(){ask({q:'出てきたのはどれ？',opts:who.slice(0,4),good:who[0],pic:1,done:ok=>result(i,{m:(ok?140:50)+hits.size*20,rows:[['問題',ok?'せいかい':'ざんねん'],['タッチ',`3回中 ${hits.size}回`]]})})}});
+ end(){ask({q:'出てきたのはどれ？',opts:who.slice(0,4),good:who[0],pic:1,done:ok=>result(i,{score:(ok?.7:0)+hits.size/10,m:(ok?140:50)+hits.size*20,rows:[['問題',ok?'せいかい':'ざんねん'],['タッチ',`3回中 ${hits.size}回`]]})})}});
 },
 trace(i){tracer(i,1,pace)},
 page(i){tracer(i,ROWS,Math.round(pace*1.5/10)*10)},
@@ -562,7 +647,7 @@ words(i){
  frame(t){const k=Math.floor(t/T.words.step);if(k===cur)return;cur=k;
   const w=mix(set).sort((a,b)=>seen.has(a)-seen.has(b)).slice(0,7),c=mix(cells);w.forEach(x=>seen.add(x));
   $('#ws').innerHTML=w.map((x,j)=>`<div class="at word" style="left:${c[j][0]+rnd(5)-2}%;top:${c[j][1]+rnd(9)-4}%">${x}</div>`).join('')},
- end(){ask({q:'出てこなかった言葉はどれ？',opts:[miss,...mix(set).slice(0,3)],good:miss,tries:2,done:n=>result(i,{m:n==1?200:n==2?120:50,rows:[['テーマ',th[0][0]],['仲間はずれ',odd],['問題',n==1?'1回でせいかい':n==2?'2回目でせいかい':'ざんねん']]})})}});
+ end(){ask({q:'出てこなかった言葉はどれ？',opts:[miss,...mix(set).slice(0,3)],good:miss,tries:2,done:n=>result(i,{score:n==1?1:n==2?.6:0,m:n==1?200:n==2?120:50,rows:[['テーマ',th[0][0]],['仲間はずれ',odd],['問題',n==1?'1回でせいかい':n==2?'2回目でせいかい':'ざんねん']]})})}});
 },
 tri(i){
  const w0=mix(mix(WORDS)[0][1]),set=w0.slice(0,10),miss=w0[10],cells=[[18,20],[50,14],[82,20],[16,50],[84,50],[18,80],[50,86],[82,80]];let cur='',seen=new Set;
@@ -570,10 +655,10 @@ tri(i){
  frame(t){let h=0;while(T.tri.phases[h+1]&&t>=T.tri.phases[h+1][0])h++;const[s,d]=T.tri.phases[h],k=h+':'+Math.floor((t-s)/d);if(k===cur)return;cur=k;
   const w=mix(set).sort((a,b)=>seen.has(a)-seen.has(b)).slice(0,3),c=mix(cells);w.forEach(x=>seen.add(x));
   $('#ws').innerHTML=w.map((x,j)=>`<div class="at word" style="left:${c[j][0]+rnd(5)-2}%;top:${c[j][1]+rnd(7)-3}%">${x}</div>`).join('')},
- end(){ask({q:'出てこなかった言葉はどれ？',opts:[miss,...mix(set).slice(0,2)],good:miss,tries:2,done:n=>result(i,{m:n==1?200:n==2?120:50,rows:[['問題',n==1?'1回でせいかい':n==2?'2回目でせいかい':'ざんねん']]})})}});
+ end(){ask({q:'出てこなかった言葉はどれ？',opts:[miss,...mix(set).slice(0,2)],good:miss,tries:2,done:n=>result(i,{score:n==1?1:n==2?.6:0,m:n==1?200:n==2?120:50,rows:[['問題',n==1?'1回でせいかい':n==2?'2回目でせいかい':'ざんねん']]})})}});
 },
 sides(i){
- const L=flow(story()),b=(S.pos2||0)%L.length,v=Math.round(base()*1.5/50)*50,step=10/v*60000;let cur=-1,pg=-1;/* 1行20文字を、左右2回で見る */
+ const L=flow(story()),b=(S.pos2||0)%L.length,v=Math.round(base()*(course?course.f:1)*1.5/50)*50,step=10/v*60000;let cur=-1,pg=-1;/* 1行20文字を、左右2回で見る */
  play(i,{html:`<div class="pg" id="tl"></div>`,sec:T.sides.sec,
  frame(t){const k=Math.floor(t/step);if(k===cur)return;cur=k;const n=k>>1,q=Math.floor(n/ROWS),el=$('#tl');
   if(q!==pg){pg=q;el.innerHTML=[...Array(ROWS)].map((_,j)=>`<p>${L[(b+q*ROWS+j)%L.length]}</p>`).join('')}
@@ -587,7 +672,7 @@ cards(i){
  const R=[[4,4],[6,6],[8,8]];let r=0,set,qs,until=0,mode='',ok=0,ms=0,s=0;
  const deal=()=>{set=mix(NAMES).slice(0,R[r][0]);qs=mix([...set.keys()]).slice(0,3);until=Math.max(0,me.now())+R[r][1]*1000;mode='see';draw(true)};
  const draw=open=>{$('.view').innerHTML=`<div class="cards"${set.length==6?' style="grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,510px)"':''}>${set.map((n,j)=>`<button data-j="${j}" class="${open?'':'back'}" aria-label="カード${j+1}">${open?art(n):''}</button>`).join('')}</div>`};
- const next1=()=>{if(!qs.length){if(++r==R.length){stop();return result(i,{m:20+ok*20,rows:[['せいかい',`9問中 ${ok}問`],['考えた時間',(ms/1000).toFixed(1)+' 秒']]})}return deal()}
+ const next1=()=>{if(!qs.length){if(++r==R.length){stop();return result(i,{score:ok/9,m:20+ok*20,rows:[['せいかい',`9問中 ${ok}問`],['考えた時間',(ms/1000).toFixed(1)+' 秒']]})}return deal()}
   const g=qs.pop();mode='ask';s=me.now();draw(false);$('.quiz h2').innerHTML=`<div class="who">${art(set[g])}${set[g]}はどこ？</div>`;
   const B=[...app.querySelectorAll('.cards button')];B.forEach((b,j)=>b.onclick=()=>{if(mode!='ask')return;mode='';ms+=me.now()-s;const good=j==g;ok+=good;
    B[j].innerHTML=art(set[j]);B[j].className=good?'yes':'no';if(!good){B[g].innerHTML=art(set[g]);B[g].className='yes'}
@@ -600,7 +685,7 @@ more(i){drill(i,{n:10,make(){const v=mix([1,2,3,4,5,6,7,8,9,10]).slice(0,5),many
  return{q:`${r}番目に${many?'多い':'少ない'}のは？`,view:`<div class="rows">${v.map((n,j)=>`<div><b>${j+1}</b>${[...Array(10)].map((_,x)=>`<i class="${x<n?'f':''}"></i>`).join('')}</div>`).join('')}</div>`,opts:[1,2,3,4,5],good:g}}})},
 face(i){
  const P=['まゆげ','目','はな','口'],N=5;let r=0,f,until=0,mode='',ok=0,ms=0,s=0;
- const deal=()=>{if(r==N){stop();return result(i,{m:ok*40,rows:[['せいかい',`${N}問中 ${ok}問`],['考えた時間',(ms/1000).toFixed(1)+' 秒']]})}
+ const deal=()=>{if(r==N){stop();return result(i,{score:ok/N,m:ok*40,rows:[['せいかい',`${N}問中 ${ok}問`],['考えた時間',(ms/1000).toFixed(1)+' 秒']]})}
   f=mix(NAMES).slice(0,4);until=Math.max(0,me.now())+3000;mode='see';$('.view').innerHTML=helmet(f);$('.keys').innerHTML=''};
  const ask1=()=>{const g=rnd(4);mode='ask';s=me.now();$('.quiz h2').textContent=`${r+1}問目　${P[g]}だったのは？`;$('.view').innerHTML=helmet();
   $('.keys').innerHTML=mix(f).map(n=>`<button data-o="${n}">${art(n)}</button>`).join('');const B=[...app.querySelectorAll('.keys button')];
@@ -621,7 +706,7 @@ ox(i){
  function mark(){mode='';$('#left').textContent='';const ok=x.s.filter((q,k)=>a[k]===q[1]).length;
   box.querySelectorAll('li').forEach((li,k)=>{li.className=a[k]===x.s[k][1]?'good':'bad';li.querySelector(`[data-v="${x.s[k][1]}"]`).classList.add('yes')});
   box.querySelector('.row').innerHTML='<button class="go">結果を見る</button><button class="sub">文章をたしかめる</button>';
-  const[g,h]=box.querySelectorAll('.row button');g.onclick=()=>{stop();result(i,{m:ok*40,rows:[['せいかい',`5問中 ${ok}問`],['文字数',n+' 文字'],['読んだ時間',(read/1000).toFixed(1)+' 秒']]})};
+  const[g,h]=box.querySelectorAll('.row button');g.onclick=()=>{stop();result(i,{score:ok/5,m:ok*40,rows:[['せいかい',`5問中 ${ok}問`],['文字数',n+' 文字'],['読んだ時間',(read/1000).toFixed(1)+' 秒']]})};
   h.onclick=()=>{const o=box.querySelector('ol');if(o.hidden){o.hidden=false;box.querySelector('.tate').remove();h.textContent='文章をたしかめる'}else{o.hidden=true;o.insertAdjacentHTML('afterend',`<div class="tate"><p>${x.t}</p></div>`);h.textContent='答えにもどる'}}}
 },
 bub(i){
@@ -633,7 +718,7 @@ bub(i){
   if(k>want){bad++;b.classList.add('miss');setTimeout(()=>b.classList.remove('miss'),250);return}
   b.classList.add('hit');if(want++<N)return;
   const t=me.now()/1000,o=my().best[N];stop();if(!o||t<o)my().best[N]=+t.toFixed(1);
-  result(i,{big:t.toFixed(1)+'<small> 秒</small>',m:50+N*5,ev:{n:N,sec:+t.toFixed(1)},note:!o?'はじめてのきろくです。':t<o?'新しいきろくです！':'',rows:[['数字の数',N],['おしまちがい',bad+'回'],...(o?[['これまでの一番',o.toFixed(1)+' 秒']]:[])]})}
+  result(i,{big:t.toFixed(1)+'<small> 秒</small>',m:50+N*5,score:Math.max(0,1-bad/5),ev:{n:N,sec:+t.toFixed(1)},note:!o?'はじめてのきろくです。':t<o?'新しいきろくです！':'',rows:[['数字の数',N],['おしまちがい',bad+'回'],...(o?[['これまでの一番',o.toFixed(1)+' 秒']]:[])]})}
 }};
 /* 文章を20文字までの行に分ける。文の終わりを先に、次に読点、最後に言葉の切れ目 */
 function lines(s){
