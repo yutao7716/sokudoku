@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ふかよみ号</title>
-<meta name="claude:search" content="小学生向けの日本語の速読トレーニングアプリ。読む練習、見る練習、頭の練習の12種類を、1つずつ、または5つか12こ続けて行う。読む速さと中身の問題の結果をグラフに残す。海にもぐる潜水艦の絵の、速読・視野・記憶のトレーニングゲーム。">
+<meta name="claude:search" content="小学生向けの日本語の速読トレーニングアプリ。読む練習、見る練習、頭の練習の16種類を、1つずつ、またはコースで続けて行う。文章は1・2年用と3・4年用を選べる。読む速さと中身の問題の結果をグラフに残す。海にもぐる潜水艦の絵の、速読・視野・記憶のトレーニングゲーム。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light;--deep:#07405a;--sea:#0d6f8c;--sky:#bdeaf0;--sand:#f7e2b4;--coral:#ff6845;--coral2:#c93f20;--ink:#0a2c3c;--paper:#fffdf7}
@@ -29,8 +29,8 @@ button:focus-visible{outline:4px solid #ffc53d;outline-offset:3px}
 #boat{animation:bob 5s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(12px)}}
 .band{padding:30px max(5vw,18px)}
 .drills{background:var(--deep);color:#fff}
-.drills h3{margin-top:22px;font-size:20px;color:#ffd98a}.drills ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
-.drills li button{width:100%;height:100%;background:var(--sea);border-radius:22px;padding:12px 12px 16px;text-align:left;color:#fff}
+.drills h3{margin-top:22px;font-size:20px;color:#ffd98a}.drills ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
+.drills li button{display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;background:var(--sea);border-radius:22px;padding:12px 12px 16px;text-align:left;color:#fff}
 .drills li svg{display:block;width:100%;height:96px;background:var(--paper);border-radius:14px;margin-bottom:10px;color:var(--ink)}
 @media(max-width:600px){.drills ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .drills b{display:block;font-weight:900;font-size:18px;line-height:1.3}.drills small{font-size:14px}
@@ -53,7 +53,7 @@ button:focus-visible{outline:4px solid #ffc53d;outline-offset:3px}
 .eye{left:50%;top:50%;width:20px;height:20px;border-radius:50%;border:5px solid var(--coral);background:#fff}
 .touch{left:50%;top:50%;background:var(--coral);color:#2b0a02;font-weight:900;font-size:28px;border-radius:99px;padding:14px 30px;white-space:nowrap}
 .read{position:absolute;inset:0;display:grid;place-items:center;padding:20px max(6vw,18px)}
-.read p{font-size:clamp(19px,2.9vw,28px);line-height:1.95;max-width:30em}
+.read p{font-size:calc(clamp(19px,2.9vw,28px)*var(--fs));line-height:1.95;max-width:30em}
 .line{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;white-space:nowrap;font-weight:700;font-size:min(4.5vw,44px)}
 .line i{font-style:normal;color:#d5d8d6}.line i.on{color:#0a1a22}
 .word{font-weight:700;font-size:clamp(21px,3.6vw,36px);white-space:nowrap}
@@ -72,6 +72,16 @@ button:focus-visible{outline:4px solid #ffc53d;outline-offset:3px}
 .sea{position:absolute;inset:0;padding:12px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));place-items:center;background:linear-gradient(#bdeaf0,#74cbd6)}
 @media(orientation:portrait){.sea{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .sea button{width:min(100%,78px);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px var(--sea);font-weight:900;font-size:26px;padding:0}.sea button.hit{background:var(--sea);color:#cfeaf0}.sea button.miss{background:#ffe0d6}
+#app.low .read p,#app.low .short,#app.low .tate p,#app.low .oxr li p,#app.low .wide .keys button{word-break:keep-all;overflow-wrap:anywhere}
+.short{text-align:left;font-weight:500;font-size:calc(clamp(19px,2.8vw,27px)*var(--fs));line-height:1.9;max-width:28em;margin:0}
+.quiz.wide .keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-content:center}.quiz.wide .keys button:not(.go){grid-column:span 2;max-width:none;font-size:calc(18px*var(--fs));line-height:1.3;padding:8px;min-height:64px}.quiz.wide .keys button:nth-child(4):not(.go){grid-column:2/span 2}.quiz.wide .go{grid-column:1/-1;justify-self:center}
+.quiz.big .keys button{padding:6px}.quiz.big .keys svg{height:72px;width:100%;display:block;margin:auto}.quiz.big .view svg{height:100%;max-width:100%;min-height:0;position:absolute;inset:0;margin:auto}.quiz.big .keys{min-height:96px}
+.rows{display:grid;gap:clamp(8px,1.8vh,18px)}.rows div{display:flex;align-items:center;gap:clamp(4px,.8vw,9px)}.rows b{width:1.6em;font-size:26px;color:#0a5872}.rows i{width:clamp(20px,4.2vw,38px);aspect-ratio:1;border-radius:50%;border:3px solid #9fc4cc}.rows i.f{background:var(--sea);border-color:var(--sea)}
+.oxr{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:16px max(4vw,14px) max(16px,env(safe-area-inset-bottom))}.oxr>.row{justify-content:center}
+.tate{flex:1;min-height:0;overflow-x:auto;writing-mode:vertical-rl;touch-action:pan-x;-webkit-overflow-scrolling:touch}.tate p{font-size:calc(clamp(18px,2.5vw,25px)*var(--fs));line-height:2;height:100%;margin:0 auto}
+.oxr ol{flex:1;min-height:0;overflow-y:auto;list-style:none;margin:0 auto;padding:0;width:100%;max-width:860px;display:flex;flex-direction:column;justify-content:safe center;gap:10px;touch-action:pan-y}.oxr ol[hidden]{display:none}
+.oxr li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:#e9f6f8}.oxr li p{flex:1;font-size:calc(18px*var(--fs));line-height:1.5}.oxr li button{width:56px;height:56px;flex:none;border-radius:14px;background:#fff;font-size:26px;font-weight:900;border:4px solid #b9d5da}.oxr li [aria-pressed=true]{background:#ffd98a;border-color:#a8671f}.oxr li.good{background:#d8f5e6}.oxr li.bad{background:#ffe0d6}.oxr li button.yes{border-color:#0a7d57}
+.set{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:26px}.seg{display:flex;align-items:center;gap:6px}.seg span{font-weight:700;margin-right:6px}.seg button{min-height:46px;padding:6px 18px;border-radius:99px;background:var(--sea);color:#fff;font-weight:700}.seg [aria-pressed=true]{background:#ffd98a;color:var(--ink)}
 /* 説明・問題・結果 */
 .page{min-height:100%;background:var(--sky);display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) max(5vw,18px) max(24px,env(safe-area-inset-bottom))}
 .page>div{width:100%;max-width:820px}
@@ -117,6 +127,45 @@ const WORDS=[
 ['体',['あたま','みみ','ひざ','ひじ','かかと','おなか','せなか','ゆび','くび','かた','おでこ']],
 ['台所の物',['なべ','さら','ふらいぱん','おたま','ちゃわん','はし','やかん','ざる','こっぷ','すぷーん','まないた']]
 ];
+/* 1・2年用（2年生までの漢字、言葉の間をあける） */
+const LOW={
+texts:[
+{t:'ひろい 海に、小さな 青い さかなが いました。名前は ピコです。ピコは、岩の 下に ある 家に すんで います。ある 日、ピコは 光る 貝を 見つけました。大よろこびで、友だちの かにに 見せに 行きました。',q:'ピコが 見つけた ものは？',a:['光る 貝','赤い 石','古い 船','白い 花']},
+{t:'雨が やんだ あと、にわに 大きな 水たまりが できました。ねこの ミケが のぞくと、水の 中にも ねこが います。ミケが 前足で さわると、水の 中の ねこは ゆらゆら ゆれました。ミケは びっくりして、家の 中へ 走って いきました。',q:'ミケが のぞいた ところは？',a:['水たまり','まどの 外','木の 上','はこの 中']},
+{t:'ぞうは、長い はなを 手のように つかいます。はなで 草を つかんで、口に 入れます。水を のむ ときも、はなで すって、口の 中に ながしこみます。体に 水を かけて、あびる ことも あります。',q:'ぞうが 草を つかむのに つかうのは？',a:['はな','前足','耳','しっぽ']},
+{t:'お父さんと、夜の 公園へ 行きました。空には、丸い 月が 出て います。「月の もようは、何に 見える。」と、お父さんが 聞きました。ぼくには、本を 読む くまに 見えました。家に 帰って、その 絵を かきました。',q:'月の もようは 何に 見えた？',a:['本を 読む くま','ねて いる 犬','走る 馬','とぶ 鳥']},
+{t:'たんぽぽの わた毛には、たねが ついて います。風が ふくと、わた毛は 空を とんで いきます。遠くの 土に おちると、そこで めを 出します。だから たんぽぽは、いろいろな ばしょで 花を さかせる ことが できるのです。',q:'わた毛に ついて いるのは？',a:['たね','はっぱ','水','土']},
+{t:'土曜日の 朝、妹と ホットケーキを 作りました。一まい目は 丸く ならず、雲のような 形に なりました。妹は、「雲の ケーキだね。」と わらいました。はちみつを かけて 食べると、とても おいしかったです。',q:'一まい目は どんな 形？',a:['雲のような 形','丸い 形','ほしの 形','さかなの 形']}],
+story:'森の おくに、小さな えきが ありました。えき長は、たぬきの ポンタです。えきに 来る 電車は、一日に 一本だけ。夜に なると、星の 光を つけて 走って きます。ある 夜、電車から うさぎの 子が おりて きました。「おばあちゃんの 家は、どこですか。」うさぎの 子は、小さな 声で 聞きました。手には、丸い つつみを もって います。「この 道を まっすぐ 行くと、大きな 木が ある。その となりだよ。」でも、外は まっ黒です。うさぎの 子は、なかなか 歩き出せません。そこで ポンタは、えきの 明かりを 一つ 外しました。「いっしょに 行こう。」二人は、明かりを もって 歩きました。草の 中で 虫が 鳴いて います。谷川の 水が、きらきら 光って います。大きな 木の となりに、赤い やねの 家が 見えました。まどから、おばあちゃんが 手を ふって います。つつみの 中は、うさぎの 子が やいた パンでした。ポンタも、一つ もらいました。まだ 少し あたたかい パンです。帰り道、ポンタは 明かりを 高く 上げました。すると、夜空の 星も、ちかちかと 答えました。つぎの 日から、えきには 新しい 明かりが 一つ ふえました。道を 歩く 人の ための、小さな 明かりです。',
+check:[
+{t:'けさ、ゆうたは 黄色い 長ぐつを はいて 学校へ 行きました。空は はれて いましたが、お母さんが「午後は 雨だよ。」と 言ったからです。',q:'長ぐつは 何色？',a:['黄色','青','赤','みどり','白']},
+{t:'公園の 池に、かもの 親子が います。お母さんの うしろを、子どもが 五わ ならんで およいで いました。さいごの 一わは、少し おくれて います。',q:'かもの 子どもは 何わ？',a:['五わ','二わ','三わ','四わ','六わ']},
+{t:'なおは、図工で 紙の 船を 作りました。水に うかべると、すぐに しずみました。そこで、ろうを ぬって みると、ずっと ういて いました。',q:'船に 何を ぬった？',a:['ろう','のり','えのぐ','水','すな']},
+{t:'おじいちゃんの 家には、やぎが 一ぴき います。名前は ユキです。白いからでは なく、雪の 日に 生まれたから、ユキに したそうです。',q:'なぜ ユキと いう 名前？',a:['雪の 日に 生まれた','毛が 白い','雪が すき','山に いた','つめたい']},
+{t:'夕方、はるは 犬と さんぽに 行きました。はしの 前で、犬が 止まりました。見ると、はしの 上に かめが いたのです。はるは、かめを 川に 帰しました。',q:'はしの 上に いたのは？',a:['かめ','かに','ねこ','へび','とり']},
+{t:'妹は、にんじんが きらいです。でも、にんじんを ほしの 形に 切ると、よろこんで 食べました。つぎは、ピーマンを 花の 形に して みます。',q:'ほしの 形に したのは？',a:['にんじん','ピーマン','きゅうり','大こん','いも']},
+{t:'本だなの 上に、古い 時計が あります。ねじを まくと、一日 うごきます。まくのは、毎朝 お兄ちゃんの しごとです。きょうは わすれたので、止まって いました。',q:'ねじを まくのは だれ？',a:['お兄ちゃん','お父さん','お母さん','妹','おじいちゃん']},
+{t:'電車の まどから、海が 見えました。ぼくは うれしくて 立ち上がりました。でも、すぐに トンネルに 入って、まどは まっ黒に なりました。',q:'トンネルの 前に 見えたのは？',a:['海','山','町','川','はたけ']},
+{t:'きつねが、木の 下で 赤い 手ぶくろを ひろいました。だれの ものか 聞いて 回ると、手を 上げたのは さるでした。もう かた方も、ちゃんと 赤でした。',q:'手ぶくろは だれの もの？',a:['さる','きつね','くま','うさぎ','たぬき']}],
+ox:[
+{t:'「まいごの かさ」。えきの ベンチに、水玉の かさが ひとりで すわって いました。雨が やんで、もちぬしの 女の子が わすれて いったのです。夕方に なっても、女の子は 来ません。かさは、かなしく なって 目を とじました。すると、えきの おじさんが、「だいじょうぶ。」と 言って、かさを まどの 近くに おいて くれました。つぎの 日は、朝から 大雨でした。女の子は、お母さんと 走って えきに 来ました。まどの かさを 見つけると、ぎゅっと だきしめました。かさは うれしくて、ぱっと 大きく ひらきました。',s:[['かさは 水玉の もようだった。',1],['かさは、バスの 中に わすれられた。',0],['おじさんは、かさを まどの 近くに おいた。',1],['つぎの 日は、よく はれて いた。',0],['女の子は、お父さんと えきに 来た。',0]]},
+{t:'「すなはまの 手紙」。夏の 朝、ケンは すなはまで びんを ひろいました。中には、手紙が 入って います。「この 手紙を 読んだ 人へ。わたしの しまには、青い 花が さきます。」さいごに、ナナと いう 名前が 書いて ありました。ケンは、へんじを 書く ことに しました。「ぼくの 町には、大きな 風車が あります。」びんに 入れて、おじさんの 船から 海へ ながしました。つぎの 夏、すなはまに また びんが とどきました。中には、青い 花の おし花と、風車の 絵が 入って いました。',s:[['ケンは、びんを 夏の 朝に ひろった。',1],['ナナの しまに さくのは、赤い 花だ。',0],['ケンの 町には、風車が ある。',1],['ケンは、びんを はしの 上から ながした。',0],['二回目の びんには、風車の 絵が 入って いた。',1]]}]};
+/* 3・4年用の短い文と、○×の文章 */
+const MID={
+check:[
+{t:'来週の遠足は、山から水族館に変わった。山道が大雨でくずれたからだ。べんとうは、予定どおり海の見える広場で食べる。',q:'行き先が変わったのはなぜ？',a:['山道がくずれた','人数がふえた','バスがない','雪がふった','水族館が安い']},
+{t:'兄はピアノを、姉はギターを習っている。わたしは二人の音に合わせて、箱をたたく。家族の発表会では、いつもわたしが最初に音を出す。',q:'最初に音を出す人の楽器は？',a:['箱','ピアノ','ギター','ふえ','すず']},
+{t:'図書館では、本を二週間かりられる。ただし、新しく入った本は一週間までだ。ゆみは昨日、新しい本を一さつと、古い図かんを一さつかりた。',q:'ゆみが先に返す本は？',a:['新しい本','古い図かん','どちらも同じ日','まんがの本','返さなくてよい']},
+{t:'氷を入れたコップの外側に、水てきがついた。中の水がもれたのではない。空気の中の水じょう気が、冷やされて水になったのだ。',q:'水てきは、もとはどこにあった？',a:['空気の中','コップの中','氷の中','つくえの上','水道の中']},
+{t:'徒競走で、まさとは最後の角まで三位だった。そこで前の一人がころび、まさとは止まって手をかした。その間に二人がぬいていった。',q:'まさとが止まったのはなぜ？',a:['人を助けた','自分がころんだ','くつがぬげた','つかれた','道をまちがえた']},
+{t:'町で一番古い橋は、石でできている。二番目に古い橋は木で作られたが、五年前の台風で流された。今は、同じ場所に鉄の橋がかかっている。',q:'台風で流された橋は何でできていた？',a:['木','石','鉄','竹','土']},
+{t:'りくは、朝顔に毎朝水をやった。友だちは、二つの植木ばちを使い、一方だけ日かげに置いた。光が育ち方を変えるか、調べるためだ。',q:'友だちが調べたのは？',a:['光のえいきょう','水の量','土の種類','花の色','はちの重さ']},
+{t:'パン屋の前に、長い列ができていた。先頭の人にたずねると、待っているのはパンではなく、店の屋根にすむツバメの子だという。今日、飛び立つらしい。',q:'人々が待っているのは？',a:['ツバメが飛び立つこと','パンが焼けること','店が開くこと','バスが来ること','雨がやむこと']},
+{t:'おじいさんは、手紙を書くときだけめがねをかけない。目をとじて、相手の顔を思いうかべてから書くそうだ。字は曲がっているが、返事は必ず来る。',q:'おじいさんがめがねをかけないのは、いつ？',a:['手紙を書くとき','本を読むとき','歩くとき','ねるとき','食べるとき']}],
+ox:[
+{t:'「風のゆうびん局」。山の上に、風だけを配るゆうびん局がありました。局長のヤマネは、毎朝、谷からふいてくる風を、ふくろにつめて分けます。南の村には、あたたかい風。海の町には、船を動かす強い風。北の森には、葉をそっとゆらす弱い風です。ある朝、強い風のふくろが、一つ足りませんでした。さがしてみると、入り口の横で、小さなツバメがふくろにもたれてねむっていました。仲間に追いつけず、一羽だけ残されたのです。ヤマネは、海の町に手紙を書きました。「今日の風は、半分だけとどけます。残りは、旅の鳥にわけました。」それから、ふくろの口を少しだけ開きました。ツバメは風に乗り、南の空へまい上がりました。夕方、海の町から返事が来ました。「半分の風で、船はゆっくり進みました。おかげで、美しい夕日を見られました。」',s:[['局長のヤマネは、谷からふく風をふくろにつめる。',1],['北の森にとどけるのは、強い風だ。',0],['ツバメは、仲間とはぐれて一羽だけだった。',1],['ヤマネは、海の町に風をまったくとどけなかった。',0],['海の町の人は、夕日を見られたことをよろこんだ。',1]]},
+{t:'「塩の道」。昔、海から遠い山の村では、塩がとても大切でした。塩は、食べ物に味をつけるだけではありません。魚や野菜をくさりにくくして、長い冬の食べ物をたくわえるためにも使われました。けれども、山では海水から塩を作れません。そこで人々は、海辺で作られた塩を、牛や人のせなかに乗せて運びました。このような道は、「塩の道」とよばれます。道は細く、とうげをいくつもこえなければなりませんでした。帰りには、山でとれた物を海の方へ運ぶこともありました。塩の道は、海の人と山の人をつなぐ道でもあったのです。今でも、その一部を歩ける所があります。道ばたの石のほとけ様が、昔の旅人のことを伝えています。',s:[['塩は、食べ物をくさりにくくするためにも使われた。',1],['山の村の人は、山で海水から塩を作った。',0],['塩は、牛や人のせなかに乗せて運ばれた。',1],['塩の道は、広くて平らな道だった。',0],['塩の道は、今では一つも歩けない。',0]]},
+{t:'「となりの音」。ある夜から、ぼくの部屋のかべの向こうで、こつこつと音がするようになりました。となりは、先月から空き家のはずです。ぼくは、こつこつと二回たたき返してみました。すると、音も二回。三回たたくと、三回。ぼくはこわくなるより、楽しくなりました。次の日、母に話すと、母はわらって外を指さしました。空き家のかべに、キツツキが止まっています。その日の夕方、となりに新しい家族が引っこしてきました。あいさつに来た女の子は、ぼくの顔を見るなり言いました。「昨日、かべをたたいたのは、あなたでしょう。」女の子は、引っこしの前の日に、お父さんと部屋を見に来ていたのです。キツツキは、昼間しか鳴らさないそうです。',s:[['となりの家は、先月から空き家だった。',1],['ぼくは、音を聞いてすぐににげ出した。',0],['母は、音をキツツキのせいだと思った。',1],['夜に音を返していたのは、女の子だった。',1],['女の子は、お母さんと部屋を見に来ていた。',0]]}]};
 /* ===== 絵 ===== */
 const e2=(a,b,y,r=5)=>`<circle cx="${a}" cy="${y}" r="${r}" fill="#0a2c3c"/><circle cx="${b}" cy="${y}" r="${r}" fill="#0a2c3c"/>`;
 const smile=(x,y)=>`<path d="M${x-7} ${y}q7 8 14 0" fill="none" stroke="#0a2c3c" stroke-width="3.5" stroke-linecap="round"/>`;
@@ -139,6 +188,8 @@ const SCENE=`<svg viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMax slice" ar
 <path d="M0 560v-60q130-50 260-14t300 10 300 4 340-30v90z" fill="#063247"/><path d="M1130 480q-24-50 4-90t-4-80M1090 490q-16-30 2-60t0-54" fill="none" stroke="#1d8a77" stroke-width="13" stroke-linecap="round"/>
 <g id="boat"><g transform="translate(760 326) scale(1.15)">${sub}</g></g><g fill="#fff" opacity=".6"><circle cx="1076" cy="350" r="9"/><circle cx="1096" cy="318" r="6"/><circle cx="1084" cy="290" r="11"/></g>
 ${at('さかな',600,300,.7)}${at('さかな',540,350,.5)}${at('くじら',330,400,1.1)}${at('かに',1000,470,.6)}</svg>`;
+/* 潜水ぼうのまどに、海の生き物で作った顔 */
+const helmet=(f)=>`<svg viewBox="0 0 400 380" role="img" aria-label="へんてこな顔"><rect x="92" y="330" width="216" height="44" rx="20" fill="#a8671f"/><rect x="2" y="150" width="46" height="90" rx="16" fill="#a8671f"/><rect x="352" y="150" width="46" height="90" rx="16" fill="#a8671f"/><circle cx="200" cy="182" r="178" fill="#e0a13c"/><circle cx="200" cy="182" r="152" fill="#a8671f"/><circle cx="200" cy="182" r="140" fill="#e9f8fa"/>${f?[[f[0],98,58,.72],[f[0],230,58,.72],[f[1],90,128,.78],[f[1],232,128,.78],[f[2],164,160,.72],[f[3],161,236,.78]].map(a=>at(...a)).join(''):''}</svg>`;
 const ICON={
 speed:`<svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="66" r="42" fill="#fff" stroke="currentColor" stroke-width="8"/><path d="M100 24V10M86 9h28" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M100 66l20-22" stroke="#ff6845" stroke-width="8" stroke-linecap="round"/><path d="M14 46h30M6 66h36M14 86h30" stroke="#0d6f8c" stroke-width="6" stroke-linecap="round"/></svg>`,
 jump:`<svg viewBox="0 0 200 120" aria-hidden="true"><path d="M20 18l30 84 30-84 30 84 30-84 30 84" fill="none" stroke="#9fb4bb" stroke-width="3"/><circle cx="140" cy="18" r="7" fill="#9fb4bb"/><circle cx="170" cy="102" r="12" fill="#111"/></svg>`,
@@ -151,50 +202,63 @@ tri:`<svg viewBox="0 0 200 120" aria-hidden="true" font-size="23" font-weight="9
 miss:`<svg viewBox="0 0 200 120" aria-hidden="true" font-size="30" font-weight="900" fill="currentColor" text-anchor="middle"><rect x="42" y="26" width="116" height="68" rx="10" fill="none" stroke="#9fb4bb" stroke-width="3"/><g stroke="#fffdf7" stroke-width="12" paint-order="stroke"><text x="42" y="36">1</text><text x="158" y="36">4</text><text x="42" y="104">2</text><text x="158" y="104">5</text></g><text x="100" y="72" fill="#c93f20">?</text></svg>`,
 rule:`<svg viewBox="0 0 200 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6"><circle cx="30" cy="60" r="14"/><path d="M68 74l15-28 15 28z" stroke-linejoin="round"/><circle cx="126" cy="60" r="14"/><rect x="154" y="44" width="32" height="32" rx="6" stroke="#ff6845" stroke-dasharray="7 6"/></svg>`,
 cards:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="16" y="22" width="50" height="76" rx="9" fill="#0d6f8c"/><g><rect x="75" y="22" width="50" height="76" rx="9" fill="#fff" stroke="#9fc4cc" stroke-width="4"/><g transform="translate(81 41) scale(.38)">${ART['ひとで']}</g></g><rect x="134" y="22" width="50" height="76" rx="9" fill="#0d6f8c"/></svg>`,
-bub:`<svg viewBox="0 0 200 120" aria-hidden="true" font-size="24" font-weight="900" text-anchor="middle" fill="currentColor"><g fill="#d6f1f5" stroke="#0d6f8c" stroke-width="4"><circle cx="40" cy="40" r="23"/><circle cx="104" cy="80" r="23"/><circle cx="160" cy="38" r="23"/></g><text x="40" y="48">2</text><text x="104" y="88">3</text><text x="160" y="46">1</text></svg>`};
+bub:`<svg viewBox="0 0 200 120" aria-hidden="true" font-size="24" font-weight="900" text-anchor="middle" fill="currentColor"><g fill="#d6f1f5" stroke="#0d6f8c" stroke-width="4"><circle cx="40" cy="40" r="23"/><circle cx="104" cy="80" r="23"/><circle cx="160" cy="38" r="23"/></g><text x="40" y="48">2</text><text x="104" y="88">3</text><text x="160" y="46">1</text></svg>`,
+check:`<svg viewBox="0 0 200 120" aria-hidden="true"><path d="M30 24h140M30 46h140M30 68h70" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><g fill="#bdeaf0"><rect x="28" y="86" width="42" height="22" rx="8"/><rect x="130" y="86" width="42" height="22" rx="8"/></g><rect x="79" y="86" width="42" height="22" rx="8" fill="#ff6845"/></svg>`,
+ox:`<svg viewBox="0 0 200 120" aria-hidden="true" fill="none" stroke-width="11" stroke-linecap="round"><circle cx="62" cy="60" r="30" stroke="#0d6f8c"/><path d="M114 34l50 52M164 34l-50 52" stroke="#ff6845"/></svg>`,
+more:`<svg viewBox="0 0 200 120" aria-hidden="true" fill="#0d6f8c">${[4,7,3].map((n,y)=>[...Array(n)].map((_,x)=>`<circle cx="${34+x*22}" cy="${28+y*32}" r="9"/>`).join('')).join('')}</svg>`,
+face:`<svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="60" r="54" fill="#e0a13c"/><circle cx="100" cy="60" r="43" fill="#e9f8fa"/>${at('かめ',68,36,.28)}${at('かめ',104,36,.28)}${at('ひとで',87,56,.26)}${at('さかな',86,78,.28)}</svg>`};
 /* ===== 練習の設定 ===== */
 const D=[
-{id:'speed',n:'速さしらべ',s:'読む速さをはかる',why:'今の自分の読む速さを知ります。',how:'文章を読み終わったら、画面のどこかをおします。そのあと、中身の問題が1問出ます。',tip:'急ぎすぎず、中身がわかる速さで読みましょう。'},
-{id:'jump',n:'目のジャンプ',s:'点を目で追う 30秒',why:'目をすばやく動かす練習です。',how:'黒い点を目だけで追いかけます。とちゅうで一回だけ、海の生き物が出ます。何が出たか、おぼえておきましょう。',tip:'顔は動かさず、目だけを動かします。'},
-{id:'ring',n:'広がるリング',s:'広く見る 30秒',why:'一度に見えるはんいを広げる練習です。',how:'真ん中を見たまま、広がる線を感じます。「タッチ！」が出ている間に、画面をおします。はなれた所に出る生き物もおぼえます。',tip:'目は、ずっと真ん中に置いておきます。'},
-{id:'trace',n:'おいかけ読み',s:'文字を追う 60秒',why:'速い文字の流れに、目をならす練習です。',how:'こくなっていく文字を、目で追って読みます。速さは、ふつう、3倍、1.5倍と変わります。',tip:'3倍のときは、全部読めなくてもだいじょうぶ。'},
-{id:'words',n:'ことばシャワー',s:'まとめて見る 30秒',why:'いくつもの言葉を、いっぺんに見る練習です。',how:'真ん中を見たまま、次々に変わる7つの言葉を見ます。出てこなかった言葉を、あとで答えます。',tip:'声に出さずに、形で見るつもりで。'},
-{id:'tri',n:'ことば三つ',s:'全体を見る 60秒',why:'はなれた場所の言葉を、一目で見る練習です。',how:'真ん中を見たまま、同時に出る3つの言葉を見ます。変わる速さは、ゆっくり、速い、中くらいの順です。出てこなかった言葉を、あとで答えます。',tip:'目で追いかけず、ぼんやり全体を見ます。'},
-{id:'sides',n:'右左読み',s:'行のはしを見る 30秒',why:'行から行へ、目をすばやくうつす練習です。',how:'黒い点が、行の左はしと右はしを順に動きます。点を目で追いながら、間の文字も目に入れます。',tip:'文字を一つずつ読まなくても、だいじょうぶ。'},
-{id:'page',n:'ページ読み',s:'何行も追う 60秒',why:'長い文章を、止まらずに読み進める練習です。',how:'ページの文字が、上の行から順にこくなります。同じ速さで目を動かして読みます。速さは、とちゅうで2回変わります。',tip:'行の終わりに来たら、すぐ次の行の頭へ。'},
-{id:'miss',n:'ない数字はどれ',s:'四すみを見る 10問',why:'広く見て、すばやく気づく練習です。',how:'四すみに、1から5のうち4つの数字が出ます。わかったら「答える」をおして、ない数字をえらびます。',tip:'真ん中を見て、四すみをいっぺんに見ます。'},
-{id:'rule',n:'ならびのきまり',s:'きまりを見つける 10問',why:'ならび方のきまりを見つける練習です。',how:'記号のならびに、一つだけ「？」があります。わかったら「答える」をおして、入る記号をえらびます。',tip:'同じまとまりが、くり返されています。'},
-{id:'cards',n:'カードあて',s:'場所をおぼえる 9問',why:'見たものの場所をおぼえる練習です。',how:'カードの絵の場所をおぼえます。うら返しになったら、聞かれた生き物のカードをえらびます。カードは、4まい、6まい、8まいとふえます。',tip:'「左上がかめ」のように、場所と名前をつなげます。'},
-{id:'bub',n:'数字あつめ',s:'1から順におす',why:'たくさんの中から、すばやくさがす練習です。',how:'あわの中の数字を、1から順におします。全部おすまでの時間をはかります。',tip:'次の数字も、いっしょにさがしておきます。'}];
-const GROUP=[['読む練習',['speed','trace','sides','page']],['見る練習',['jump','ring','words','tri']],['頭の練習',['miss','rule','cards','bub']]];
-const T={jump:{step:300,sec:30},ring:{line:200,shape:4300,sec:30,cue:800,face:750},trace:{phases:[[0,1],[12e3,3],[42e3,1.5]],sec:60},words:{step:1600/3,sec:30},tri:{phases:[[0,3100/3],[12e3,1600/3],[42e3,2200/3]],sec:60},sides:{step:1600/3,sec:30}};
+{id:'speed',easy:'ぶんしょうを よみおわったら、がめんを おします。そのあと、もんだいが 1つ 出ます。',n:'速さしらべ',s:'読む速さをはかる',why:'今の自分の読む速さを知ります。',how:'文章を読み終わったら、画面のどこかをおします。そのあと、中身の問題が1問出ます。',tip:'急ぎすぎず、中身がわかる速さで読みましょう。'},
+{id:'jump',easy:'黒い 点を、目だけで おいかけます。とちゅうで 出る 生きものを おぼえてね。',n:'目のジャンプ',s:'点を目で追う 30秒',why:'目をすばやく動かす練習です。',how:'黒い点を目だけで追いかけます。とちゅうで一回だけ、海の生き物が出ます。何が出たか、おぼえておきましょう。',tip:'顔は動かさず、目だけを動かします。'},
+{id:'ring',easy:'まん中を 見たまま、ひろがる 線を 見ます。「タッチ！」が 出たら、すぐに がめんを おします。生きものも おぼえてね。',n:'広がるリング',s:'広く見る 30秒',why:'一度に見えるはんいを広げる練習です。',how:'真ん中を見たまま、広がる線を感じます。「タッチ！」が出ている間に、画面をおします。はなれた所に出る生き物もおぼえます。',tip:'目は、ずっと真ん中に置いておきます。'},
+{id:'trace',easy:'黒く なる 文字を、目で おいかけます。はやすぎて 読めなくても だいじょうぶ。',n:'おいかけ読み',s:'文字を追う 60秒',why:'速い文字の流れに、目をならす練習です。',how:'こくなっていく文字を、目で追って読みます。速さは、ふつう、3倍、1.5倍と変わります。',tip:'3倍のときは、全部読めなくてもだいじょうぶ。'},
+{id:'words',easy:'まん中を 見たまま、つぎつぎに かわる ことばを 見ます。出て こなかった ことばを、あとで 答えます。',n:'ことばシャワー',s:'まとめて見る 30秒',why:'いくつもの言葉を、いっぺんに見る練習です。',how:'真ん中を見たまま、次々に変わる7つの言葉を見ます。出てこなかった言葉を、あとで答えます。',tip:'声に出さずに、形で見るつもりで。'},
+{id:'tri',easy:'まん中を 見たまま、3つの ことばを いっしょに 見ます。出て こなかった ことばを、あとで 答えます。',n:'ことば三つ',s:'全体を見る 60秒',why:'はなれた場所の言葉を、一目で見る練習です。',how:'真ん中を見たまま、同時に出る3つの言葉を見ます。変わる速さは、ゆっくり、速い、中くらいの順です。出てこなかった言葉を、あとで答えます。',tip:'目で追いかけず、ぼんやり全体を見ます。'},
+{id:'sides',easy:'黒い 点を、右、左と 目で おいかけます。',n:'右左読み',s:'行のはしを見る 30秒',why:'行から行へ、目をすばやくうつす練習です。',how:'黒い点が、行の左はしと右はしを順に動きます。点を目で追いながら、間の文字も目に入れます。',tip:'文字を一つずつ読まなくても、だいじょうぶ。'},
+{id:'page',easy:'上から じゅんに 黒く なる 文字を、目で おいかけます。',n:'ページ読み',s:'何行も追う 30秒',why:'長い文章を、止まらずに読み進める練習です。',how:'ページの文字が、上の行から順にこくなります。同じ速さで目を動かして読みます。速さは、とちゅうで2回変わります。',tip:'行の終わりに来たら、すぐ次の行の頭へ。'},
+{id:'miss',easy:'四すみに 数字が 4つ 出ます。1から 5の うち、ない 数字を えらびます。',n:'ない数字はどれ',s:'四すみを見る 10問',why:'広く見て、すばやく気づく練習です。',how:'四すみに、1から5のうち4つの数字が出ます。わかったら「答える」をおして、ない数字をえらびます。',tip:'真ん中を見て、四すみをいっぺんに見ます。'},
+{id:'rule',easy:'おなじ ならびが くりかえして います。「？」に 入る 形を えらびます。',n:'ならびのきまり',s:'きまりを見つける 10問',why:'ならび方のきまりを見つける練習です。',how:'記号のならびに、一つだけ「？」があります。わかったら「答える」をおして、入る記号をえらびます。',tip:'同じまとまりが、くり返されています。'},
+{id:'cards',easy:'カードの 絵の ばしょを おぼえます。うらがえしに なったら、どこに いたか 答えます。',n:'カードあて',s:'場所をおぼえる 9問',why:'見たものの場所をおぼえる練習です。',how:'カードの絵の場所をおぼえます。うら返しになったら、聞かれた生き物のカードをえらびます。カードは、4まい、6まい、8まいとふえます。',tip:'「左上がかめ」のように、場所と名前をつなげます。'},
+{id:'bub',easy:'1から じゅんに、はやく おします。',n:'数字あつめ',s:'1から順におす',why:'たくさんの中から、すばやくさがす練習です。',how:'あわの中の数字を、1から順におします。全部おすまでの時間をはかります。',tip:'次の数字も、いっしょにさがしておきます。'},
+{id:'check',n:'短文チェック',s:'読んで答える 7問',easy:'みじかい 文を 読みます。読めたら「読めた」を おして、もんだいに 答えます。まちがえても、もう一回 えらべます。',why:'短い文を、一回で正しく読み取る練習です。',how:'文を読んだら「読めた」をおします。文が消えて問題が出るので、答えを5つの中からえらびます。まちがえると文がもう一度出て、あと一回えらべます。',tip:'だれが、どこで、何をしたかに気をつけます。'},
+{id:'ox',n:'○×読み',s:'長い文を読む 5問',easy:'60びょうで おはなしを 読みます。そのあと、おはなしと 合って いれば ○、ちがって いれば ×を えらびます。',why:'長い文章の、全体の流れをつかむ練習です。',how:'60秒の間に、たてに書かれた文章を読みます。次に、5つの文が文章と合っていれば○、ちがっていれば×をえらびます。',tip:'文章は、答えている間は見られません。流れを思いうかべながら読みます。'},
+{id:'more',n:'多い？少ない？',s:'数をくらべる 10問',easy:'あわの 数を くらべます。「2ばんめに 多い」のように 聞かれた ものを えらびます。',why:'数や長さを、ぱっとくらべる練習です。',how:'5つの行のあわの数をくらべます。「3番目に多いのは？」のような問題を読み、「答える」をおして、行の番号をえらびます。',tip:'一つずつ数えずに、長さでくらべます。'},
+{id:'face',n:'へんてこがお',s:'顔をおぼえる 5問',easy:'へんな かおが 3びょう 出ます。まゆげ、目、はな、口が、どの 生きものだったか おぼえてね。',why:'短い時間で、絵と場所をいっしょにおぼえる練習です。',how:'まゆげ、目、はな、口が海の生き物になった顔が、3秒だけ出ます。消えたら、聞かれた所にいた生き物をえらびます。',tip:'上から順に、「かめ、たこ、かに…」と言ってみます。'}];
+const GROUP=[['読む練習',['speed','trace','sides','page','check','ox']],['見る練習',['jump','ring','words','tri']],['頭の練習',['more','miss','rule','face','cards','bub']]];
+const T={jump:{step:300,sec:30},ring:{line:200,shape:4300,sec:30,cue:800,face:750},trace:{phases:[[0,1],[12e3,3],[42e3,1.5]],sec:60},words:{step:1600/3,sec:30},tri:{phases:[[0,3100/3],[12e3,1600/3],[42e3,2200/3]],sec:60},sides:{sec:30},page:{phases:[[0,1],[6e3,3],[21e3,1.5]],sec:30}};
 /* ===== 道具 ===== */
 const app=document.getElementById('app'),$=s=>app.querySelector(s);
 const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 const KEY='fukayomi-v1';
-const NEW=()=>({log:[],depth:0,last:[],pos:0,pos2:0,best:{},lv:20});
+const NEW=()=>({log:[],depth:0,last:[],pos:0,pos2:0,best:{},lv:20,gr:'mid',fs:0});
 let S=NEW();
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const base=()=>S.log.length?Math.min(1500,Math.max(300,Math.round(S.log.at(-1).c/100)*100)):500;
+/* きろくと速さは、文章の学年ごとに分ける。前の版のきろくは3・4年用として読む */
+const low=()=>S.gr=='low',logs=()=>S.log.filter(x=>(x.g||'mid')==S.gr);
+const texts=()=>low()?LOW.texts:TEXTS,story=()=>low()?LOW.story:STORY,bank=()=>low()?LOW:MID;
+const len=t=>t.replace(/\s/g,'').length;
+const base=()=>{const L=logs();return L.length?Math.min(1500,Math.max(200,Math.round(L.at(-1).c/100)*100)):low()?300:500};
 let run=null,course=null,pace=base(),chartRO=null;
-const show=h=>{stop();chartRO?.disconnect();app.innerHTML=h;app.scrollTop=0};
+const show=h=>{stop();app.className=low()?'low':'';app.style.setProperty('--fs',[1,1.2,1.4][S.fs]);chartRO?.disconnect();app.innerHTML=h;app.scrollTop=0};
 const stop=()=>{if(run){cancelAnimationFrame(run.raf);run=null}};
 /* ===== ホーム ===== */
 function home(){
- course=null;
- show(`<section class="hero">${SCENE}<div><h1>ふかよみ号</h1><p>速く読む。深くわかる。</p><button class="go" id="start">5つ続けてもぐる<small>5〜6分・休けいあり</small></button><p style="margin-top:16px"><button class="sub" id="long">12こ全部もぐる（約15分）</button></p></div></section>
-<section class="band drills"><h2>一つだけ練習する</h2>${GROUP.map(g=>`<h3>${g[0]}</h3><ul>${g[1].map(id=>{const i=D.findIndex(d=>d.id==id),d=D[i];return`<li><button data-i="${i}">${ICON[id]}<b>${d.n}</b><small>${d.s}</small></button></li>`}).join('')}</ul>`).join('')}</section>
-<section class="band log"><div class="row"><h2>読む速さのきろく</h2><div class="nums"><span>もぐった深さ <b>${S.depth}</b> m</span>${S.log.length?`<span>一番新しい速さ <b>${S.log.at(-1).c}</b> 文字/分</span>`:''}</div></div>
-${S.log.length?`<svg id="chart" role="img" aria-label="読む速さのグラフ"></svg><p>●は中身の問題にせいかい、○はまちがい。新しい20回分です。</p><button id="wipe">きろくを全部消す</button>`:`<p>「速さしらべ」をすると、ここに読む速さのグラフができます。</p>`}</section>`);
- const go=(n,rest)=>{course={list:[...Array(n).keys()],k:0,rest,m:0,rows:[]};intro(0)};
- $('#start').onclick=()=>go(5,3);$('#long').onclick=()=>go(D.length,4);
+ course=null;const L=logs();
+ show(`<section class="hero">${SCENE}<div><h1>ふかよみ号</h1><p>速く読む。深くわかる。</p><button class="go" id="start">5つ続けてもぐる<small>5〜6分・休けいあり</small></button><p style="margin-top:16px"><button class="sub" id="long">長くもぐる（13回・約15分）</button></p></div></section>
+<section class="band drills"><div class="set"><div class="seg" role="group" aria-label="文章の学年"><span>文章</span>${[['low','1・2年'],['mid','3・4年']].map(([k,n])=>`<button data-gr="${k}" aria-pressed="${S.gr==k}">${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="文字の大きさ"><span>文字</span>${['小','中','大'].map((n,k)=>`<button data-fs="${k}" aria-pressed="${S.fs==k}">${n}</button>`).join('')}</div></div><h2>一つだけ練習する</h2>${GROUP.map(g=>`<h3>${g[0]}</h3><ul>${g[1].map(id=>{const i=D.findIndex(d=>d.id==id),d=D[i];return`<li><button data-i="${i}">${ICON[id]}<b>${d.n}</b><small>${d.s}</small></button></li>`}).join('')}</ul>`).join('')}</section>
+<section class="band log"><div class="row"><h2>読む速さのきろく（${low()?'1・2年':'3・4年'}の文章）</h2><div class="nums"><span>もぐった深さ <b>${S.depth}</b> m</span>${L.length?`<span>一番新しい速さ <b>${L.at(-1).c}</b> 文字/分</span>`:''}</div></div>
+${L.length?`<svg id="chart" role="img" aria-label="読む速さのグラフ"></svg><p>●は中身の問題にせいかい、○はまちがい。新しい20回分です。</p><button id="wipe">きろくを全部消す</button>`:`<p>「速さしらべ」をすると、ここに読む速さのグラフができます。</p>`}</section>`);
+ const go=(ids,rest)=>{course={list:ids.map(id=>D.findIndex(d=>d.id==id)),k:0,rest,m:0,rows:[]};intro(course.list[0])};
+ $('#start').onclick=()=>go(['speed','jump','ring','trace','words'],3);$('#long').onclick=()=>go(['speed','jump','ring','trace','words','tri','sides','page','speed','check','ox','more','face'],4);
+ app.querySelectorAll('[data-gr],[data-fs]').forEach(b=>b.onclick=()=>{const y=app.scrollTop;if(b.dataset.gr)S.gr=b.dataset.gr;else S.fs=+b.dataset.fs;save();home();app.scrollTop=y});
  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>intro(+b.dataset.i));
  const w=$('#wipe');if(w)w.onclick=()=>{if(w.dataset.y){S=NEW();save();home()}else{w.dataset.y=1;w.textContent='もう一度おすと、全部消えます'}};
  const c=$('#chart');if(c){chartRO=new ResizeObserver(()=>draw(c));chartRO.observe(c)}
 }
 function draw(el){
- const L=S.log.slice(-20),w=el.clientWidth,h=230,l=48,r=24,t=30,b=30,top=Math.ceil(Math.max(...L.map(x=>x.c))*1.15/200)*200;
+ const L=logs().slice(-20),w=el.clientWidth,h=230,l=48,r=24,t=30,b=30,top=Math.ceil(Math.max(...L.map(x=>x.c))*1.15/200)*200;
  const X=i=>L.length<2?(l+w-r)/2:l+(w-l-r)*i/(L.length-1),Y=v=>h-b-(h-t-b)*v/top,dt=x=>{const d=new Date(x.d);return d.getMonth()+1+'/'+d.getDate()};
  el.setAttribute('viewBox',`0 0 ${w} ${h}`);
  el.innerHTML=[0,.5,1].map(k=>`<path d="M${l} ${Y(top*k)}H${w-r}" stroke="#c9ab6b"/><text x="${l-8}" y="${Y(top*k)+5}" text-anchor="end" font-size="14">${top*k}</text>`).join('')+
@@ -205,7 +269,7 @@ function draw(el){
 /* ===== 説明 ===== */
 function intro(i){
  const d=D[i];pace=base();
- show(`<section class="page"><div><b>${course?`${course.k+1} / ${course.list.length}`:'練習'}</b><h2>${d.n}</h2><div class="how">${ICON[d.id]}<div><h3>目的</h3><p>${d.why}</p><h3>やり方</h3><p>${d.how}</p><h3>コツ</h3><p>${d.tip}</p></div></div>
+ show(`<section class="page"><div><b>${course?`${course.k+1} / ${course.list.length}`:'練習'}</b><h2>${d.n}</h2><div class="how">${ICON[d.id]}<div>${low()?`<h3>やりかた</h3><p>${d.easy}</p>`:`<h3>目的</h3><p>${d.why}</p><h3>やり方</h3><p>${d.how}</p><h3>コツ</h3><p>${d.tip}</p>`}</div></div>
 ${(d.id=='trace'||d.id=='page')?`<div class="row speed">はじめの速さ<button id="dn" aria-label="おそくする">−</button><output id="pc"></output><button id="up" aria-label="速くする">＋</button></div>`:''}
 ${d.id=='bub'?`<div class="row speed" id="lv">数字の数${[10,20,30].map(n=>`<button data-n="${n}" aria-pressed="${n==S.lv}">${n}</button>`).join('')}</div>`:''}
 <div class="row"><button class="go" id="ok">はじめる</button><button class="sub" id="back">ホームへ</button></div></div></section>`);
@@ -266,19 +330,21 @@ function rest(){
  const me=run={raf:0,pause(){}},t0=performance.now(),r=$('#r');$('#g').onclick=()=>intro(course.list[course.k]);
  const f=()=>{if(run!==me)return;const s=Math.max(0,Math.ceil(20-(performance.now()-t0)/1000));r.textContent=s||'出発！';if(s)me.raf=requestAnimationFrame(f)};f();
 }
-/* 「見る → 答える → えらぶ」をくり返す練習 */
-function drill(i,{n,make,q}){
- let k=0,ok=0,ms=0;const V=()=>$('.view'),K=()=>$('.keys');
- play(i,{html:`<div class="quiz"><h2></h2><div class="view"></div><div class="keys"></div></div>`});
- const me=run,later=(f,t)=>setTimeout(()=>run===me&&f(),t);
+/* 「見る → 答える → えらぶ」をくり返す練習。まちがえたら、もう一度見て、あと一回えらべる */
+function drill(i,{n,make,q,btn='答える',wide}){
+ let k=0,one=0,two=0,ms=0;const V=()=>$('.view');
+ play(i,{html:`<div class="quiz${wide?' wide':''}"><h2></h2><div class="view"></div><div class="keys"></div></div>`});
+ const me=run,later=(f,t)=>setTimeout(()=>run===me&&f(),t),now=()=>Math.max(0,me.now());
  const ask1=()=>{
-  if(k==n){stop();return result(i,{m:ok*20,rows:[['せいかい',`${n}問中 ${ok}問`],['考えた時間',(ms/1000).toFixed(1)+' 秒']]})}
-  const x=make(k),t0=()=>Math.max(0,me.now()),s=t0();
-  $('.quiz h2').textContent=`${k+1}問目　${q}`;V().innerHTML=x.view;K().innerHTML='<button class="go">答える</button>';
-  $('.keys .go').onclick=()=>{if(x.hide)V().innerHTML=x.hide;K().innerHTML=x.opts.map(o=>`<button data-o="${o}">${o}</button>`).join('');
-   const B=[...app.querySelectorAll('.keys button')];B.forEach(b=>b.onclick=()=>{
-    ms+=t0()-s;const good=b.dataset.o==x.good;ok+=good;k++;B.forEach(z=>z.disabled=true);
-    if(!good)b.className='no';B.find(z=>z.dataset.o==x.good).className='yes';later(ask1,good?450:1100)})}};
+  if(k==n){stop();return result(i,{m:Math.round(200*(one+two/2)/n),rows:[['1回でせいかい',`${n}問中 ${one}問`],['2回目でせいかい',two+'問'],['考えた時間',(ms/1000).toFixed(1)+' 秒']]})}
+  const x=make(k),s=now(),title=y=>$('.quiz h2').textContent=`${k+1}問目　${y}`,K=$('.keys');let miss=0;
+  title(x.first??x.q??q);V().innerHTML=x.view;K.innerHTML=`<button class="go">${btn}</button>`;
+  K.firstChild.onclick=()=>{title(x.q??q);if(x.hide!=null)V().innerHTML=x.hide;K.innerHTML=x.opts.map(o=>`<button data-o="${o}">${o}</button>`).join('');
+   const B=[...K.children];B.forEach(b=>b.onclick=()=>{
+    if(b.disabled)return;const good=b.dataset.o==x.good;b.disabled=true;b.className=good?'yes':'no';
+    if(!good&&!miss){miss=1;V().innerHTML=x.view;return}
+    ms+=now()-s;if(good)miss?two++:one++;k++;B.forEach(z=>z.disabled=true);
+    B.find(z=>z.dataset.o==x.good).className='yes';later(ask1,good?500:1300)})}};
  ask1();
 }
 /* きまりが一通りだけになる記号のならびを作る */
@@ -290,31 +356,32 @@ function pattern(){for(;;){
  if(MARK.filter(m=>period(a.map((c,j)=>j==h?m:c))).length==1)return{a,h}}}
 const ROWS=8;
 /* ページの行を順にこくする。速さが変わったら、今の行を頭からやり直す */
+/* ページ読みは、1行のときの1.5倍の速さで30秒。区切りは6・15・9秒 */
 function tracer(i,rows,v){
- const many=rows>1,P=many?'pos2':'pos',L=many?flow(STORY):lines(STORY),b=(S[P]||0)%L.length,at=n=>L[(b+n)%L.length];let n=0,from=0,ph=0,pg=-1,on=0,cur=-1,total=0;
- play(i,{html:`<div class="${rows>1?'pg':'line'}" id="tl"></div>`,sec:T.trace.sec,
+ const many=rows>1,TR=many?T.page:T.trace,P=many?'pos2':'pos',L=many?flow(story()):lines(story()),b=(S[P]||0)%L.length,at=n=>L[(b+n)%L.length];let n=0,from=0,ph=0,pg=-1,on=0,cur=-1,total=0;
+ play(i,{html:`<div class="${rows>1?'pg':'line'}" id="tl"></div>`,sec:TR.sec,
  frame(t){
-  const cps=()=>v*T.trace.phases[ph][1]/60000;let re=false;
-  for(;;){const nx=T.trace.phases[ph+1]?.[0]??1e9,fin=from+at(n).length/cps();
+  const cps=()=>v*TR.phases[ph][1]/60000;let re=false;
+  for(;;){const nx=TR.phases[ph+1]?.[0]??1e9,fin=from+at(n).length/cps();
    if(t>=nx&&fin>nx){ph++;from=nx;re=true}else if(t>=fin){total+=at(n).length;n++;from=fin}else break}
   const el=$('#tl'),q=Math.floor(n/rows),row=j=>rows>1?el.children[j]:el;
   if(pg!==q){pg=q;const h=c=>[...c].map(x=>`<i>${x}</i>`).join('');el.innerHTML=rows>1?[...Array(rows)].map((_,j)=>`<p>${h(at(q*rows+j))}</p>`).join(''):h(at(n));cur=-1}
   if(cur!==n){for(let j=0;j<n%rows;j++)for(const c of row(j).children)c.className='on';cur=n;on=0}
   const R=row(n%rows).children;if(re){for(const c of R)c.className='';on=0}
   const k=Math.min(R.length,Math.floor((t-from)*cps())+1);while(on<k)R[on++].className='on';
-  $('#left').textContent=`${Math.round(v*T.trace.phases[ph][1])}文字/分　あと${Math.ceil(T.trace.sec-t/1000)}秒`},
+  $('#left').textContent=`${Math.round(v*TR.phases[ph][1])}文字/分　あと${Math.ceil(TR.sec-t/1000)}秒`},
  end(){S[P]=(b+n)%L.length;result(i,{m:150,note:'最後まで追いかけました。物語の続きは、次の練習で読めます。',rows:[['はじめの速さ',v+' 文字/分'],['一番速いとき',v*3+' 文字/分'],['流れた文字',total+' 文字']]})}});
 }
 /* ===== 練習 ===== */
 const GAME={
 speed(i){
- const pool=TEXTS.map((_,k)=>k).filter(k=>!S.last.includes(k)),k=pool[rnd(pool.length)],x=TEXTS[k];
+ const TX=texts(),pool=TX.map((_,k)=>k).filter(k=>!S.last.slice(-3).includes(k)),k=pool[rnd(pool.length)],x=TX[k];
  play(i,{html:`<div class="read"><p>${x.t}</p></div>`,tap(t){
   if(t<1000)return;stop();
-  const n=x.t.length,c=Math.round(n/t*60000);S.last=[...S.last,k].slice(-5);save();
+  const n=len(x.t),c=Math.round(n/t*60000);S.last=[...S.last,k].slice(-3);save();
   if(c>3000){show(`<section class="page"><div class="res">${art('たこ','c')}<h2>速すぎるみたい</h2><p>まちがえてさわったかもしれません。別の文章で、もう一度はかりましょう。</p><div class="row"><button class="go" id="g">もう一度はかる</button></div></div></section>`);$('#g').onclick=()=>GAME.speed(i);return}
   ask({q:x.q,opts:x.a,good:x.a[0],done(ok){
-   const p=S.log.at(-1),st=1+(ok?1:0)+(ok&&(!p||c>=p.c*.9)?1:0);S.log.push({d:Date.now(),c,ok:!!ok});S.log=S.log.slice(-300);
+   const p=logs().at(-1),st=1+(ok?1:0)+(ok&&(!p||c>=p.c*.9)?1:0);S.log.push({d:Date.now(),c,ok:!!ok,g:S.gr});S.log=S.log.slice(-300);
    result(i,{big:c+'<small> 文字/分</small>',m:ok?200:100,stars:st,again:'別の文章ではかる',note:ok?'中身もしっかり読めました。':'次は、少しゆっくりでもだいじょうぶ。中身がわかることが大切です。',rows:[['文字数',n+' 文字'],['かかった時間',(t/1000).toFixed(1)+' 秒'],...(p?[['前回',p.c+' 文字/分']]:[])]})}})}});
 },
 jump(i){
@@ -338,7 +405,7 @@ ring(i){
  end(){ask({q:'出てきたのはどれ？',opts:who.slice(0,4),good:who[0],pic:1,done:ok=>result(i,{m:(ok?140:50)+hits.size*20,rows:[['問題',ok?'せいかい':'ざんねん'],['タッチ',`3回中 ${hits.size}回`]]})})}});
 },
 trace(i){tracer(i,1,pace)},
-page(i){tracer(i,ROWS,pace)},
+page(i){tracer(i,ROWS,Math.round(pace*1.5/10)*10)},
 words(i){
  const th=mix(WORDS),all=mix(th[0][1]),odd=th[1][1][rnd(11)],set=mix([...all.slice(0,9),odd]),miss=all[9],N=Math.ceil(T.words.sec*1000/T.words.step);let cur=-1,seen=new Set;
  const cells=[[18,17],[50,14],[82,17],[18,50],[82,50],[18,83],[50,86],[82,83]];
@@ -349,20 +416,20 @@ words(i){
  end(){ask({q:'出てこなかった言葉はどれ？',opts:[miss,...mix(set).slice(0,3)],good:miss,tries:2,done:n=>result(i,{m:n==1?200:n==2?120:50,rows:[['テーマ',th[0][0]],['仲間はずれ',odd],['問題',n==1?'1回でせいかい':n==2?'2回目でせいかい':'ざんねん']]})})}});
 },
 tri(i){
- const th=mix(WORDS).slice(0,3),p=th.map(t=>mix(t[1])),set=p.flatMap(x=>x.slice(0,8)),miss=p[rnd(3)][9],cells=[[18,20],[50,14],[82,20],[16,50],[84,50],[18,80],[50,86],[82,80]];let cur='',seen=new Set;
+ const w0=mix(mix(WORDS)[0][1]),set=w0.slice(0,10),miss=w0[10],cells=[[18,20],[50,14],[82,20],[16,50],[84,50],[18,80],[50,86],[82,80]];let cur='',seen=new Set;
  play(i,{html:`<div class="at eye"></div><div id="ws"></div>`,sec:T.tri.sec,
  frame(t){let h=0;while(T.tri.phases[h+1]&&t>=T.tri.phases[h+1][0])h++;const[s,d]=T.tri.phases[h],k=h+':'+Math.floor((t-s)/d);if(k===cur)return;cur=k;
   const w=mix(set).sort((a,b)=>seen.has(a)-seen.has(b)).slice(0,3),c=mix(cells);w.forEach(x=>seen.add(x));
   $('#ws').innerHTML=w.map((x,j)=>`<div class="at word" style="left:${c[j][0]+rnd(5)-2}%;top:${c[j][1]+rnd(7)-3}%">${x}</div>`).join('')},
- end(){ask({q:'出てこなかった言葉はどれ？',opts:[miss,...mix(set).slice(0,3)],good:miss,tries:2,done:n=>result(i,{m:n==1?200:n==2?120:50,rows:[['問題',n==1?'1回でせいかい':n==2?'2回目でせいかい':'ざんねん']]})})}});
+ end(){ask({q:'出てこなかった言葉はどれ？',opts:[miss,...mix(set).slice(0,2)],good:miss,tries:2,done:n=>result(i,{m:n==1?200:n==2?120:50,rows:[['問題',n==1?'1回でせいかい':n==2?'2回目でせいかい':'ざんねん']]})})}});
 },
 sides(i){
- const L=flow(STORY),b=(S.pos2||0)%L.length;let cur=-1,pg=-1;
+ const L=flow(story()),b=(S.pos2||0)%L.length,v=Math.round(base()*1.5/50)*50,step=10/v*60000;let cur=-1,pg=-1;/* 1行20文字を、左右2回で見る */
  play(i,{html:`<div class="pg" id="tl"></div>`,sec:T.sides.sec,
- frame(t){const k=Math.floor(t/T.sides.step);if(k===cur)return;cur=k;const n=k>>1,q=Math.floor(n/ROWS),el=$('#tl');
+ frame(t){const k=Math.floor(t/step);if(k===cur)return;cur=k;const n=k>>1,q=Math.floor(n/ROWS),el=$('#tl');
   if(q!==pg){pg=q;el.innerHTML=[...Array(ROWS)].map((_,j)=>`<p>${L[(b+q*ROWS+j)%L.length]}</p>`).join('')}
   [...el.children].forEach((p,j)=>p.className=j==n%ROWS?(k%2?'r':'l'):'')},
- end(){const n=(cur>>1)+1;S.pos2=(b+n)%L.length;result(i,{m:150,note:'最後まで追いかけました。物語の続きは、次の練習で読めます。',rows:[['進んだ行',n+' 行']]})}});
+ end(){const n=(cur>>1)+1;S.pos2=(b+n)%L.length;result(i,{m:150,note:'最後まで追いかけました。物語の続きは、次の練習で読めます。',rows:[['速さ',v+' 文字/分'],['進んだ行',n+' 行']]})}});
 },
 miss(i){drill(i,{n:10,q:'ない数字はどれ？',make(){const a=mix([1,2,3,4,5]),p=[[0,0],[100,0],[0,100],[100,100]],box=h=>`<div class="nums4">${h}</div>`;
  return{view:box(p.map((c,j)=>`<b style="left:${c[0]}%;top:${c[1]}%">${a[j]}</b>`).join('')),hide:box(''),opts:[1,2,3,4,5],good:a[4]}}})},
@@ -378,6 +445,35 @@ cards(i){
    setTimeout(()=>run===me&&next1(),good?700:1300)})};
  play(i,{html:`<div class="quiz"><h2></h2><div class="view"></div><div></div></div>`,frame(t){if(mode!='see')return;const l=Math.ceil((until-t)/1000);if(l>0){const x=`場所をおぼえよう　あと${l}`;if($('.quiz h2').textContent!==x)$('.quiz h2').textContent=x}else next1()}});
  const me=run;deal();
+},
+check(i){const Q=mix(bank().check).slice(0,7);drill(i,{n:7,btn:'読めた',wide:1,make(k){const x=Q[k];return{first:'読みましょう',q:x.q,view:`<p class="short">${x.t}</p>`,hide:'',opts:mix(x.a),good:x.a[0]}}})},
+more(i){drill(i,{n:10,make(){const v=mix([1,2,3,4,5,6,7,8,9,10]).slice(0,5),many=rnd(2),r=2+rnd(4),o=[...v].sort((a,b)=>many?b-a:a-b),g=v.indexOf(o[r-1])+1;
+ return{q:`${r}番目に${many?'多い':'少ない'}のは？`,view:`<div class="rows">${v.map((n,j)=>`<div><b>${j+1}</b>${[...Array(10)].map((_,x)=>`<i class="${x<n?'f':''}"></i>`).join('')}</div>`).join('')}</div>`,opts:[1,2,3,4,5],good:g}}})},
+face(i){
+ const P=['まゆげ','目','はな','口'],N=5;let r=0,f,until=0,mode='',ok=0,ms=0,s=0;
+ const deal=()=>{if(r==N){stop();return result(i,{m:ok*40,rows:[['せいかい',`${N}問中 ${ok}問`],['考えた時間',(ms/1000).toFixed(1)+' 秒']]})}
+  f=mix(NAMES).slice(0,4);until=Math.max(0,me.now())+3000;mode='see';$('.view').innerHTML=helmet(f);$('.keys').innerHTML=''};
+ const ask1=()=>{const g=rnd(4);mode='ask';s=me.now();$('.quiz h2').textContent=`${r+1}問目　${P[g]}だったのは？`;$('.view').innerHTML=helmet();
+  $('.keys').innerHTML=mix(f).map(n=>`<button data-o="${n}">${art(n)}</button>`).join('');const B=[...app.querySelectorAll('.keys button')];
+  B.forEach(b=>b.onclick=()=>{if(mode!='ask')return;mode='';ms+=me.now()-s;r++;const good=b.dataset.o==f[g];ok+=good;b.className=good?'yes':'no';B.find(z=>z.dataset.o==f[g]).className='yes';$('.view').innerHTML=helmet(f);setTimeout(()=>run===me&&deal(),good?900:1800)})};
+ play(i,{html:`<div class="quiz big"><h2></h2><div class="view"></div><div class="keys"></div></div>`,frame(t){if(mode!='see')return;const l=Math.ceil((until-t)/1000);if(l>0){const x=`顔をおぼえよう　あと${l}`;if($('.quiz h2').textContent!==x)$('.quiz h2').textContent=x}else ask1()}});
+ const me=run;deal();
+},
+ox(i){
+ const B=bank().ox,j=(S.ox=((S.ox??-1)+1))%B.length,x=B[j],n=len(x.t);save();let mode='read',until=6e4,read=0;const a=Array(5).fill(null);
+ play(i,{html:`<div class="oxr"><div class="tate"><p>${x.t}</p></div><div class="row"><button class="go">答える</button><span class="more" hidden>← 続きは横に動かして読めます</span></div></div>`,
+ frame(t){if(!mode)return;const l=Math.ceil((until-t)/1000);$('#left').textContent=`あと${Math.max(0,l)}秒`;if(l<=0)mode=='read'?quiz(6e4):mark()}});
+ const me=run,box=$('.oxr'),tate=$('.tate');box.querySelector('.more').hidden=tate.scrollWidth<=tate.clientWidth+2;
+ box.querySelector('.go').onclick=()=>quiz(me.now());
+ function quiz(t){read=t;mode='ask';until=me.now()+6e4;
+  box.innerHTML=`<ol>${x.s.map((q,k)=>`<li data-k="${k}"><p>${q[0]}</p><button data-v="1" aria-pressed="false" aria-label="まる">○</button><button data-v="0" aria-pressed="false" aria-label="ばつ">×</button></li>`).join('')}</ol><div class="row"><button class="go">できた</button></div>`;
+  box.querySelectorAll('li button').forEach(b=>b.onclick=()=>{if(mode!='ask')return;const li=b.parentNode;a[li.dataset.k]=+b.dataset.v;li.querySelectorAll('button').forEach(z=>z.ariaPressed=z===b)});
+  box.querySelector('.go').onclick=mark}
+ function mark(){mode='';$('#left').textContent='';const ok=x.s.filter((q,k)=>a[k]===q[1]).length;
+  box.querySelectorAll('li').forEach((li,k)=>{li.className=a[k]===x.s[k][1]?'good':'bad';li.querySelector(`[data-v="${x.s[k][1]}"]`).classList.add('yes')});
+  box.querySelector('.row').innerHTML='<button class="go">結果を見る</button><button class="sub">文章をたしかめる</button>';
+  const[g,h]=box.querySelectorAll('.row button');g.onclick=()=>{stop();result(i,{m:ok*40,rows:[['せいかい',`5問中 ${ok}問`],['文字数',n+' 文字'],['読んだ時間',(read/1000).toFixed(1)+' 秒']]})};
+  h.onclick=()=>{const o=box.querySelector('ol');if(o.hidden){o.hidden=false;box.querySelector('.tate').remove();h.textContent='文章をたしかめる'}else{o.hidden=true;o.insertAdjacentHTML('afterend',`<div class="tate"><p>${x.t}</p></div>`);h.textContent='答えにもどる'}}}
 },
 bub(i){
  const N=S.lv||20,size=N==10?1.25:1;let want=1,bad=0;
@@ -395,11 +491,11 @@ function lines(s){
  const seg=window.Intl?.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null,out=[];
  for(let c of s.match(/[^。]+。」?/g)){
   while(c.length>20){let p=c.lastIndexOf('、',18)+1;if(p<7){p=20;if(seg){p=0;for(const w of seg.segment(c)){if(w.index>20)break;if(w.isWordLike!==false)p=w.index}p=p||20}}
-   out.push(c.slice(0,p));c=c.slice(p)}
-  out.push(c)}
+   out.push(c.slice(0,p).trim());c=c.slice(p).trim()}
+  if(c.trim())out.push(c.trim())}
  return out}
 /* 本のように、20文字ずつつめて行を作る。行の頭に「、」や「。」が来ないようにする */
-function flow(s){const c=[...s],o=[];while(c.length){let l=c.splice(0,20);while(c.length&&'、。」っゃゅょー'.includes(c[0]))l.push(c.shift());o.push(l.join(''))}return o}
+function flow(s){const c=[...s],o=[];while(c.length){while(c[0]==' ')c.shift();let l=c.splice(0,20);while(c.length&&'、。」っゃゅょー'.includes(c[0]))l.push(c.shift());o.push(l.join(''))}return o}
 home();
 }
 </script></body></html>
