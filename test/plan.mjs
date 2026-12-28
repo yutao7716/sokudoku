@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const src = html.slice(html.indexOf("/* ===== コースを組む"), html.indexOf("/* ===== コースを組むおわり"));
-const A = new Function(src + "return{EST,CAT,TIMES,plan,adjust,learn,modeOf,needOf,restsAt,catOf,KYU,kyuOf,kyuTalk}")();
+const A = new Function(src + "return{EST,CAT,TIMES,plan,adjust,learn,modeOf,needOf,restsAt,catOf,KYU,kyuOf,kyuTalk,EXK,exName,exScore,exGrade}")();
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const log = (...v) => v.map(ok => ({ ok: !!ok }));
 assert.equal(A.modeOf([]), "mid"); assert.equal(A.modeOf(log(1, 1, 1, 1, 0)), "up"); assert.equal(A.modeOf(log(1, 0, 0, 1, 0)), "und");
@@ -51,4 +51,11 @@ q = A.kyuTalk(sp([500, 1], [900, 0], [520, 1], [900, 0], [510, 1])); assert.equa
 assert.equal(A.kyuTalk(three(200), 5).have, 5, "一度もらった級は下がらない");
 assert.equal(A.kyuTalk(three(2400)).have, 9);
 A.KYU.forEach((t, i) => i && assert.ok(t > A.KYU[i - 1]));
+/* 級だめし */
+const full = { o: 4, c: 5, f: 4, m: 1 }; assert.equal(A.exScore(full), 100);
+const part = (sec, score) => ({ chars: 2700, sec, score });
+let g = A.exGrade([part(540, 90), part(540, 80)]); assert.equal(g.v, 300); assert.equal(A.exName(g.i), "6級"); assert.equal(g.pass, 2); assert.match(g.next, /あと50文字\/分.*5級.*2分35秒/);
+g = A.exGrade([part(540, 70), part(540, 60)]); assert.equal(g.pass, 1); assert.match(g.next, /あと30点/);
+g = A.exGrade([part(60, 50), part(60, 60)]); assert.equal(g.i, -1, "速くても点が低ければ級は出ない");
+assert.equal(A.exName(A.exGrade([part(900, 100), part(900, 100)]).i), "8級"); assert.equal(A.EXK.length, 15); assert.equal(A.exName(14), "5だん");
 console.log("すべて通りました");
