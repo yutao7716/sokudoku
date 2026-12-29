@@ -997,7 +997,7 @@ bub(i){
 D.push(
 {id:'four',n:'四つのかたち',s:'まとめて見る 3問',easy:'4つの 形が すこしの あいだ 出ます。聞かれた ばしょの 形を えらびます。',why:'目を動かさずに、まとめて見る練習です。',how:'4つの形が、短い時間だけ出ます。消えたら、聞かれた場所にあった記号を、10この中からえらびます。',tip:'真ん中の点を見たまま、4つをいっぺんに見ます。'},
 {id:'order',n:'じゅんばん見つけ',s:'すばやく見分ける 20回',easy:'はじめの 2文字を おぼえます。その 2文字が 同じ じゅんで 出たら、がめんを おします。',why:'ぱっと見て、すばやく決める練習です。',how:'はじめに2文字をおぼえます。次々に出る5文字の中に、2文字がどちらもあって、同じ順にならんでいたら画面をおします。間に別の字があってもかまいません。ちがうときは、おしません。',tip:'一字ずつ読まずに、全体をひと目で見ます。'},
-{id:'amida',n:'あみだくじ',s:'線を目で追う 10問',easy:'魚の ところから 左へ すすみます。わかれ道は かならず まがります。ついた 数字を えらびます。',why:'目で線をたどる力をつける練習です。',how:'右の魚の印から、左へ進みます。たての線があったら、かならず曲がります。たどりついたら「答える」をおして、数字をえらびます。',tip:'指を使わず、目だけで追います。'},
+{id:'amida',n:'あみだくじ',s:'線を目で追う 10問',easy:'◎の ところから 右へ すすみます。わかれ道は かならず まがります。ついた 数字を えらびます。',why:'目で線をたどる力をつける練習です。',how:'左の◎から右へ進みます。たての線があったら、かならず曲がります。たどりついたら「答える」をおして、数字をえらびます。',tip:'指を使わず、目だけで追います。'},
 {id:'maze',n:'海のめいろ',s:'道をさがす 5問',easy:'めいろの 入り口から 出口まで、目で 道を さがします。道に いた 生きものを おぼえてね。',why:'必要な道を、すばやくさがし出す練習です。',how:'入り口から出口まで、目で道をたどります。道の上にいた生き物をおぼえて「答える」をおします。',tip:'出口の方からもたどると、早く見つかります。'},
 {id:'plate',n:'もとどおり',s:'場所をおぼえる 3問',easy:'おさらの 上の 生きものを おぼえます。そのあと、もとの おさらに もどします。',why:'見たものと場所を、いっしょにおぼえる練習です。',how:'お皿にのった生き物の場所をおぼえて「おぼえた」をおします。次に、下の生き物をおして、もとのお皿をおします。ぜんぶ置けたら「できた」をおします。',tip:'形全体を、一枚の絵のようにおぼえます。'},
 {id:'sym',n:'同じ記号',s:'おぼえて選ぶ 10問',easy:'3つの 記号を おぼえて、同じ ものを えらびます。',why:'見た形を、短い時間おぼえる練習です。',how:'3つの記号をおぼえて「答える」をおします。同じならびのものを、5つの中からえらびます。',tip:'ひとかたまりの形としておぼえます。'},
@@ -1011,7 +1011,7 @@ const xIcon=body=>`<svg viewBox="0 0 200 120" aria-hidden="true" font-weight="90
 Object.assign(ICON,{
 four:xIcon('<g font-size="30"><text x="60" y="44">○</text><text x="140" y="44">△</text><text x="60" y="100">☆</text><text x="140" y="100">□</text></g><circle cx="100" cy="62" r="7" fill="#ff6845"/>'),
 order:xIcon('<text x="100" y="72" font-size="34">あ い う</text><circle cx="62" cy="60" r="24" fill="none" stroke="#ff6845" stroke-width="5"/><circle cx="138" cy="60" r="24" fill="none" stroke="#ff6845" stroke-width="5"/>'),
-amida:xIcon('<path d="M20 25h160M20 60h160M20 95h160M60 25v35M105 60v35M145 25v35" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="180" cy="60" r="10" fill="#ff6845"/>'),
+amida:xIcon('<path d="M20 25h160M20 60h160M20 95h160M60 25v35M105 60v35M145 25v35" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="20" cy="60" r="10" fill="#ff6845"/>'),
 maze:xIcon('<path d="M40 40V14h120v92H40V80M70 14v40h35M160 58h-30M70 106V80h60V34" fill="none" stroke="#0d6f8c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'),
 plate:xIcon(`<g fill="#fff" stroke="#9fc4cc" stroke-width="4"><ellipse cx="52" cy="82" rx="38" ry="14"/><ellipse cx="146" cy="82" rx="38" ry="14"/></g>${at('かに',28,32,.48)}${at('かめ',122,32,.48)}`),
 sym:xIcon('<text x="100" y="74" font-size="42">× ☆ ○</text>'),
@@ -1063,10 +1063,12 @@ none(i){const sets=low()?[[...'あいうえおかきくけこ'],[...'1234567890'
  quizRun(i,10,k=>{const[main,a,b,c,no,...r]=mix(sets[k%2]),cells=Array(52).fill(main);mix([...Array(52).keys()]).slice(0,14).forEach((p,m)=>cells[p]=[a,b,c][m%3]);
   return{view:`<div class="xgrid" style="grid-template-columns:repeat(13,1.2em)">${cells.map(s=>`<span>${s}</span>`).join('')}</div>`,q:'ここに無い字はどれ？',cls:'x32',good:no,opts:mix([no,main,a,b,c])}})},
 amida(i){quizRun(i,10,()=>{
-  const start=rnd(5),X=c=>390-c*38,Y=r=>30+r*42,rung=[];let last=-1,lane=start;
-  for(let c=0;c<9;c++){let r;do r=rnd(4);while(r===last);last=r;rung.push([c,r])}
-  for(const[,r]of rung){if(lane===r)lane++;else if(lane===r+1)lane--}
-  const view=`<svg class="xfull" viewBox="0 0 450 230" preserveAspectRatio="xMidYMid meet" stroke="#0a2c3c" stroke-width="3" fill="none">${[0,1,2,3,4].map(r=>`<path d="M55 ${Y(r)}H405"/><circle cx="35" cy="${Y(r)}" r="14"/><text x="35" y="${Y(r)+6}" text-anchor="middle" stroke="none" fill="#0a2c3c" font-size="18" font-weight="900">${r+1}</text>`).join('')}${rung.map(([c,r])=>`<path d="M${X(c)} ${Y(r)}V${Y(r+1)}"/>`).join('')}<g transform="translate(408 ${Y(start)-20}) scale(.4)" stroke-width="0">${ART['さかな']}</g></svg>`;
+  /* 左の◎から右へ進み、たての線があれば必ず曲がる。着いた右の数字を答える */
+  const start=rnd(5),X=c=>84+c*27,Y=r=>30+r*42;let gaps,lane=start;
+  do gaps=mix([0,1,2,3,0,1,2,3,0,1,2,3]);while(gaps.some((r,c)=>r===gaps[c-1]));
+  for(const r of gaps){if(lane===r)lane++;else if(lane===r+1)lane--}
+  const txt=(x,y,t,size)=>`<text x="${x}" y="${y}" text-anchor="middle" stroke="none" fill="#0a2c3c" font-size="${size}" font-weight="900">${t}</text>`;
+  const view=`<svg class="xfull" viewBox="0 0 450 230" preserveAspectRatio="xMidYMid meet" stroke="#0a2c3c" stroke-width="3" fill="none">${[0,1,2,3,4].map(r=>`<path d="M${r===start?52:36} ${Y(r)}H401"/><circle cx="416" cy="${Y(r)}" r="14"/>${txt(416,Y(r)+6,r+1,18)}`).join('')}${gaps.map((r,c)=>`<path d="M${X(c)} ${Y(r)}V${Y(r+1)}"/>`).join('')}${[0,1,2,3].map(r=>txt(50,Y(r)+28,'→',20)).join('')}<circle cx="42" cy="${Y(start)}" r="10"/><circle cx="42" cy="${Y(start)}" r="5"/></svg>`;
   return{view,q:'どの数字につく？',hide:'',cls:'x32',good:lane+1,opts:mix([1,2,3,4,5])}})},
 maze(i){quizRun(i,5,()=>{
   const W=9,H=6,open=new Set(),seen=new Set([0]),stack=[0],key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
