@@ -33,7 +33,7 @@ export function netsEarned(t){if(t.sec<DAY_MIN*60)return 0;const e=extra(t);retu
 /* かざりの人気: 高いかざりほど、お客さんがよろこぶ */
 export const decoPop=id=>Math.max(2,Math.round((DECOS.find(x=>x[0]===id)?.[2]||0)/100));
 /* 水族館の人気。魚・しゅるい・めずらしい魚・かざり・広さで、お客さんがふえる */
-export function appeal(S){const f=[...(S.back||[]),...(S.tanks||[]).flatMap(t=>t.fish)];return 5+f.length*3+new Set(f).size*2+f.filter(k=>/@[cg]$/.test(k)).length*5+(S.decos||[]).reduce((n,d)=>n+decoPop(d.id),0)+(S.tanks||[]).reduce((n,t)=>n+(t.decor||[]).length*2,0)+((S.hall||1)-1)*10}
+export function appeal(S){const f=[...(S.back||[]),...(S.tanks||[]).flatMap(t=>t.fish)];return 5+(S.yard?.have.length||0)*8+f.length*3+new Set(f).size*2+f.filter(k=>/@[cg]$/.test(k)).length*5+(S.decos||[]).reduce((n,d)=>n+decoPop(d.id),0)+(S.tanks||[]).reduce((n,t)=>n+(t.decor||[]).length*2,0)+((S.hall||1)-1)*10}
 /* ランクが上がるほど深くもぐれる（級が上がると、もっと早く行ける） */
 export const rankDepth=r=>Math.min(700,70+(r-1)*10);
 export const rankFor=d=>Math.max(1,Math.ceil((d-70)/10)+1);

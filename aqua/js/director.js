@@ -1,6 +1,7 @@
 /* 館長。姿・顔・髪・服・小物を組み合わせて作る */
 import {THREE,V3,mat,metal,add,ball,box,cyl,cone,cap,tor,lathe,taper,shape,starPts,tex,css,mix,bake,live} from './kit.js';
 import {item,SKIN,HAIRC,FURC} from './data.js';
+import {OUTFITS,HOODS,HATS,FACES,HANDS,costume,costumeHat,faceGear,handThing} from './wardrobe.js';
 const PI=Math.PI,kind=id=>id.split('.')[0];
 /* ふくの体の太さ。飾りを体の表面にぴったり置くために使う */
 const TOR=[[.2,.70],[.31,.72],[.365,.80],[.375,.95],[.36,1.1],[.335,1.25],[.27,1.38],[.15,1.47],[.1,1.5]];
@@ -65,7 +66,7 @@ export function makeDirector(L){
  const white=mat(0xfffaf2,{roughness:.8}),gold=metal(0xf0bd43),ink=mat(0x23262e,{roughness:.35}),leather=mat(0x6b4129,{roughness:.55}),slots={};
  const out=slots.outfit=live(g);
  /* あし */
- const pant=ok==='tux'?0x1d2230:ok==='director'?mix(oc,0x0c1424,.35):ok==='diver'?oc:ok==='staff'?oc:ok==='armor'?0x8b4a4a:0x3d5277,bare=ok==='dress';
+ const dress=OUTFITS.includes(ok),pant=dress?(ok==='happi'?0xf4efe2:ok==='astro'?0xf1f4f8:ok==='santa'?oc:ok==='pirate'?0x3a3f55:ok==='pumpkin'?0x3fae6a:ok==='prince'?0xf4efe2:oc):ok==='tux'?0x1d2230:ok==='director'?mix(oc,0x0c1424,.35):ok==='diver'?oc:ok==='staff'?oc:ok==='armor'?0x8b4a4a:0x3d5277,bare=ok==='dress'||ok==='princess';
  const legs=[-1,1].map(s=>{const p=live(g,s*.17,.74,0),lm=bare?fur:cloth(pant);p.userData.slot='outfit';
   const bt=ok==='staff'||ok==='armor'||ok==='director';taper([[0,.06,0],[0,-.22,0],[0,bt?-.4:-.5,0]],t=>.17-(bt?.055:.045)*t,lm,p,6,20);
   if(bare){cyl(.128,.122,.2,white,0,-.4,0,p,20);tor(.128,.016,C,0,-.32,0,p).rotation.x=PI/2}
@@ -96,6 +97,7 @@ export function makeDirector(L){
  if(ok==='tux'){torso(C);const v=shape([[-.13,.2],[.13,.2],[.09,-.2],[-.09,-.2]],.01,white,0,1.2,.3,out,.004);v.rotation.x=-.1;for(const s of[-1,1]){const l=shape([[0,.22],[s*.1,.2],[s*.13,.06],[s*.09,.04],[s*.02,-.22]],.018,mat(0x0f1220,{roughness:.25}),s*.09,1.2,.31,out,.006);l.rotation.x=-.12;l.rotation.y=s*.28;const b=ball(.05,mat(0xc8313e),s*.055,1.41,.225,out,[1.2,.85,.5],10);shape([[0,0],[s*.2,0],[s*.13,-.42],[s*.03,-.5]],.02,C,0,.84,-.34,out,.01)}ball(.026,mat(0xa02430),0,1.41,.245,out,null,8);for(let i=0;i<3;i++)btn(1.25-i*.09,0,ink,.017);const f=put(new THREE.Group(),1.27,-.6,.03);for(let i=0;i<5;i++)ball(.022,mat(0xffffff),Math.cos(i*1.26)*.025,Math.sin(i*1.26)*.025,0,f,null,8);ball(.016,gold,0,0,.016,f,null,8)}
  if(ok==='wizard'){torso(C);skirt(C,1.02,.2,.34,.62,.025,9);const o=tor(.622,.032,gold,0,.215,0,out);o.rotation.x=PI/2;o.scale.y=FZ;band(.97,gold,.03,.02);taper([[.05,.96,.33],[.09,.8,.42],[.07,.62,.47]],[.026,.018],gold,out,8,8);for(let i=0;i<9;i++){const y=.35+(i%3)*.17,a=-1.1+i*.29,r=.6-(y-.2)*.33,s=shape(starPts(.042,.018),.008,gold,Math.sin(a)*r,y,Math.cos(a)*r*FZ+.012,out,.003);s.rotation.y=a}const c=cyl(.2,.31,.14,mat(mix(oc,0xffffff,.2)),0,1.42,0,out,30);c.scale.z=FZ;ball(.045,mat(0x59d6e8,{emissive:0x1b7f92}),0,1.38,.27,out,[1,1,.6],12);tor(.05,.012,gold,0,1.38,.275,out)}
  if(ok==='armor'){torso(mat(0x8b4a4a));lathe(TOR.filter(q=>q[1]>.93&&q[1]<1.42).map(q=>[q[0]+.035,q[1]]),mat(oc,{roughness:.35,metalness:.2}),out).scale.z=FZ;for(let i=0;i<5;i++){const s=put(new THREE.Group(),1.18,(i-2)*.22,.045);taper([[0,-.12,0],[(i-2)*.012,.02,.012],[(i-2)*.03,.12,0]],[.012,.03],mat(mix(oc,0xffffff,.35)),s,6,8)}for(let i=0;i<9;i++){const a=i/9*PI*2,s=new THREE.Group();s.position.set(Math.sin(a)*.38,.82,Math.cos(a)*.38*FZ);s.rotation.set(0,a,0);out.add(s);shape([[-.12,.12],[.12,.12],[.1,-.06],[0,-.14],[-.1,-.06]],.025,mat(i%2?oc:mix(oc,0xffffff,.25)),0,0,0,s,.012).rotation.x=-.18}band(.95,gold,.026,.04);ball(.055,mat(0x7ff0ff,{emissive:0x2a8fa0,roughness:.15}),0,.95,.36,out,[1,1,.6],14);for(const s of[-1,1]){const h=new THREE.Group();h.position.set(s*.4,1.37,0);h.rotation.z=-s*.5;out.add(h);for(let i=0;i<5;i++)taper([[0,.03,(i-2)*.03],[s*.09,.07,(i-2)*.06],[s*.18,-.02,(i-2)*.075]],[.035,.045],mat(i%2?oc:mix(oc,0xffffff,.3)),h,6,8)}}
+ if(dress)costume(ok,{torso,band,skirt,put,collar,C,out,oc,gold,white,ink,leather});
  cyl(.105,.13,.14,fur,0,1.48,0,out,20);
  bake(out);
  /* うで */
@@ -142,7 +144,7 @@ export function makeDirector(L){
  bake(head);
  /* 髪: ふさを1本ずつならべる */
  if(human){const H=slots.hair=live(head),hc=HAIRC[L.hairc]??HAIRC[0],hm=mat(hc,{roughness:.42}),hd=mat(mix(hc,0x000000,.2),{roughness:.5}),hl=mat(mix(hc,0xffffff,.22),{roughness:.35}),h=L.hair,tie=mat(0xff6f91);
-  const covered=['cap','straw','captain','wizard','diver'].includes(kind(item('hat',L.hat)[0]));
+  const covered=['cap','straw','captain','wizard','diver','pirate','santa'].includes(kind(item('hat',L.hat)[0]));
   /* 頭のてっぺんの土台。生えぎわは弓形にして、前は前髪の中にかくす（まっすぐな端は、はちまきに見える） */
   const cg=new THREE.SphereGeometry(.585,48,20,0,PI*2,0,1),cp=cg.attributes.position,cn=cg.attributes.normal,HL=[[0,.25],[.5,.27],[.95,.36],[1.3,.5],[1.8,.58],[PI,.56]];
   for(let i=0;i<cp.count;i++){const x=cp.getX(i),y=cp.getY(i),z=cp.getZ(i),f=Math.acos(Math.max(-1,Math.min(1,y/.585))),az=Math.atan2(x,z),w=Math.abs(az),k=HL.findIndex(p=>p[0]>=w),j=Math.max(1,k<0?HL.length-1:k),u=Math.min(1,(w-HL[j-1][0])/(HL[j][0]-HL[j-1][0])),t=f*PI*(HL[j-1][1]+(HL[j][1]-HL[j-1][1])*u),n=[Math.sin(t)*Math.sin(az),Math.cos(t),Math.sin(t)*Math.cos(az)];cp.setXYZ(i,n[0]*.585,n[1]*.585,n[2]*.585);cn.setXYZ(i,...n)}
@@ -161,7 +163,7 @@ export function makeDirector(L){
   if(h==='twin')for(const s of[-1,1])tail(s*.55,.22,-.12,s*.2,.8);
   if(h==='bun')for(const s of[-1,1]){const c=[s*.36,.47,-.14];ball(.18,hm,...c,H,null,22);for(let i=0;i<4;i++){const r=tor(.14,.032,M[i],...c,H);r.rotation.set(i*.8,i*.5+s*.4,0)}tor(.12,.03,tie,s*.31,.37,-.11,H).rotation.set(PI/2,s*.5,0)}
   if(h==='curly')for(let i=0;i<74;i++){const y=.56-(i/74)*.86,a=i*2.4,r=Math.sqrt(Math.max(0,.36-y*y))+.015,x=Math.sin(a)*r,z=Math.cos(a)*r-.02;if(z>.2&&y<.3)continue;ball(.115+(i%3)*.012,M[i%4],x,y,z,H,null,12)}
-  bake(H)}
+  bake(H);H.visible=!HOODS.includes(kind(item('hat',L.hat)[0]))}
  /* ぼうし */
  const I=item('hat',L.hat),hk=kind(I[0]),hc=I[4],hat=slots.hat=live(head,0,body==='frog'?.67:robot?.44:body==='penguin'?.42:human?.47:.41,0),hs=human&&['spiky','curly'].includes(L.hair)?1.16:1.08;hat.scale.setScalar(hs);
  if(hk==='cap'){const m=cloth(hc);add(new THREE.SphereGeometry(.5,36,16,0,PI*2,0,PI/2),m,0,-.02,0,hat).scale.y=.86;for(let i=0;i<6;i++){const a=i/6*PI*2;const q=[];for(let k=0;k<=5;k++){const t=k/5*PI/2;q.push([Math.sin(a)*Math.sin(t)*.503,Math.cos(t)*.433-.02,Math.cos(a)*Math.sin(t)*.503])}taper(q,[.008,.008],mat(mix(hc,0,.3)),hat,12,5)}ball(.04,mat(mix(hc,0,.25)),0,.42,0,hat,[1,.6,1],12);const v=add(new THREE.CylinderGeometry(.5,.5,.035,36,1,false,-PI*.36,PI*.72),mat(mix(hc,0,.2)),0,0,.17,hat);v.scale.z=1.12;v.rotation.x=.12;tor(.5,.02,mat(mix(hc,0,.25)),0,0,0,hat).rotation.x=PI/2;const f=new THREE.Group();f.position.set(0,.2,.46);f.rotation.x=-.42;hat.add(f);cyl(.115,.115,.02,white,0,0,0,f,24).rotation.x=PI/2;ball(.05,mat(hc),.01,0,.012,f,[1.35,.9,.3],12);cone(.035,.055,mat(hc),-.075,0,.012,f,4).rotation.z=-PI/2}
@@ -173,11 +175,13 @@ export function makeDirector(L){
  if(hk==='diver'){const m=metal(hc,.3);add(new THREE.SphereGeometry(.76,44,30,0,PI*2,0,PI*.82),mat(0xcfefff,{transparent:true,opacity:.12,roughness:.05}),0,-.42,0,hat).renderOrder=3;lathe([[.56,-1.06],[.62,-1.02],[.64,-.94],[.6,-.9]],m,hat,44);for(let i=0;i<10;i++){const a=i/10*PI*2;ball(.03,metal(0xb8862f),Math.sin(a)*.62,-.97,Math.cos(a)*.62,hat,null,10)}const w=tor(.5,.05,m,0,-.42,.58,hat,PI*2,44);w.scale.y=.95;for(let i=0;i<8;i++){const a=i/8*PI*2;ball(.028,metal(0xb8862f),Math.cos(a)*.5,-.42+Math.sin(a)*.475,.63,hat,null,8)}for(const s of[-1,1]){tor(.17,.035,m,s*.73,-.4,0,hat).rotation.y=PI/2;cyl(.05,.06,.12,m,s*.74,-.4,0,hat).rotation.z=PI/2}cyl(.08,.1,.12,m,0,.37,0,hat);tor(.07,.022,m,0,.47,0,hat)}
  if(hk==='wizard'){const m=cloth(hc);lathe([[.8,-.03],[.82,0],[.5,.05],[.44,.09],[.36,.35],[.24,.62],[.16,.78]],m,hat,44);taper([[0,.7,0],[.04,.88,-.02],[.18,1.02,-.06],[.3,.98,-.05]],t=>.195*(1-t)+.02,m,hat,14,22);cyl(.42,.45,.1,mat(0xf0bd43),0,.12,0,hat,40);const b=box(.14,.13,.03,gold,0,.12,.44,hat,.015);box(.075,.07,.035,m,0,.12,.445,hat,.006);for(let i=0;i<8;i++){const a=i*1.9,y=.25+(i%4)*.13,r=.41-y*.36;const s=shape(starPts(.05,.021),.008,gold,Math.sin(a)*(r+.02),y,Math.cos(a)*(r+.02),hat,.003);s.rotation.set(-.4*Math.cos(a),a,0)}ball(.045,gold,.32,.96,-.05,hat,null,12)}
  if(hk==='crown'){const m=mat(hc,{metalness:.9,roughness:.2,side:2});add(new THREE.CylinderGeometry(.42,.39,.17,48,1,true),m,0,.1,0,hat);for(const y of[.02,.18])tor(.4+(y>.1?.02:-.005),.02,gold,0,y,0,hat).rotation.x=PI/2;ball(.36,mat(0xa8233a,{roughness:.95}),0,.14,0,hat,[1,.62,1],28);for(let i=0;i<8;i++){const a=i/8*PI*2,s=Math.sin(a),c=Math.cos(a);taper([[s*.42,.17,c*.42],[s*.45,.27,c*.45],[s*.44,.37,c*.44]],[.06,.012],gold,hat,5,8);ball(.036,gold,s*.44,.4,c*.44,hat,null,12);ball(.036,mat([0xe0364a,0x2f7be0,0x2fb46a][i%3],{roughness:.08,metalness:.1}),s*.415,.1,c*.415,hat,[1,1,1],14)}for(let i=0;i<4;i++){const a=i*PI/4;const q=[];for(let k=0;k<=6;k++){const t=(k/6-.5)*PI;q.push([Math.sin(a)*Math.sin(t)*.42,.19+Math.cos(t)*.27,Math.cos(a)*Math.sin(t)*.42])}taper(q,[.017,.017],gold,hat,18,6)}ball(.06,gold,0,.5,0,hat,null,14);box(.025,.11,.025,gold,0,.6,0,hat,.006);box(.08,.025,.025,gold,0,.61,0,hat,.006)}
+ if(HATS.includes(hk))costumeHat(hk,hc,hat,cloth,hs);
  bake(hat);
  /* めがね */
  const G=item('glasses',L.glasses),gk=kind(G[0]),gl=slots.glasses=live(head,0,.02,robot?.52:.565);if(body==='frog')gl.position.set(0,.45,.36);
  const lens=o=>mat(0xd8f3ff,{transparent:true,opacity:o,roughness:.04,metalness:.1,depthWrite:false});
- if(gk!=='none'){const fr=mat(G[4],{roughness:.22,metalness:.25}),X=.205;
+ if(FACES.includes(gk))faceGear(gk,G[4],gl);
+ else if(gk!=='none'){const fr=mat(G[4],{roughness:.22,metalness:.25}),X=.205;
   for(const s of[-1,1]){const x=s*X;
    if(gk==='round'){tor(.15,.02,fr,x,0,0,gl);add(new THREE.CircleGeometry(.148,28),lens(.22),x,0,.002,gl)}
    if(gk==='square'){for(const k of[-1,1]){box(.32,.032,.035,fr,x,k*.115,0,gl,.012);box(.032,.25,.035,fr,x+k*.145,0,0,gl,.012)}add(new THREE.PlaneGeometry(.29,.22),lens(.22),x,0,.002,gl)}
@@ -189,7 +193,7 @@ export function makeDirector(L){
   box(.1,.024,.03,fr,0,.03,0,gl,.01)}
  bake(gl);
  /* もちもの */
- const T2=item('item',L.item),ik=kind(T2[0]),ic=T2[4],hd=arms[1].userData.hand,it=slots.item=live(hd,0,-.07,.05);it.rotation.z=-.3;
+ const holding=(id,arm,slot,side)=>{const T2=item('item',id),ik=kind(T2[0]),ic=T2[4],hd=arm.userData.hand,it=slots[slot]=live(hd,0,-.07,.05);it.rotation.z=-.3*side;
  if(ik==='book'){const c=cloth(ic);box(.34,.46,.028,c,.06,.05,.075,it,.012);box(.34,.46,.028,c,.06,.05,-.045,it,.012);box(.31,.42,.1,white,.075,.05,.015,it,.006);cap(.062,.36,c,-.11,.05,.015,it).scale.x=.5;box(.2,.09,.01,gold,.07,.13,.094,it,.004);for(let i=0;i<6;i++)box(.005,.415,.012,mat(0xcfc6b4),.232,.05,-.03+i*.018,it,.001);taper([[.13,-.15,.02],[.14,-.24,.03],[.12,-.3,.03]],[.014,.014],mat(0xe5533f),it,6,5,.4)}
  if(ik==='balloon'){taper([[0,0,0],[.06,.5,.02],[.02,1.05,0],[.1,1.42,0]],[.006,.006],white,it,24,5);const b=ball(.32,mat(ic,{roughness:.12}),.1,1.8,0,it,[1,1.17,1],30);cone(.045,.06,mat(ic),.1,1.41,0,it,12);ball(.06,mat(0xffffff,{transparent:true,opacity:.65}),-.02,1.95,.2,it,[.8,1.5,.5],12)}
  if(ik==='lens'){cap(.035,.26,leather,0,-.02,.03,it);tor(.04,.014,gold,0,.14,.03,it).rotation.x=PI/2;tor(.2,.03,gold,0,.36,.03,it);const l=add(new THREE.SphereGeometry(.195,24,14),lens(.35),0,.36,.03,it);l.scale.z=.18;ball(.035,mat(0xffffff,{transparent:true,opacity:.8}),-.07,.44,.06,it,[1,1.5,.3],10)}
@@ -199,7 +203,9 @@ export function makeDirector(L){
  if(ik==='wand'){cap(.022,.62,mat(0xf6a5c4),0,.2,.03,it);for(let i=0;i<6;i++)tor(.027,.007,white,0,-.05+i*.09,.03,it).rotation.x=PI/2+.4;shape(starPts(.2,.095),.05,mat(ic,{emissive:0x8a6a10,roughness:.25}),0,.68,0,it,.025);ball(.05,mat(0x7ff0ff,{emissive:0x2a8fa0}),0,.68,.07,it,null,14);for(const s of[-1,1])taper([[0,.5,.03],[s*.13,.42,.04],[s*.16,.26,.05],[s*.2,.14,.04]],[.022,.01],mat(0xff8fb8),it,10,6,.4)}
  if(ik==='trident'){cap(.028,1.35,gold,0,.35,.03,it);for(let i=0;i<5;i++)tor(.034,.01,mat(0x2f7be0),0,-.06+i*.032,.03,it).rotation.x=PI/2;for(const s of[-1,0,1]){taper(s?[[0,1.02,.03],[s*.17,1.05,.03],[s*.19,1.2,.03],[s*.17,1.42,.03]]:[[0,1,.03],[0,1.25,.03],[0,1.52,.03]],[.034,.022],gold,it,10,8);cone(.05,.13,gold,s*.17,s?1.46:1.57,.03,it,4)}ball(.06,mat(0x3fd0c0,{emissive:0x126a60,roughness:.1}),0,1.04,.06,it,null,16)}
  if(ik==='trophy'){box(.24,.1,.24,mat(0x5b3823),0,-.12,.08,it,.015);box(.13,.05,.012,gold,0,-.12,.206,it,.004);lathe([[.0,-.07],[.1,-.07],[.05,-.02],[.028,.06],[.05,.12],[.15,.2],[.2,.42],[.21,.44],[.185,.44],[.13,.22],[0,.16]],gold,it,32).position.z=.08;for(const s of[-1,1])taper([[s*.19,.4,.08],[s*.31,.38,.08],[s*.28,.24,.08],[s*.13,.2,.08]],[.02,.016],gold,it,12,8);shape(starPts(.07,.03),.012,mat(0xfff3bd,{metalness:.7,roughness:.2}),0,.31,.255,it,.006)}
- bake(it);
+ if(HANDS.includes(ik))handThing(ik,ic,it,cloth);
+ bake(it);return[it,ik]};
+ const[it,ik]=holding(L.item,arms[1],'item',1),[it2,ik2]=holding(L.item2||'none',arms[0],'item2',-1);
  /* せなか */
  const B=item('back',L.back),bk=kind(B[0]),bc=B[4],ba=slots.back=live(g);let cape=null,wings=null;
  if(bk==='bag'){const c=cloth(bc),d=mat(mix(bc,0,.25),{roughness:.8});box(.56,.62,.27,c,0,1.1,-.44,ba,.12);box(.42,.26,.12,c,0,.97,-.6,ba,.05);taper([[-.27,1.32,-.5],[0,1.36,-.6],[.27,1.32,-.5]],[.02,.02],d,ba,12,6);box(.36,.015,.015,gold,0,1.08,-.655,ba,.004);box(.03,.07,.02,gold,.1,1.05,-.662,ba,.006);tor(.07,.02,d,0,1.45,-.42,ba,PI);for(const s of[-1,1]){taper([[s*.2,1.36,-.3],[s*.25,1.43,-.02],[s*.24,1.3,.26],[s*.29,1.05,.24],[s*.27,.88,-.2]],[.036,.03],d,ba,18,8,.8);box(.1,.2,.15,d,s*.31,.96,-.44,ba,.04)}const k=new THREE.Group();k.position.set(.17,.86,-.68);ba.add(k);ball(.05,mat(0xffffff),0,0,0,k,[1.3,.9,.6],10);cone(.035,.05,mat(0xffffff),-.08,0,0,k,4).rotation.z=-PI/2;taper([[0,.05,0],[-.03,.12,.03],[-.07,.17,.04]],[.006,.006],gold,k,5,5)}
@@ -211,20 +217,23 @@ export function makeDirector(L){
  bake(ba);
  /* ころころ体型: 体を低く横に丸くし、頭を大きくする。長いすそは床にもぐらないように縮める */
  const squash=(o,long)=>{o.scale.set(1.25,long?.553:.72,1.3);o.position.y=long?-.09:-.34};
- squash(out,ok==='wizard'||ok==='dress');squash(ba,bk==='cape');
+ squash(out,ok==='wizard'||ok==='dress'||ok==='princess');squash(ba,bk==='cape');
  for(const l of legs){l.scale.set(1.25,.36,1.3);l.position.x*=1.25;l.position.y=.74*.36}
  for(const a of arms){a.scale.set(1.4,.56,1.45);a.position.x*=1.25;a.position.y=.625}
- it.scale.set(.74,1.8,.71);
+ it.scale.set(.74,1.8,.71);it2.scale.set(.74,1.8,.71);
  head.scale.set(1.34,1.26,1.3);head.position.y=1.3;
- g.userData={legs,arms,head,cape,wings,face:face[0],open,shut,slots,item:ik,back:bk};
+ g.userData={legs,arms,head,cape,wings,face:face[0],open,shut,slots,item:ik,item2:ik2,back:bk};
  return g}
 function fishDecal(p,m,x,y,z){ball(.045,m,x+.01,y,z,p,[1.35,.9,.25],12);cone(.034,.05,m,x-.07,y,z,p,4).rotation.z=-PI/2}
 /* マントのゆれ */
 function flap(m,t,walk=0){const a=m.geometry.attributes.position;for(let i=0;i<=12;i++)for(let j=0;j<=22;j++){const v=i/12,u=(j/22-.5)*2,ang=u*(1.32+.12*v),r=.29+v*(.3+.1*walk)+.022*v*Math.cos(u*11+t*2)+.03*v*Math.sin(t*3+v*3+u*2)*(1+walk);a.setXYZ(i*23+j,Math.sin(ang)*r,1.42-v*1.14+.05*walk*v,-Math.cos(ang)*r*.92-.03*v)}a.needsUpdate=true;m.geometry.computeVertexNormals()}
-export function animate(d,t,walk){const u=d.userData,hold=u.item!=='none';
+/* 着がえたときの、よろこぶポーズ */
+export const cheer=d=>{if(d?.userData?.arms)d.userData.cheer={at:null}};
+export function animate(d,t,walk){const u=d.userData,holds=[u.item2!=='none',u.item!=='none'];
  u.legs.forEach((l,i)=>l.rotation.x=walk?Math.sin(t*10+i*PI)*.62:0);
- u.arms.forEach((a,i)=>{const up=i&&hold?-.55:0;a.rotation.x=up+(walk?-Math.sin(t*10+i*PI)*(up?.12:.5):Math.sin(t*2+i)*.05)});
+ u.arms.forEach((a,i)=>{const up=holds[i]?-.55:0;a.rotation.x=up+(walk?-Math.sin(t*10+i*PI)*(up?.12:.5):Math.sin(t*2+i)*.05)});
  u.head.position.y=1.3+Math.sin(t*(walk?20:2.2))*.014;u.head.rotation.z=walk?Math.sin(t*10)*.03:Math.sin(t*1.1)*.025;
  if(u.face)u.face.material=(t%3.9<.13||(t%7.8>4.2&&t%7.8<4.32))?u.shut:u.open;
  if(u.cape)flap(u.cape,t,walk?1:0);
- u.wings?.forEach((w,i)=>w.rotation.y=(i?-1:1)*(.15+Math.sin(t*(walk?7:2.6))*.28))}
+ u.wings?.forEach((w,i)=>w.rotation.y=(i?-1:1)*(.15+Math.sin(t*(walk?7:2.6))*.28));
+ const c=u.cheer;if(c){c.at??=t;const q=t-c.at,on=q<1.7;u.arms.forEach((a,i)=>{const s=i?1:-1;a.rotation.z=on?s*(2.25+Math.sin(t*14)*.18):s*.3;if(on)a.rotation.x=0});d.position.y=on?Math.abs(Math.sin(q*7))*.28:0;if(!on)u.cheer=null}}

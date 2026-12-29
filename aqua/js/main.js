@@ -1,20 +1,21 @@
 /* 水族館の本体: 画面、メニュー、歩く・もぐる・もようがえ */
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {THREE,V3,mat} from './kit.js';
-import {FISH,F,need,TANK,HALL,FLOORS,WALLS,DECOS,TDECO,GATES,CAT,SKIN,HAIRC,FURC,item,stars,APPEAR,kindOf,waterOf} from './data.js';
+import {FISH,F,need,TANK,HALL,FLOORS,WALLS,DECOS,TDECO,GATES,CAT,SETS,SET_SEASON,PART_SEASON,SKIN,HAIRC,FURC,item,stars,APPEAR,kindOf,waterOf} from './data.js';
 import {makeRiver,RIVER_DEPTH} from './river.js';
 import {GUESTS,makeGuest,moveGuest,RULES,comes,enough,STAFF,STAFF_PRICE,staffMax} from './visitors.js';
 import {MSG,myCode,likeCode,readCode,takeLike} from './family.js';
 import {makeSeason,season,daytime,SEASONS,TIME} from './season.js';
 import {events,appearRate,streak,wish,wishReady,thankWish,specialName,specialMsg,hasFish,takeGift,showBirthday,birthdayFishName,meetFriends,hearts,FRIEND} from './events.js';
 import * as RU from './rules.js';
+import {makeOutdoor,yardThumbs} from './outdoor.js';
 import {S,load,save,reset,now,newDay,rank,level,depthMax,diveSec,owned,has,gain,dkey} from './state.js';
 import {AREA,SIZE,canPlace,canDoor,findSpot,arrange,pushOut,isFlat,rect,sizeOf} from './layout.js';
 import {rb,setRuby} from './ruby.js';
 import {I} from './icons.js';
 import {DR,GR} from './drills.js';
 import {$,snd,sparkle,confetti,toast,pic,forget,initThumbs,thumbKind,thumbs} from './fx.js';
-import {makeDirector,animate} from './director.js';
+import {makeDirector,animate,cheer} from './director.js';
 import {loadCreatures,makeCreature,freeCreature} from './creatures.js';
 import {buildHall,buildOffice,buildStage,decoThumb,tdecoThumb,gateThumb,makeTank,floorTex,wallTex} from './hall.js';
 import {makeSea,makeSub,makePearl,subOf,M,SEA_W} from './sea.js';
@@ -54,7 +55,13 @@ const slab=(t,up)=>{const x=t.clone();x.needsUpdate=true;x.repeat.set(1,1);const
 function make3(k){const[a,b]=k.split('|');return a==='deco'?decoThumb(b):a==='tdeco'?tdecoThumb(b):a==='gate'?gateThumb(b):a==='floor'?slab(floorTex(b)):a==='wall'?slab(wallTex(b),true):a==='tank'?makeTank({size:+b[0],shape:b[1]==='r'?'round':'box',fish:[],decor:[]},0,'水そう').g:new THREE.Group()}
 for(const k of['deco','tdeco','gate','floor','wall','tank'])thumbKind(k,id=>{const g=make3(k+'|'+id);return{g,rx:k==='floor'?.6:k==='tdeco'?.15:.22,ry:k==='gate'?-.2:-.45,free:()=>drop(g)}});
 thumbKind('fish',k=>{const o=makeCreature(k,1);o.update(.1,1);return{g:o.g,ry:Math.PI/2-.4+(k==='own__jelly'?0:0),rx:k.startsWith('animatedfish__Manta-ray')?.7:.12,zoom:1.05,free:()=>freeCreature(o)}});
-const base=()=>({...S.look,hat:'none',glasses:'none',item:'none',back:'none'});
+const base=()=>({...S.look,hat:'none',glasses:'none',item:'none',item2:'none',back:'none'});
+/* 仮装セット */
+const setOf=id=>SETS.find(x=>x[0]===id),setParts=x=>Object.entries(x[4]),setOwned=x=>setParts(x).every(([c,id])=>owned(c,id));
+const setLook=x=>({...base(),hat:'none',...x[4]});
+const setOn=L=>SETS.find(x=>setParts(x).every(([c,id])=>L[c]===id));
+const catOf=k=>k==='item2'?'item':k,LOOKS=()=>[...Object.keys(CAT),'item2'];
+thumbKind('set',id=>{const g=makeDirector(setLook(setOf(id)));animate(g,1,false);return{g,ry:-.3,rx:.05,zoom:1,free:()=>drop(g)}});
 thumbKind('me',()=>{const g=makeDirector(S.look);animate(g,1,false);const u=g.userData;return{g,fit:[u.head.children[0]?u.head:g],ry:-.25,rx:.05,zoom:.82,free:()=>drop(g)}});
 thumbKind('cat',k=>{const[c,id]=k.split('/'),human=['boy','girl'].includes(S.look.body);const L={...base(),outfit:'tee.b'};if(c==='hair'&&!human)L.body='boy';L[c]=id;if(c==='body'&&id==='girl')L.hair='bob';if(id==='none')return null;const g=makeDirector(L);animate(g,1,false);const u=g.userData;
  if(['body','face','hair'].includes(c))return{g,fit:[u.head],ry:-.3,rx:.05,zoom:.95,free:()=>drop(g)};
@@ -70,9 +77,10 @@ ov.addEventListener('click',e=>{if(e.target===ov&&!ov.dataset.lock&&performance.
 
 /* ===== 画面の切りかえ ===== */
 let arg=null,pv=null,tryL=null,tab='',shopK='dress',prev='home',sel=null;
-function go(m,a){if(m===mode&&m!=='tank'&&m!=='shop')return draw();const old=mode;if(old==='sea'&&m!=='sea')endSea();if(pv){pv=null;rebuild()}
+function go(m,a){if(m===mode&&m!=='tank'&&m!=='shop')return draw();const old=mode;if(old==='sea'&&m!=='sea')endSea();if(old==='yard')yardW.leave();if(pv){pv=null;rebuild()}
  $('#toast').classList.remove('on');mode=m;arg=a??null;path=[];sel=null;near=null;first=true;bubs.innerHTML='';B.clear();
  if(m==='home'||m==='office')newDay();
+ if(m==='yard'){newDay();yardW.enter(visitors.map(v=>v.k))}
  if(m==='home'){crowd();pushOut(S,me.position);const L=meetFriends(visitors.map(v=>v.k));if(L.length)letters.push(...L)}
  if(m==='office'){if(!office){office=buildOffice(S);officeS.children.filter(c=>c.userData.tmp).forEach(c=>officeS.remove(c));office.userData.tmp=1;officeS.add(office);const d=makeDirector(S.look);d.userData.tmp=1;d.position.set(0,0,1.4);officeS.add(d);office.userData.me=d}}
  if(m==='shop'||m==='dress'){if(stage)drop(stage);stage=buildStage(m);stageS.add(stage);tryL={...S.look};spin=0;if(m==='shop')shopK=a?.k||'dress';tab=a?.tab||(shopK==='dress'?'outfit':'tank')||'';if(m==='dress')tab='outfit';show3=null}
@@ -90,11 +98,12 @@ const todos=()=>{const t=S.today,e=RU.extra(t),L=[];
 const ic=(a,i,t,hot,dot,v='')=>`<button class="ic${hot?' hot':''}" data-a="${a}" data-v="${v}">${I[i]}<span>${t}</span>${dot?`<i class="dot">${dot===true?'!':dot}</i>`:''}</button>`,rd=(a,i,t,dot)=>`<button class="rd txt" data-a="${a}"><span>${I[i]}</span><em>${t}</em>${dot?`<i class="dot">${dot}</i>`:''}</button>`;
 const YOBI=['にち','げつ','か','すい','もく','きん','ど'],NICHI={1:'ついたち',2:'ふつか',3:'みっか',4:'よっか',5:'いつか',6:'むいか',7:'なのか',8:'ようか',9:'ここのか',10:'とおか',14:'よっか',20:'はつか',24:'よっか'};
 const VIEW={
+ yard:()=>yardW.hud(),
  watch(){return`<div class="ttl txt">${I.tank}<span>${tankName(arg)}</span></div><button class="back" data-a="back">${I.back}もどる</button><div class="watchhint">もう一度タッチすると、くわしい画面になるよ</div>`},
  home(){const r=rank(),d=now(),m=Math.min(1,S.today.sec/60/RU.DAY_MIN),n=todos().filter(x=>!x.ok&&(x.hot||x.a==='course'||x.a==='totank')).length;return`${evBar()}<button id="me" class="txt" data-a="office" aria-label="館長室へ"><span class="face">${pic('me')}</span><span class="tag" style="color:#17395a;text-shadow:none">館長室</span><span><span class="nm">${esc(S.set.name)}</span><br><span class="rk">ランク ${r.rank}</span><span class="xb" style="display:block"><i style="width:${r.rate*100}%"></i></span><span class="nx">次まで あと ${r.next}</span><span class="nx" style="display:block">来館者 ${S.guests||0}人</span></span></button>
  <div id="pills"><button class="pill" data-a="todo">${I.clock}<span class="pb"><i style="width:${m*100}%"></i></span><span>${minutes()}<small>/${RU.DAY_MIN}分</small></span></button><button class="pill" data-a="shopq">${coin(S.coins)}</button><button class="pill" data-a="nets">${I.net}<span>${S.nets}</span></button></div>
  <div id="tr"><button class="pillbtn" data-a="help">${I.help}<span>はじめての方へ</span></button><div class="txt d">${d.getMonth()+1}<ruby>月<rt>がつ</rt></ruby>${d.getDate()}<ruby>日<rt>${NICHI[d.getDate()]||'にち'}</rt></ruby>（${YOBI[d.getDay()]}）</div></div>
- <div id="left">${ic('course','rec','おすすめ',S.today.sec<RU.DAY_MIN*60)}${ic('many','many','いろいろ')}${ic('divecard','sea','海へ',RU.canCatch(S)&&S.today.dives<RU.divesDay(S),RU.canCatch(S)&&S.today.dives<RU.divesDay(S))}${ic('exam','exam','級だめし')}${ic('timeattack','clock','タイム<br>アタック')}${ic('zukan','book','図鑑')}</div>
+ <div id="left">${ic('course','rec','おすすめ',S.today.sec<RU.DAY_MIN*60)}${ic('many','many','いろいろ')}${ic('divecard','sea','海へ',RU.canCatch(S)&&S.today.dives<RU.divesDay(S),RU.canCatch(S)&&S.today.dives<RU.divesDay(S))}${ic('exam','exam','級だめし')}${ic('timeattack','clock','タイム<br>アタック')}${ic('zukan','book','図鑑')}${ic('yard','gate','そとへ')}</div>
  <div id="right">${rd('todo','todo','やること',n)}${rd('edit','move','もようがえ')}${rd('gaze','look','ながめる')}${rd('shopq','shop','お店')}${rd('graph','graph','成績')}${rd('settings','set','設定')}</div>`},
  office:()=>`${topBar('館長室','room')}`,
  shop(){return topBar(shopK==='dress'?'きせかえの店':'水族館の店','shop')+(shopK==='dress'?dressPanel(true):aquaPanel())},
@@ -119,9 +128,13 @@ const fishCard=(k,b,n=1)=>`<div class="it"><div class="pic" style="background:ra
 /* お店や着せ替えの1まい */
 function cardIt({kind,x,own,use,tr,a,buy=true,n=0}){const lock=!own&&rank().rank<(x[3]||1),v=kind+'/'+x[0],none=x[0]==='none';return`<div class="it${tr?' try':''}${use?' use':''}${lock?' lock':''}">${use?'<span class="own">使用中</span>':n?`<span class="own">${n}こ</span>`:own&&buy?'<span class="own">もってるよ</span>':''}${lock?`<span class="lk">ランク${x[3]}</span>`:''}<div class="pic">${none?'<b>なし</b>':pic(CAT[kind]?'cat':kind,CAT[kind]?kind+'/'+x[0]:x[0])}</div>${own&&!n||none?'':star(x[2])}<div class="nm">${x[1]}</div>${own&&!n?'':`<div class="pr">${coin(x[2])}</div>`}<div class="two"><button class="t" data-a="${a}" data-v="${v}">${tr?'えらび中':own&&!n?'えらぶ':a==='see'?'見る':a==='pv'?'試す':'試着'}</button>${own&&!n?'':`<button class="p" data-a="buy" data-v="${v}"${lock?' disabled':''}>購入</button>`}</div></div>`}
 const CT=[['body','body','すがた'],['face','face','かお'],['hair','hair','かみ'],['outfit','dress','ふく'],['hat','hat','ぼうし'],['glasses','glasses','めがね'],['item','item','もちもの'],['back','pack','せなか']];
-const cart=()=>Object.keys(CAT).filter(c=>!owned(c,tryL[c])).map(c=>[c,item(c,tryL[c])]);
-function dressPanel(shop){const L=CAT[tab][1].filter(x=>shop||owned(tab,x[0])),h=['boy','girl'].includes(tryL.body),sw=(k,A,n)=>`<div class="sw"><span>${n}</span>${A.map((c,i)=>`<button aria-label="${n}${i+1}" class="${tryL[k]===i?'on':''}" style="background:#${c.toString(16).padStart(6,'0')}" data-a="sw" data-v="${k}/${i}"></button>`).join('')}</div>`,c=cart(),sum=c.reduce((n,[,x])=>n+x[2],0),lock=c.find(([,x])=>x[3]>rank().rank);
- return`<div class="panel">${tabs(CT)}<div class="scroll">${tab==='body'?(h?sw('skin',SKIN,'はだの色'):sw('fur',FURC[tryL.body],'体の色')):tab==='hair'?(h?sw('hairc',HAIRC,'かみの色'):'<p class="note">かみがたは、すがたが「男の子」「女の子」のときに見えます。</p>'):''}<div class="grid">${L.map(x=>cardIt({kind:tab,x,own:owned(tab,x[0]),use:S.look[tab]===x[0],tr:tryL[tab]===x[0],a:'try',buy:shop})).join('')}</div>${shop?'':`<p><button class="btn s w" data-a="shop" data-v="dress/${tab}">お店で、もっと見る</button></p>`}</div></div>
+/* まだ持っていない物。セットを試着しているときは、セットの値段にまとめる */
+const cart=()=>{const x=setOn(tryL),skip=x&&!setOwned(x)?Object.keys(x[4]):[];return[...(skip.length?[['set',x]]:[]),...LOOKS().filter(c=>!skip.includes(c)&&!owned(catOf(c),tryL[c])).map(c=>[catOf(c),item(catOf(c),tryL[c])])]};
+let hand='item';
+const inSeason=sn=>!sn||sn===season();
+function setPanel(shop){const L=SETS.filter(x=>setOwned(x)||shop&&inSeason(SET_SEASON[x[0]]));return L.length?`<p class="note">1回おすと、まとめて着られます。季節だけのセットもあるよ。</p><div class="grid">${L.map(x=>{const own=setOwned(x),lock=!own&&rank().rank<x[3],on=setOn(tryL)===x;return`<div class="it${on?' try':''}${setOn(S.look)===x?' use':''}${lock?' lock':''}">${setOn(S.look)===x?'<span class="own">使用中</span>':own&&shop?'<span class="own">もってるよ</span>':''}${lock?`<span class="lk">ランク${x[3]}</span>`:''}<div class="pic">${pic('set',x[0])}</div><div class="nm">${x[1]}</div>${own?'':`<div class="pr">${coin(x[2])}</div>`}<div class="two"><button class="t" data-a="tryset" data-v="${x[0]}">${on?'えらび中':own?'着る':'試着'}</button>${own?'':`<button class="p" data-a="buy" data-v="set/${x[0]}"${lock?' disabled':''}>購入</button>`}</div></div>`}).join('')}</div>`:'<p class="note">仮装セットは、まだありません。お店で買うか、宝箱で当てよう。</p>'}
+function dressPanel(shop){const isSet=tab==='set',slot=tab==='item'?hand:tab,L=isSet?[]:CAT[tab][1].filter(x=>owned(tab,x[0])||shop&&inSeason(PART_SEASON[tab+'/'+x[0]])),h=['boy','girl'].includes(tryL.body),sw=(k,A,n)=>`<div class="sw"><span>${n}</span>${A.map((c,i)=>`<button aria-label="${n}${i+1}" class="${tryL[k]===i?'on':''}" style="background:#${c.toString(16).padStart(6,'0')}" data-a="sw" data-v="${k}/${i}"></button>`).join('')}</div>`,c=cart(),sum=c.reduce((n,[,x])=>n+x[2],0),lock=c.find(([,x])=>x[3]>rank().rank);
+ return`<div class="panel">${tabs([['set','dress','かそう'],...CT])}<div class="scroll">${isSet?setPanel(shop):''}${tab==='item'?`<div class="row"><div class="seg">${[['item2','ひだりの手'],['item','みぎの手']].map(([k,n])=>`<button class="${hand===k?'on':''}" data-a="hand" data-v="${k}">${n}</button>`).join('')}</div></div>`:''}${tab==='body'?(h?sw('skin',SKIN,'はだの色'):sw('fur',FURC[tryL.body],'体の色')):tab==='hair'?(h?sw('hairc',HAIRC,'かみの色'):'<p class="note">かみがたは、すがたが「男の子」「女の子」のときに見えます。</p>'):''}${isSet?'':`<div class="grid">${L.map(x=>cardIt({kind:tab,x,own:owned(tab,x[0]),use:S.look[slot]===x[0],tr:tryL[slot]===x[0],a:'try',buy:shop})).join('')}</div>`}${shop?'':`<p><button class="btn s w" data-a="shop" data-v="dress/${tab}">お店で、もっと見る</button></p>`}</div></div>
  <div class="under">${shop&&c.length?`<button class="btn big" data-a="buyall"${lock?' disabled':''}>この内容で買う<br><small>${sum}コイン</small></button>${lock?`<span class="txt">ランク${lock[1][3]}になると買えるよ</span>`:''}`:`<button class="btn big" data-a="wear">この内容で決定</button>`}</div>`}
 function aquaPanel(){let b='';if(tab==='tank'){const h=HALL[S.hall+1],full=S.tanks.length>=HALL[S.hall][0];b=`<div class="sec">水族館を広げる</div>${h?`<div class="todo"><b>広さ ${S.hall+1}（水そう ${h[0]}こまで）</b><button class="btn s" data-a="buy" data-v="hall/${S.hall+1}"${rank().rank<h[2]?' disabled':''}>${rank().rank<h[2]?'ランク'+h[2]:h[1]+'コイン'}</button></div>`:'<p class="note">いちばん広い水族館になりました！</p>'}
  <div class="sec">新しい水そう<em>${S.tanks.length} / ${HALL[S.hall][0]}こ</em></div>${full?'<p class="note">水族館を広げると、もっと置けます。</p>':''}<div class="grid">${[['1b','四角い水そう'],['1r','丸い水そう']].map(([k,n])=>`<div class="it"><div class="pic">${pic('tank',k)}</div><div class="nm">${n}</div><div class="pr">${coin(TANK[1][5])}</div><div class="two"><button class="t" data-a="see" data-v="tank/${k}">見る</button><button class="p" data-a="buy" data-v="tank/${k}"${full?' disabled':''}>購入</button></div></div>`).join('')}</div>
@@ -132,17 +145,17 @@ function aquaPanel(){let b='';if(tab==='tank'){const h=HALL[S.hall+1],full=S.tan
 /* ===== 買う ===== */
 let show3=null;
 const TBL={deco:DECOS,gate:GATES,floor:FLOORS,wall:WALLS,tdeco:TDECO};
-const priceOf=(k,id)=>k==='hall'?['', `広さ ${id}`,HALL[id][1],HALL[id][2]]:k==='tank'?['',id[1]==='r'?'丸い水そう':'四角い水そう',TANK[1][5],1]:k==='grow'?['',TANK[S.tanks[id].size+1][0],TANK[S.tanks[id].size+1][5],1]:CAT[k]?item(k,id):TBL[k].find(x=>x[0]===id);
+const priceOf=(k,id)=>k==='set'?[id,setOf(id)[1]+'のセット',setOf(id)[2],setOf(id)[3]]:k==='hall'?['', `広さ ${id}`,HALL[id][1],HALL[id][2]]:k==='tank'?['',id[1]==='r'?'丸い水そう':'四角い水そう',TANK[1][5],1]:k==='grow'?['',TANK[S.tanks[id].size+1][0],TANK[S.tanks[id].size+1][5],1]:CAT[k]?item(k,id):TBL[k].find(x=>x[0]===id);
 let pend=null;
-function ask(list){const sum=list.reduce((n,[k,id])=>n+priceOf(k,id)[2],0),left=S.coins-sum,[k0,i0]=list[0],p=CAT[k0]?pic('cat',k0+'/'+i0):TBL[k0]?pic(k0,i0):k0==='tank'?pic('tank',i0):k0==='grow'?pic('tank',S.tanks[i0].size+1+(S.tanks[i0].shape==='round'?'r':'b')):I.wide;
+function ask(list){const sum=list.reduce((n,[k,id])=>n+priceOf(k,id)[2],0),left=S.coins-sum,[k0,i0]=list[0],p=k0==='set'?pic('set',i0):CAT[k0]?pic('cat',k0+'/'+i0):TBL[k0]?pic(k0,i0):k0==='tank'?pic('tank',i0):k0==='grow'?pic('tank',S.tanks[i0].size+1+(S.tanks[i0].shape==='round'?'r':'b')):I.wide;
  if(left<0)return card(`<h2>コインが たりません</h2><div class="pic">${p}</div><p>あと <b>${-left}コイン</b> で買えます。練習をすると、コインがもらえるよ。</p><div class="acts"><button class="btn w" data-a="close">とじる</button><button class="btn" data-a="course">練習する</button></div>`);
  pend=list;card(`<h2>これを買いますか？</h2><div class="pic">${p}</div><p><b>${list.map(([k,id])=>priceOf(k,id)[1]).join('、')}</b></p><p>${sum}コイン　→　のこり ${left}コイン</p><div class="acts"><button class="btn w" data-a="close">やめる</button><button class="btn big" data-a="buyok">買う</button></div>`)}
 function growTank(t){t.size++;if(!canPlace(S,'tank',t)){const p=findSpot(S,'tank',t,(x,z)=>Math.hypot(x-t.x,z-t.z));if(p)Object.assign(t,p);else arrange(S,'row')}}
 function buyNow(){const L=pend;pend=null;if(!L)return;const sum=L.reduce((n,[k,id])=>n+priceOf(k,id)[2],0);if(sum>S.coins||L.some(([k,id])=>priceOf(k,id)[3]>rank().rank))return close();S.coins-=sum;let after=null;
- for(const[k,id]of L){if(k==='hall')S.hall=+id;else if(k==='grow')growTank(S.tanks[id]);else if(k==='tank'){const t={size:1,shape:id[1]==='r'?'round':'box',fish:[],decor:[]},p=findSpot(S,'tank',t,(x,z,r)=>r?1e4:z*3+Math.abs(x)*.6+(Math.abs(x)<6.4?24:0),1)||findSpot(S,'tank',t,(x,z,r)=>r*40+z);S.tanks.push(t);if(p)Object.assign(t,p);else arrange(S,'row')}
-  else{gain(k,id);if(CAT[k])S.look[k]=id;else if(k!=='deco'&&k!=='tdeco')S[k]=id}
+ for(const[k,id]of L){if(k==='set'){for(const[c,v]of setParts(setOf(id))){if(!owned(c,v))gain(c,v)}tryL={...S.look,hat:'none',glasses:'none',item:'none',item2:'none',back:'none',...setOf(id)[4]};S.look={...tryL}}else if(k==='hall')S.hall=+id;else if(k==='grow')growTank(S.tanks[id]);else if(k==='tank'){const t={size:1,shape:id[1]==='r'?'round':'box',fish:[],decor:[]},p=findSpot(S,'tank',t,(x,z,r)=>r?1e4:z*3+Math.abs(x)*.6+(Math.abs(x)<6.4?24:0),1)||findSpot(S,'tank',t,(x,z,r)=>r*40+z);S.tanks.push(t);if(p)Object.assign(t,p);else arrange(S,'row')}
+  else{gain(k,id);if(CAT[k])S.look[k==='item'?hand:k]=id;else if(k!=='deco'&&k!=='tdeco')S[k]=id}
   after={deco:'edit',tdeco:'totank',tank:'edit',hall:'edit',gate:'home',floor:'home',wall:'home',grow:'home'}[k]}
- save();if(L.some(([k])=>CAT[k])){dressMe();if(tryL)tryL={...tryL}}if(L.some(([k])=>!CAT[k])){if(pv)for(const[k,id]of L)if(k in pv)pv[k]=id;rebuild();office=null;pushOut(S,me.position)}
+ save();if(L.some(([k])=>CAT[k]||k==='set')){dressMe();cheer(me);if(tryL)tryL={...tryL}}if(L.some(([k])=>!CAT[k]&&k!=='set')){if(pv)for(const[k,id]of L)if(k in pv)pv[k]=id;rebuild();office=null;pushOut(S,me.position)}
  snd('coin');confetti();draw();const nm=L.map(([k,id])=>k==='grow'?TANK[S.tanks[id].size][0]:priceOf(k,id)[1]).join('、');
  if(after&&mode!=='edit'&&mode!=='skin')card(`<h2>買いました！</h2><p>${nm}</p><div class="acts"><button class="btn w" data-a="close">買い物をつづける</button><button class="btn" data-a="${after}">${{edit:'置きに行く',totank:'水そうへ',home:'見に行く'}[after]}</button></div>`);else{close();say(`${nm} を買いました！`)}}
 
@@ -151,12 +164,13 @@ const near1=()=>{let b=0,d=1e9;S.tanks.forEach((t,i)=>{const free=t.fish.length<
 const A={
  timeattack(){close();if(mode!=='home')go('home');openTA({S,save,now,snd,onClose:()=>go('home')})},
  close,back(){if(mode==='shop'&&(prev==='tank'||prev==='edit'||prev==='dress'||prev==='office')){const p=prev;prev='home';return go(p,p==='tank'?lastTank:null)}if(['dress','skin'].includes(mode)&&prev==='office'){prev='home';return go('office')}prev='home';go('home')},
- home(){close();go('home')},office(){go('office')},edit(){close();go('edit')},skin(){prev=mode;go('skin')},dress(){close();prev=mode==='office'?'office':'home';go('dress')},
+ yard(){close();go('yard')},home(){close();go('home')},office(){go('office')},edit(){close();go('edit')},skin(){prev=mode;go('skin')},dress(){close();prev=mode==='office'?'office':'home';go('dress')},
  shop(v){close();const[k,t]=v.split('/');prev=mode==='shop'?prev:mode;if(mode==='tank')lastTank=arg;go('shop',{k,tab:t})},
  shopq(){card(`<h2>どちらの店に行く？</h2><button class="todo" data-a="shop" data-v="dress/outfit">${I.dress}<b>きせかえの店<br><small>ふく・ぼうし・もちもの</small></b></button><button class="todo" data-a="shop" data-v="aqua/tank">${I.tank}<b>水族館の店<br><small>水そう・入口・かざり・ゆか・かべ</small></b></button>`)},
  tab(v){tab=v;show3=null;draw();$('.scroll')?.scrollTo(0,0)},
- try(v){const[k,id]=v.split('/');tryL[k]=id;if(k==='body')tryL.fur=0;keep(draw)},sw(v){const[k,i]=v.split('/');tryL[k]=+i;keep(draw)},
- wear(){const bad=cart();for(const[c]of bad)tryL[c]=S.look[c];S.look={...tryL};save();dressMe();snd('ok');say('きせかえました！');if(mode==='dress')A.back();else draw()},
+ hand(v){hand=v;keep(draw)},tryset(id){const x=setOf(id);tryL={...tryL,hat:'none',glasses:'none',item:'none',item2:'none',back:'none',...x[4]};keep(draw)},
+ try(v){const[k,id]=v.split('/');tryL[k==='item'?hand:k]=id;if(k==='body')tryL.fur=0;keep(draw)},sw(v){const[k,i]=v.split('/');tryL[k]=+i;keep(draw)},
+ wear(){for(const c of LOOKS())if(!owned(catOf(c),tryL[c]))tryL[c]=S.look[c];S.look={...tryL};save();dressMe();snd('ok');cheer(model);confetti();say('きせかえました！');draw();setTimeout(()=>{cheer(me);if(mode==='dress')A.back()},1700)},
  see(v){show3=v.replace('/','|');keep(draw)},buy(v){const[k,id]=v.split('/');ask([[k,id]])},grow(v){if(S.tanks[+v].size===3&&!(S.staff||[]).length)return card(`<h2>飼育員さんが必要です</h2><p>いちばん大きい水そうは、飼育員さんがいないとお世話できません。</p><div class="acts"><button class="btn w" data-a="close">やめる</button><button class="btn" data-a="staff">飼育員さんへ</button></div>`);ask([['grow',+v]])},
  release(k){card(`<h2>${F[k][1]}を${waterOf(k)==='river'?'川':'海'}に返しますか？</h2><p>図鑑の記ろくは残ります。おれいに 20コインもらえます。</p><div class="acts"><button class="btn w" data-a="close">やめる</button><button class="btn" data-a="released" data-v="${k}">返す</button></div>`)},
  released(k){const i=S.back.indexOf(k);if(i<0)return;S.back.splice(i,1);S.coins+=20;save();close();snd('ok');tankDone()},buyall(){ask(cart().map(([c,x])=>[c,x[0]]))},buyok:buyNow,
@@ -185,7 +199,8 @@ const A={
  dev(v){if(v==='reset')return card(`<h2>さいしょからやり直しますか？</h2><p>魚、コイン、水族館が、ぜんぶ消えます。元にもどせません。</p><p class="note">練習ページの記録は消えません。</p><div class="acts"><button class="btn w" data-a="settings">やめる</button><button class="btn" data-a="wipe">消してやり直す</button></div>`);
   if(v==='day'){S.day++;newDay()}if(v==='read'){const o=RU.credit(S,{t:'done',sec:Math.max(0,RU.DAY_MIN*60-S.today.sec),m:900,score:null});save();draw();close();return prize(o)}if(v==='coin')S.coins+=5000;if(v==='season'){const L=Object.keys(SEASONS);S.evSeason=L[(L.indexOf(season())+1)%4]}if(v==='ev'){const on=!S.evForce;S.evForce=on?{santa:1,bday:1,contest:1}:null;S.ev=null}if(v==='rank'){for(let i=0;i<5;i++)S.xp+=rank().next}if(v==='lv')S.testLv=level()>=10?-1:level()+1;save();draw();A.settings();$('#adult').open=true;say(v==='day'?'次の日になりました':v==='lv'?`${RU.kyuName(level())}　${depthMax()}mまで`:v==='rank'?`ランク ${rank().rank}`:`${S.coins}コイン`)},
  wipe(){onClose=null;reset();close();setRuby(S.set.ruby);document.body.className='fs0';dressMe();visitors.forEach(v=>drop(v.g));visitors=[];rebuild();mode='';go('home');intro()},
- photo(){R.render(hallS,cam);const c=R.domElement,o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.fillStyle='#17395a';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0);const h=Math.round(o.height*.07);x.fillStyle='rgba(255,255,255,.9)';x.fillRect(0,o.height-h,o.width,h);x.fillStyle='#17395a';x.font=`bold ${Math.round(h*.5)}px sans-serif`;x.textBaseline='middle';x.fillText(`${S.set.hall}　${dkey()}　来館者${S.guests||0}人`,h*.5,o.height-h/2);const url=o.toDataURL('image/jpeg',.9);snd('ok');card(`<h2>写真がとれたよ</h2><img src="${url}" alt="水族館の写真" style="display:block;margin:0 auto;max-width:100%;max-height:55vh;border-radius:12px"><p class="note">写真を長おしすると、保存できます。</p><div class="acts"><button class="btn w" data-a="close">とじる</button><a class="btn" href="${url}" download="suizokukan.jpg">保存する</a></div>`,{wide:1})},
+ photo(){R.render(hallS,cam);shot(R.domElement)},
+ shot(c){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.fillStyle='#17395a';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0);const h=Math.round(o.height*.07);x.fillStyle='rgba(255,255,255,.9)';x.fillRect(0,o.height-h,o.width,h);x.fillStyle='#17395a';x.font=`bold ${Math.round(h*.5)}px sans-serif`;x.textBaseline='middle';x.fillText(`${S.set.hall}　${dkey()}　来館者${S.guests||0}人`,h*.5,o.height-h/2);const url=o.toDataURL('image/jpeg',.9);snd('ok');card(`<h2>写真がとれたよ</h2><img src="${url}" alt="水族館の写真" style="display:block;margin:0 auto;max-width:100%;max-height:55vh;border-radius:12px"><p class="note">写真を長おしすると、保存できます。</p><div class="acts"><button class="btn w" data-a="close">とじる</button><a class="btn" href="${url}" download="suizokukan.jpg">保存する</a></div>`,{wide:1})},
  staff(){const own=S.staff||[],price=own.length<staffMax(S.hall)?STAFF_PRICE[own.length]:0;card(`<h2>飼育員さん</h2><p>なかまがいると、毎日の入館料が 1人につき3わり ふえます。お給料は 1人 20コインです。</p><p class="note">飼育員がいると、色ちがいや金色の魚に会いやすく、赤ちゃんも生まれます。3人いると1日にとれる数が1ぴきふえます。いちばん大きい水そうには、飼育員が必要です。</p><p>いまの飼育員：${own.length?own.map(k=>STAFF[k]).join('、'):'まだいません'}</p>${price?`<div class="sec">やとう<em>${price}コイン</em></div><p>${Object.entries(STAFF).map(([k,n])=>`<button class="btn s w" data-a="hire" data-v="${k}"${S.coins<price?' disabled':''}>${n}</button>`).join(' ')}</p>`:own.length>=6?'<p class="note">6人そろいました。</p>':'<p class="note">水族館を広くすると、もっとやとえます。</p>'}`)},
  hire(v){const own=S.staff||[],price=own.length<staffMax(S.hall)?STAFF_PRICE[own.length]:0;if(!price||S.coins<price||!STAFF[v])return;S.coins-=price;S.staff=[...own,v];save();snd('get');close();draw();crowd();A.staff()},
  family(){card(`<h2>家族の水族館</h2><p>合言葉を家族に送ると、水族館を見てもらえます。</p><div class="sec">わたしの合言葉</div><textarea id="mine" readonly rows="3" style="width:100%">${myCode()}</textarea><p><button class="btn s" data-a="copy">コピーする</button></p><div class="sec">とどいた合言葉</div><textarea id="theirs" rows="3" style="width:100%" placeholder="ここに はりつける"></textarea><div class="acts"><button class="btn w" data-a="close">とじる</button><button class="btn" data-a="visit">見にいく</button></div>`)},
@@ -204,6 +219,8 @@ const A={
  readback:closeRead,name0(){const n=$('#n0').value.trim();if(n)S.set.name=n;const h=$('#h0').value.trim();if(h)S.set.hall=h;S.intro=true;save();rebuild();onClose=null;close();draw();A.help()},pick0(b){S.look.body=b;S.look.hair=b==='girl'?'bob':'short';S.look.outfit=b==='girl'?'tee.r':'tee.b';names0();dressMe();intro()}
 };
 let lastTank=0,casc=['read',null];
+const yardW=makeOutdoor({mkScene,cam,cam2:(...a)=>cam2(...a),wide:w=>wide(w),land,R,bub:(...a)=>bub(...a),unbub:id=>unbub(id),pin:(...a)=>pin(...a),get B(){return B},card,close,busy,say,snd,confetti,draw,go,A,pic,coin,walk:(...a)=>walk(...a),turnTo:(...a)=>turnTo(...a),drop,I,stop:()=>{path=[]},shot:c=>A.shot(c)});
+Object.assign(A,yardW.actions);yardThumbs(drop);
 const keep=f=>{const s=$('.scroll')?.scrollTop||0,x=$('.tabs')?.scrollLeft||0;f();$('.scroll')?.scrollTo(0,s);$('.tabs')?.scrollTo(x,0)};
 const tankDone=()=>{save();rebuild();snd('put');keep(draw)};
 const names=()=>{const a=$('#nm'),b=$('#hn');if(!a)return;const n=a.value.trim()||'館長',h=b.value.trim()||'わたしの水族館',ch=h!==S.set.hall;S.set.name=n;S.set.hall=h;save();if(ch)rebuild();draw()};
@@ -214,7 +231,7 @@ A.uncasc=()=>$('#casc')?.remove();
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-a]');if(b&&!b.disabled){if(b.closest('#card')&&e.isTrusted&&performance.now()-shown<250)return;e.stopPropagation();snd('tap');const a=b.dataset.a;if(['shop','edit','dress','skin','totank','home','course','exam'].includes(a)&&busy()){const f=onClose;onClose=null;ov.hidden=true;f?.()}A[a]?.(b.dataset.v)}});
 document.addEventListener('pointerdown',e=>{if(e.target.closest?.('button'))sparkle(e.clientX,e.clientY,5)},true);
 addEventListener('keydown',e=>{if(e.target.matches?.('input'))return;if(e.key==='Escape'){if(busy()){if(!ov.dataset.lock)close()}else if($('#casc'))A.uncasc();else if(mode==='sea')A.up();else if(mode!=='home')A.back();return}
- const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||busy())return;if(mode==='home'){e.preventDefault();path=[clampP(me.position.x+d[0]*2.2,me.position.z+d[1]*2.2)]}if(mode==='sea'){e.preventDefault();path=[seaP(sub.g.position.x+d[0]*3,sub.g.position.y-d[1]*3)]}});
+ const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||busy())return;if(mode==='home'){e.preventDefault();path=[clampP(me.position.x+d[0]*2.2,me.position.z+d[1]*2.2)]}if(mode==='yard'){e.preventDefault();const q=yardW.debug.me.position;path=[yardW.point({x:q.x+d[0]*2.2,z:q.z+d[1]*2.2})]}if(mode==='sea'){e.preventDefault();path=[seaP(sub.g.position.x+d[0]*3,sub.g.position.y-d[1]*3)]}});
 
 /* ===== 練習 ===== */
 /* 公開ページでは、ためすためのボタンを出さない（住所の後ろに ?dev を付けると出る） */
@@ -236,7 +253,7 @@ addEventListener('message',e=>{if(!frame||e.source!==frame.contentWindow||e.data
  if(o.nets){snd('get');confetti();say(`あみを ${o.nets}本 もらった！`)}else if(o.rank){snd('ok');say(`ランク ${o.rank} に上がった！`)}else if(o.step>0){snd('ok');say(`${minutes()}分 たっせい！ ごほうび +${o.coins}コイン`)}else if(o.coins)say(`+${o.coins}コイン`,1400)});
 
 /* ===== ふきだし ===== */
-const B=new Map;
+var B=new Map;
 function bub(id,html,cls='',a=''){let e=B.get(id);if(!e){e=document.createElement(a?'button':'div');e.className='bub '+cls;if(a){const[x,v]=a.split(':');e.dataset.a=x;if(v)e.dataset.v=v}bubs.append(e);B.set(id,e)}if(e.dataset.h!==html){e.dataset.h=html;e.innerHTML=rb(html)}return e}
 const vv=V3();function pin(e,p){vv.copy(p).project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=clamp((vv.x+1)/2*innerWidth-w/2,6,innerWidth-w-6),y=(1-vv.y)/2*innerHeight-h-10;e.style.visibility=vv.z<1&&y>-h&&y<innerHeight?'':'hidden';e.style.transform=`translate(${x|0}px,${y|0}px)`}
 const unbub=id=>{B.get(id)?.remove();B.delete(id)};
@@ -266,11 +283,11 @@ cv.addEventListener('pointerdown',e=>{if(busy()||!me)return;if(down)return;down=
 cv.addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.id)return;moved=Math.max(moved,Math.hypot(e.clientX-down.x,e.clientY-down.y));if(moved<8)return;
  if(['shop','dress'].includes(mode)){spin+=(e.clientX-lastX)*.012;lastX=e.clientX;return}
  if(mode==='edit'){if(!drag)return;const p=floorAt(e);if(!p)return;const q=v=>Math.round(v*4)/4,o=drag.o;o.x=q(p.x+drag.dx);if(sel.kind!=='door')o.z=q(p.z+drag.dz);const[W,D]=AREA[S.hall];o.x=clamp(o.x,-W/2,W/2);o.z=clamp(o.z,0,D);const real=obj(sel);drag.ok=sel.kind==='door'?canDoor(S,sel.i,o.x):canPlace(S,sel.kind,o,real);const g=grp(sel);g.position.x=o.x;if(sel.kind!=='door')g.position.z=o.z;mark(drag.ok);return}
- if(mode!=='home'&&mode!=='sea')return;const p=pointAt(e);if(!p)return;const q=path[path.length-1];if(!q||p.distanceTo(q)>.6)path.push(p);if(path.length>70)path.shift()});
+ if(mode!=='home'&&mode!=='sea'&&mode!=='yard')return;const p=pointAt(e);if(!p)return;const q=path[path.length-1];if(!q||p.distanceTo(q)>.6)path.push(p);if(path.length>70)path.shift()});
 const drop2=e=>{if(!down||e.pointerId!==down.id)return false;down=null;return true};
 cv.addEventListener('pointerup',e=>{if(!drop2(e))return;sparkle(e.clientX,e.clientY,moved<8?6:0);
  if(mode==='edit'&&drag){const d=drag;drag=null;const p=$('#pick');if(p)p.style.visibility='';if(moved<8)return mark();if(d.ok){if(sel.kind==='door')S.doors[sel.i]=d.o.x;else Object.assign(obj(sel),{x:d.o.x,z:d.o.z});return edited()}snd('ng');say(sel.kind==='door'?'ここには置けません。前に物がないか見てね':'ほかの物や、とびらの前には置けません');const g=grp(sel);g.position.x=d.from.x;if(sel.kind!=='door')g.position.z=d.from.z;return mark()}
- if(mode==='watch'){if(moved<8)go('tank',arg);return}if(mode!=='home'||moved>=8)return;const w=what(e);if(w?.kind==='tank')return go('watch',w.i);if(w?.kind==='door')return w.i==='sea'?A.divecard():w.i==='office'?A.office():say('水族館の入口です。「もようがえ」で、形も場所も変えられるよ');const p=pointAt(e);if(p)path=[p]});
+ if(mode==='watch'){if(moved<8)go('tank',arg);return}if(mode==='yard'){if(moved<8&&!yardW.busyShow()){const q=floorAt(e);if(q&&!yardW.tap(q))path=[yardW.point(q)]}return}if(mode!=='home'||moved>=8)return;const w=what(e);if(w?.kind==='tank')return go('watch',w.i);if(w?.kind==='door')return w.i==='sea'?A.divecard():w.i==='office'?A.office():go('yard');const p=pointAt(e);if(p)path=[p]});
 cv.addEventListener('pointercancel',e=>{if(drop2(e)&&drag){const g=grp(sel);g.position.x=drag.from.x;if(sel.kind!=='door')g.position.z=drag.from.z;drag=null;const p=$('#pick');if(p)p.style.visibility='';mark()}});
 function walk(o,sp,dt,block){if(!path.length)return false;const p=path[0],dx=p.x-o.x,dy=p.y-o.y,dz=p.z-o.z,d=Math.hypot(dx,dy,dz),st=sp*dt;if(d<=st){o.set(p.x,p.y,p.z);path.shift();if(block)block();return true}const x0=o.x,z0=o.z;o.x+=dx/d*st;o.y+=dy/d*st;o.z+=dz/d*st;if(block){block();if(Math.hypot(o.x-x0,o.z-z0)<st*.25){path.shift();return false}}return true}
 const turnTo=(g,a,k)=>{let d=a-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*Math.min(1,k)};
@@ -281,7 +298,7 @@ let place='sea',seaS=null,sea,sub,pilot,wild=[],pearls=[],left=0,total=1,got=nul
 const COL=[[0,0x58c4ec],[60,0x1f8fc4],[150,0x10609f],[270,0x0a3566],[420,0x061c44],[700,0x030d28]].map(([d,c])=>[d,new THREE.Color(c)]);
 const RCOL=[[0,0x7fcdb8],[60,0x3f8f78]].map(([d,c])=>[d,new THREE.Color(c)]);
 function startSea(){sub?.g.parent?.remove(sub.g);if(WORLD[place])({seaS,sea,wild,pearls}=WORLD[place]);else{wild=[];pearls=[];seaS=mkScene(0x58c4ec,false);seaS.fog=new THREE.Fog(0x58c4ec,24,60);sea=(place==='river'?makeRiver:makeSea)(seaS);for(const f of FISH.filter(f=>waterOf(f[0])===place))for(let n=0;n<(!kindOf(f[0])&&f[2]<200&&f[3]<3?2:1);n++){const o=makeCreature(f[0],f[3]);o.f=f;o.n=n;o.p=Math.random()*7;seaS.add(o.g);wild.push(o)}for(let i=0;i<5;i++){const g=makePearl();seaS.add(g);pearls.push(g)}WORLD[place]={seaS,sea,wild,pearls}}
- if(sub){drop(sub.g)}sub=makeSub(rank().rank);pilot=makeDirector({...S.look,item:'none'});const h=pilot.userData.head;h.position.set(0,0,0);h.scale.setScalar(.62);h.rotation.y=1;sub.seat.add(h);sub.g.position.set(0,-1.5,0);seaS.add(sub.g);face=1;catchT=0;
+ if(sub){drop(sub.g)}sub=makeSub(rank().rank);pilot=makeDirector({...S.look,item:'none',item2:'none'});const h=pilot.userData.head;h.position.set(0,0,0);h.scale.setScalar(.62);h.rotation.y=1;sub.seat.add(h);sub.g.position.set(0,-1.5,0);seaS.add(sub.g);face=1;catchT=0;
  const wq=wish(),wished=wq&&!wq.done&&!S.zukan.includes(wq.key)?wq.key:'';
  for(const o of wild){o.x0=(Math.random()-.5)*2*(SEA_W-9);o.y0=-(o.f[2]+(o.n?8:0)+(Math.random()-.5)*6)/M;o.gone=o.f[0]!==wished&&Math.random()>=appearRate(kindOf(o.f[0]));o.g.visible=!o.gone;o.g.scale.setScalar(o.f[3])}
  /* はじめての探検は、いちばん近くにカクレクマノミ */
@@ -341,13 +358,13 @@ const HOT=[['b1','shopq',V3(0,1.75,-1.6),'shop','お店'],['b2','zukan',V3(-3.5,
 function officeFrame(dt){if(!office)return;animate(office.userData.me,T,false);const d=Math.max(11.5,wide(land()?11:8.6));cam2(V4(0,4.6,d),V4(0,2.2,-1.2),dt);cam.updateMatrixWorld();for(const[id,a,p,i,n]of HOT){const e=bub(id,I[i]+'<span>'+n+'</span>','',a);pin(e,p);if(busy())e.style.visibility='hidden'}R.render(officeS,cam)}
 function stageFrame(dt){const L=mode==='shop'&&shopK!=='dress';setModel(tryL,L?show3||(tab==='gate'?'gate|'+S.gate:tab==='deco'?'deco|plant':tab==='floor'?'floor|'+S.floor:tab==='wall'?'wall|'+S.wall:tab==='tdeco'?'tdeco|chest':'tank|1r'):null);if(model.userData.thing)model.rotation.y=spin+Math.sin(T*.5)*.5;else{model.rotation.y=spin+Math.sin(T*.6)*.25;animate(model,T,false)}const v=land()?1-(Math.min(innerWidth*.62,820)+14)/innerWidth:1,d=Math.max(land()?8.2:14.5,wide(3.9)/v);cam2(V4(0,2.3,d),V4(0,1.35,0),dt,8);R.render(stageS,cam)}
 function loop(){const dt=Math.min(clock.getDelta(),.05);T+=dt;const n=thumbs(mode==='sea'?1:3);if(mode==='read'){refresh=0;return}shift();
- if(mode==='sea')seaFrame(dt);else if(mode==='office')officeFrame(dt);else if(mode==='shop'||mode==='dress')stageFrame(dt);else if(mode)hallFrame(dt);first=false;
+ if(mode==='sea')seaFrame(dt);else if(mode==='office')officeFrame(dt);else if(mode==='shop'||mode==='dress')stageFrame(dt);else if(mode==='yard')yardW.frame(dt,T);else if(mode)hallFrame(dt);first=false;
  /* 重い端末では、細かさを少し下げてなめらかにする */
  if(!n&&dt>.034)slow++;if(++frames>=150){if(slow>75&&quality>1){quality=Math.max(1,quality-.35);R.setPixelRatio(quality);R.setSize(innerWidth,innerHeight)}else if(slow>110&&hallS.sun.shadow.mapSize.x>1024){hallS.sun.shadow.mapSize.set(1024,1024);hallS.sun.shadow.map?.dispose();hallS.sun.shadow.map=null}frames=slow=0}
- if((refresh+=dt)>30){refresh=0;if(newDay()&&mode==='home'&&!busy())draw()}}
+ if((refresh+=dt)>30){refresh=0;if(newDay()&&(mode==='home'||mode==='yard')&&!busy())draw()}}
 addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);first=true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(mode==='read')tell({cmd:'pause'})}clock.getDelta()});
 window.claude?.hot?.snapshot?.(()=>({mode}));
 (async()=>{try{await loadCreatures('fish-models.json',p=>$('#load s').style.width=3+p*90+'%');rebuild();dressMe();go('home');R.setAnimationLoop(loop);$('#load').remove();window.claude?.hot?.ready?.(()=>{});if(!S.intro)intro();setTimeout(mkFrame,2500)}catch(e){console.error(e);$('#load p').textContent='読みこめませんでした。ページを開き直してください。'}})();
 /* 確認用 */
-if(DEV)window.__t={S:()=>S,A,go,mode:()=>mode,save,rebuild,me:()=>me.position,wild:()=>wild,sub:()=>sub,near:()=>near,setLeft:v=>left=v,left:()=>left,info:()=>R.info.render,cam,hall:()=>hall,draw,credit:e=>RU.credit(S,e),grp,busy};
+if(DEV)window.__t={S:()=>S,A,go,mode:()=>mode,save,rebuild,me:()=>me.position,wild:()=>wild,sub:()=>sub,near:()=>near,setLeft:v=>left=v,left:()=>left,info:()=>R.info.render,cam,hall:()=>hall,yard:yardW,draw,credit:e=>RU.credit(S,e),grp,busy};

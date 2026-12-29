@@ -3,8 +3,9 @@ import {CAT,F,HALL,item} from './data.js';
 import {AREA,arrange} from './layout.js';
 import {newToday,rankOf,levelOf,maxDepth,seaTime,rankDepth} from './rules.js';
 const KEY='fukayomi-aqua';
-const LOOK={body:'boy',skin:0,fur:0,hair:'short',hairc:1,face:'round',outfit:'tee.b',hat:'none',glasses:'none',item:'none',back:'none'};
-export const START=()=>({v:2,coins:300,nets:1,xp:0,total:0,day:0,today:newToday(''),zukan:[],back:[],hall:1,tanks:[{size:1,shape:'box',fish:[],decor:[]}],own:{},look:{...LOOK},decos:[],doors:null,gate:'wood',floor:'wood',wall:'blue',lv:{kyu:-1,exam:-1},testLv:null,hist:[],best:0,met:0,guests:0,intro:false,set:{ruby:true,snd:true,fs:0,name:'館長',hall:'わたしの水族館'}});
+const LOOK={body:'boy',skin:0,fur:0,hair:'short',hairc:1,face:'round',outfit:'tee.b',hat:'none',glasses:'none',item:'none',item2:'none',back:'none'};
+export const YARD=()=>({have:[],show:'',shows:0,box:'',stall:'',feed:'',letter:'',letters:0,tide:[]});
+export const START=()=>({v:2,coins:300,nets:1,xp:0,total:0,day:0,today:newToday(''),zukan:[],back:[],hall:1,tanks:[{size:1,shape:'box',fish:[],decor:[]}],own:{},look:{...LOOK},decos:[],doors:null,gate:'wood',floor:'wood',wall:'blue',lv:{kyu:-1,exam:-1},testLv:null,hist:[],best:0,met:0,guests:0,intro:false,set:{ruby:true,snd:true,fs:0,name:'館長',hall:'わたしの水族館'},yard:YARD()});
 const C={blue:'b',red:'r',green:'g',yellow:'y',pink:'p',purple:'p',navy:'b',white:'b'};
 const MAP={outfit:(x,c)=>({shirt:'tee.'+c,skirt:'dress.'+c,dress:'dress.'+c,staff:'staff.'+c,director:'director.n',diver:'diver.'+c,tux:'tux.k',wizard:'wizard.p'}[x]),
  hat:(x,c)=>({cap:'cap.'+c,straw:'straw.r',captain:'captain.w',ribbon:'ribbon.r',ears:'ears.k',wizard:'wizard.p',star:'star.o',crown:'crown.g'}[x]),
@@ -19,10 +20,10 @@ export function migrate(d){const S=START(),o=d.look||{},c=C[o.color]||'b',own=d.
  S.look.skin={s1:0,s2:1,s3:3}[o.skin]??0;S.look.hairc={brown:1,black:0,gold:3,pink:5,aqua:6,purple:7}[o.hairc]??1;return S}
 export let S=START();
 export function load(){try{const d=JSON.parse(localStorage.getItem(KEY));
-  if(d?.v===2){const b=START();S={...b,...d,look:{...b.look,...d.look},lv:{...b.lv,...d.lv},set:{...b.set,...d.set},today:{...b.today,...d.today}}}
+  if(d?.v===2){const b=START();S={...b,...d,look:{...b.look,...d.look},lv:{...b.lv,...d.lv},set:{...b.set,...d.set},today:{...b.today,...d.today},yard:{...b.yard,...d.yard}}}
   else if(d?.v===1)S=migrate(d);
   else{const old=JSON.parse(localStorage.getItem('fukayomi-3d-proto')||'[]');if(Array.isArray(old))S.zukan=old.filter(k=>F[k])}}catch(e){}
- for(const k of Object.keys(CAT))S.look[k]=item(k,S.look[k])[0];S.hall=HALL[S.hall]?S.hall:1;fix();newDay()}
+ for(const k of Object.keys(CAT))S.look[k]=item(k,S.look[k])[0];S.look.item2=item('item',S.look.item2)[0];S.hall=HALL[S.hall]?S.hall:1;fix();newDay()}
 /* 場所がまだない物は、おまかせで置く */
 const fix=()=>{S.gate||='wood';S.decos||=[];if(!S.doors||S.tanks.some(t=>t.x==null)||S.decos.some(d=>d.x==null))arrange(S,'row')};
 export const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
