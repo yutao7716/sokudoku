@@ -143,7 +143,10 @@ export function makeDirector(L){
  /* 髪: ふさを1本ずつならべる */
  if(human){const H=slots.hair=live(head),hc=HAIRC[L.hairc]??HAIRC[0],hm=mat(hc,{roughness:.42}),hd=mat(mix(hc,0x000000,.2),{roughness:.5}),hl=mat(mix(hc,0xffffff,.22),{roughness:.35}),h=L.hair,tie=mat(0xff6f91);
   const covered=['cap','straw','captain','wizard','diver'].includes(kind(item('hat',L.hat)[0]));
-  const cr=add(new THREE.SphereGeometry(.585,36,18,0,PI*2,0,PI*.45),hm,0,.02,-.035,H);cr.rotation.x=-.3;
+  /* 頭のてっぺんの土台。生えぎわは弓形にして、前は前髪の中にかくす（まっすぐな端は、はちまきに見える） */
+  const cg=new THREE.SphereGeometry(.585,48,20,0,PI*2,0,1),cp=cg.attributes.position,cn=cg.attributes.normal,HL=[[0,.25],[.5,.27],[.95,.36],[1.3,.5],[1.8,.58],[PI,.56]];
+  for(let i=0;i<cp.count;i++){const x=cp.getX(i),y=cp.getY(i),z=cp.getZ(i),f=Math.acos(Math.max(-1,Math.min(1,y/.585))),az=Math.atan2(x,z),w=Math.abs(az),k=HL.findIndex(p=>p[0]>=w),j=Math.max(1,k<0?HL.length-1:k),u=Math.min(1,(w-HL[j-1][0])/(HL[j][0]-HL[j-1][0])),t=f*PI*(HL[j-1][1]+(HL[j][1]-HL[j-1][1])*u),n=[Math.sin(t)*Math.sin(az),Math.cos(t),Math.sin(t)*Math.cos(az)];cp.setXYZ(i,n[0]*.585,n[1]*.585,n[2]*.585);cn.setXYZ(i,...n)}
+  add(cg,hm,0,.02,-.02,H);ball(.07,hm,0,.545,-.03,H,[1.4,.8,1.4],14);
   const back=add(new THREE.SphereGeometry(.588,36,20,PI,PI,0,PI*(['short','spiky','bun','pony'].includes(h)?.66:.75)),hd,0,.005,-.012,H);
   const lock=(a,t0,t1,w,m,o=.6,lift=0)=>{const q=[];for(let i=0;i<=4;i++){const t=t0+(t1-t0)*i/4,r=o+lift*Math.sin(i/4*PI);q.push([Math.sin(a+(i/4)*.1*Math.sign(a||1))*Math.sin(t)*r,Math.cos(t)*r*.97+.01,Math.cos(a)*Math.sin(t)*r*.96-.01])}return taper(q,u=>w*(.55+.75*Math.sin(Math.min(1,u*1.25+.18)*PI)*.8)*(1-u*u*.75),m,H,10,8)};
   const M=[hm,hl,hm,hd];
