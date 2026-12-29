@@ -134,3 +134,5 @@ textarea{font:14px ui-monospace,monospace;box-sizing:border-box;border:3px solid
 #ta .tagrid[style*="repeat(3"] button{aspect-ratio:2/1;font-size:clamp(1em,3.4vmin,1.4em)}
 #ta .tagrid button.ok{background:#bfe9c8;border-color:#5cbf76}#ta .tagrid button.ng{animation:tang .35s}
 @keyframes tang{0%,100%{background:#fff}30%{background:#ffc9c2;transform:translateX(-4px)}70%{background:#ffc9c2;transform:translateX(4px)}}
+/* 水そうの観察 */
+.watchhint{position:absolute;left:50%;bottom:calc(18px + var(--sab));transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:6px 18px;font-weight:800;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px rgba(5,30,50,.3)}

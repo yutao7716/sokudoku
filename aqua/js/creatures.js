@@ -34,6 +34,16 @@ const OWN={
   const arms=live(g,0,0,.09);for(let i=0;i<8;i++){const a=i/8*PI*2+.2,x=Math.cos(a),y=Math.sin(a);taper([[x*.035,y*.035,0],[x*.06,y*.06,.1],[x*.05,y*.05,.2],[x*.08,y*.08,.3]],[.019,.004],m,arms,14,8);for(let k=1;k<7;k++)ball(.006*(1.2-k*.1),mat(0xffe2d0),x*(.04+(k%3)*.006),y*(.04+(k%3)*.006),k*.036,arms,null,6)}bake(arms);const ten=live(g,0,0,.09);for(const s of[-1,1]){taper([[s*.02,0,0],[s*.05,-.03,.16],[s*.02,.02,.32],[s*.07,0,.42]],t=>t<.82?.008:.008+.016*Math.sin((t-.82)/.18*PI),m,ten,26,8)}bake(ten);
   return t=>{fins.forEach((f,i)=>f.rotation.z=(i?1:-1)*Math.sin(t*3)*.4);const k=Math.sin(t*2);arms.scale.set(1+k*.25,1+k*.25,1-k*.08);ten.rotation.x=Math.sin(t*1.3)*.1;b.scale.set(1-k*.04,1-k*.04,1+k*.02)}}
 };
+/* 目のないモデルには目をつける。[高さ, 前後の位置, 大きさ]。体の表面をさがして、近くの骨にくっつける（泳いでも一緒に動く） */
+const EYES={animatedfish__Dolphin:[-.012,.31,.02],animatedfish__Shark:[.004,.41,.017],animatedfish__Whale:[.045,.31,.017],'animatedfish__Manta-ray':[.024,.4,.018,.14],animatedfish__Fish1:[.018,.375,.028],animatedfish__Fish2:[.04,.375,.038]};
+function addEyes(wrap,clip,y,z,r,from=1){const mx=new THREE.AnimationMixer(wrap.children[0]);mx.clipAction(clip).play();mx.update(.01);wrap.updateMatrixWorld(true);
+ let mesh;const bones=[];wrap.traverse(o=>{if(o.isSkinnedMesh){mesh??=o;o.skeleton.update();o.computeBoundingSphere()}if(o.isBone)bones.push(o)});
+ const meshes=[];wrap.traverse(o=>o.isMesh&&meshes.push(o));const ray=new THREE.Raycaster(),ball=(c,s)=>new THREE.Mesh(new THREE.SphereGeometry(s,14,10),new THREE.MeshStandardMaterial({color:c,roughness:.25})),eyes=[];
+ for(const side of[1,-1]){ray.set(V3(side*from,y,z),V3(-side,0,0));const hit=ray.intersectObjects(meshes,false)[0];if(!hit)continue;
+  const e=new THREE.Group(),white=ball(0xffffff,r),black=ball(0x101418,r*.72),shine=ball(0xffffff,r*.22);white.scale.x=.45;black.position.x=side*r*.3;black.scale.x=.55;shine.position.set(side*r*.68,r*.26,r*.22);e.add(white,black,shine);
+  e.position.copy(hit.point);e.position.x+=side*r*.12;wrap.add(e);eyes.push(e)}
+ wrap.updateMatrixWorld(true);const p=V3();for(const e of eyes){let best,d=1e9;for(const b of bones){const q=b.getWorldPosition(p).distanceToSquared(e.position);if(q<d){d=q;best=b}}best?.attach(e)}
+ mx.stopAllAction();mx.uncacheRoot(wrap.children[0])}
 export async function loadCreatures(url,progress){
  const D=Object.assign(...await Promise.all([url,'more-models.json'].map(async u=>(await fetch(u)).json()))),loader=new GLTFLoader();let n=0;
  const BASE=FISH.filter(f=>!f[0].includes('@'));
@@ -44,7 +54,7 @@ export async function loadCreatures(url,progress){
    const mx=new THREE.AnimationMixer(model);mx.clipAction(clip).play();mx.update(.01);model.updateMatrixWorld(true);
    model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;const m=o.material;m.metalness=.08;m.roughness=.42;m.envMapIntensity=.55;m.emissive.copy(m.color);m.emissiveIntensity=.13;m.flatShading=false}});
    const bb=new THREE.Box3().setFromObject(model,true),sz=bb.getSize(V3()),c=bb.getCenter(V3()),q=1/Math.max(sz.x,sz.y,sz.z);mx.stopAllAction();mx.uncacheRoot(model);
-   model.position.copy(c).multiplyScalar(-q);model.scale.multiplyScalar(q);const wrap=new THREE.Group();wrap.add(model);PROTO[k]={wrap,clip}}
+   model.position.copy(c).multiplyScalar(-q);model.scale.multiplyScalar(q);const wrap=new THREE.Group();wrap.add(model);if(EYES[k])addEyes(wrap,clip,...EYES[k]);PROTO[k]={wrap,clip}}
   progress?.(++n/BASE.length);if(n%4==0)await new Promise(r=>setTimeout(r))}}
 let ph=0;
 /* いろちがい・きんいろ: 目（まっ黒・まっ白）はそのままに、体の色だけぬりかえる */
