@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ふかよみ号のれんしゅう</title>
+<meta name="apple-mobile-web-app-title" content="ふかよみ号">
+<meta name="claude:search" content="小学生向けの日本語の速読トレーニングアプリ。読む練習、見る練習、頭の練習の16種類を、1つずつ、またはコースで続けて行う。文章は1・2年用、3・4年用、5・6年用を選べる。読む速さと中身の問題の結果をグラフに残す。海にもぐる潜水艦の絵の、速読・視野・記憶のトレーニングゲーム。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--deep:#07405a;--sea:#0d6f8c;--sky:#bdeaf0;--sand:#f7e2b4;--coral:#ff6845;--coral2:#c93f20;--ink:#0a2c3c;--paper:#fffdf7}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--ink);font:500 17px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+#app{height:100%;overflow-y:auto}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:900;line-height:1.15}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #ffc53d;outline-offset:3px}
+.go{background:var(--coral);color:#2b0a02;font-weight:900;font-size:21px;border-radius:99px;padding:14px 34px;min-height:58px;box-shadow:0 5px 0 var(--coral2)}
+.go small{display:block;font-size:14px;font-weight:700;line-height:1.3}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--coral2)}
+.sub{background:#fff;font-weight:700;border-radius:99px;padding:10px 24px;min-height:48px;box-shadow:0 0 0 2px var(--ink) inset}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero .times{padding:0;justify-content:flex-start;margin-bottom:14px}
+.steps{columns:2;margin:12px 0 18px;padding-left:1.6em;font-weight:700}.steps li{break-inside:avoid;margin-bottom:4px}.why{color:#a3300f;font-weight:700}
+</style></head><body>
+<style>
+.hero{position:relative;height:clamp(330px,52vh,520px);background:var(--sky);overflow:hidden}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero div{position:relative;padding:max(22px,env(safe-area-inset-top)) max(5vw,18px)}
+.hero h1{font-size:clamp(38px,6.5vw,60px)}
+.hero p{font-weight:700;margin:6px 0 16px}
+#boat{animation:bob 5s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(12px)}}
+.band{padding:30px max(5vw,18px)}
+.drills{background:var(--deep);color:#fff}
+.drills h3{margin-top:22px;font-size:20px;color:#ffd98a}.drills ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.drills li button{display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;background:var(--sea);border-radius:22px;padding:12px 12px 16px;text-align:left;color:#fff}
+.drills li svg{display:block;width:100%;height:96px;background:var(--paper);border-radius:14px;margin-bottom:10px;color:var(--ink)}
+@media(max-width:960px){.drills ul{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.drills ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.drills b{display:block;font-weight:900;font-size:18px;line-height:1.3}.drills small{font-size:14px}
+.log{background:var(--sand);padding-bottom:max(34px,env(safe-area-inset-bottom))}
+.log .row{justify-content:space-between;margin-bottom:10px}
+#chart{display:block;width:100%;height:230px}
+.log button{background:none;text-decoration:underline;min-height:44px;font-size:15px}
+.nums{display:flex;flex-wrap:wrap;gap:8px 34px}.nums b{font-size:32px;font-weight:900;line-height:1.2}
+/* 練習 */
+.play{height:100%;display:flex;flex-direction:column;background:var(--paper)}
+.bar{display:flex;align-items:center;gap:14px;background:var(--deep);color:#fff;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+.bar b{font-weight:900;flex:1;font-size:18px}.bar span{font-weight:700;font-variant-numeric:tabular-nums}
+.bar button{background:#fff;color:var(--ink);font-weight:700;border-radius:99px;min-height:44px;padding:6px 20px}
+.stage{flex:1;position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.stage>svg.full{position:absolute;inset:0;width:100%;height:100%}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:900;color:var(--sea);background:var(--paper);z-index:3}
+.at{position:absolute;transform:translate(-50%,-50%)}
+.dot{width:30px;height:30px;border-radius:50%;background:#111}
+.face{width:84px;height:84px}.face svg{width:100%;height:100%;display:block}
+.eye{left:50%;top:50%;width:20px;height:20px;border-radius:50%;border:5px solid var(--coral);background:#fff}
+.touch{left:50%;top:50%;background:var(--coral);color:#2b0a02;font-weight:900;font-size:28px;border-radius:99px;padding:14px 30px;white-space:nowrap}
+.read{position:absolute;inset:0;display:grid;place-items:center;padding:20px max(6vw,18px)}
+.read p{font-size:calc(clamp(19px,2.9vw,28px)*var(--fs));line-height:1.95;max-width:30em}
+.line{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;white-space:nowrap;font-weight:700;font-size:min(4.5vw,44px)}
+.line i{font-style:normal;color:#d5d8d6}.line i.on{color:#0a1a22}
+.word{font-weight:700;font-size:clamp(21px,3.6vw,36px);white-space:nowrap}
+.hold{position:absolute;inset:0;z-index:5;background:var(--sky);display:grid;place-content:center;justify-items:center;gap:20px;text-align:center}
+.pg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21.6em;font-weight:700;font-size:min(3.9vw,5.6vh,34px);line-height:1.9}
+.pg p{position:relative;white-space:nowrap;height:1.9em}.pg i{font-style:normal;color:#d0d4d2}.pg i.on{color:#0a1a22}
+.pg p::before{content:"";position:absolute;top:.6em;width:.7em;height:.7em;border-radius:50%}.pg p.l::before{left:-1em;background:#111}.pg p.r::before{right:-1em;background:#111}
+.quiz{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:14px max(5vw,16px) max(18px,env(safe-area-inset-bottom));text-align:center;max-width:900px;margin:auto}
+.quiz h2{font-size:clamp(20px,3vw,28px)}.view{position:relative;display:grid;place-items:center;font-weight:900;min-height:0}
+.nums4{position:relative;width:min(100%,560px);height:min(100%,320px);border:3px solid #b9c6c9;border-radius:20px}.nums4 b{position:absolute;font-size:44px;line-height:1;background:var(--paper);padding:6px 12px;transform:translate(-50%,-50%)}
+.seq{font-size:min(7.6vw,58px);letter-spacing:.1em;white-space:nowrap}.seq u{text-decoration:none;color:var(--coral2)}
+.keys{min-height:86px;display:flex;justify-content:center;align-items:center;gap:12px}.keys button:not(.go){flex:1;max-width:130px;min-height:74px;font-size:30px;font-weight:900;border-radius:18px;background:var(--sky);border:4px solid transparent}
+.keys .yes,.cards .yes{border-color:#0a7d57!important;background:#d8f5e6!important}.keys .no,.cards .no{border-color:var(--coral2)!important;background:#ffe0d6!important}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(100%,680px)}.cards button{aspect-ratio:1;background:#fff;border:4px solid #9fc4cc;border-radius:18px;padding:6%}.cards button.back{background:var(--sea);border-color:var(--deep)}.cards svg{width:100%;height:100%;display:block}
+.who{display:flex;align-items:center;justify-content:center;gap:10px;height:70px}.who svg{height:64px}
+.sea{position:absolute;inset:0;padding:12px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));place-items:center;background:linear-gradient(#bdeaf0,#74cbd6)}
+@media(orientation:portrait){.sea{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.sea button{width:min(100%,78px);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px var(--sea);font-weight:900;font-size:26px;padding:0}.sea button.hit{background:var(--sea);color:#cfeaf0}.sea button.miss{background:#ffe0d6}
+#app.low .read p,#app.low .short,#app.low .tate p,#app.low .oxr li p,#app.low .wide .keys button{word-break:keep-all;overflow-wrap:anywhere}
+.short{text-align:left;font-weight:500;font-size:calc(clamp(19px,2.8vw,27px)*var(--fs));line-height:1.9;max-width:28em;margin:0}
+.quiz.wide .keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-content:center}.quiz.wide .keys button:not(.go){grid-column:span 2;max-width:none;font-size:calc(18px*var(--fs));line-height:1.3;padding:8px;min-height:64px}.quiz.wide .keys button:nth-child(4):not(.go){grid-column:2/span 2}.quiz.wide .go{grid-column:1/-1;justify-self:center}
+.quiz.big .keys button{padding:6px}.quiz.big .keys svg{height:72px;width:100%;display:block;margin:auto}.quiz.big .view svg{height:100%;max-width:100%;min-height:0;position:absolute;inset:0;margin:auto}.quiz.big .keys{min-height:96px}
+.rows{display:grid;gap:clamp(8px,1.8vh,18px)}.rows div{display:flex;align-items:center;gap:clamp(4px,.8vw,9px)}.rows b{width:1.6em;font-size:26px;color:#0a5872}.rows i{width:clamp(20px,4.2vw,38px);aspect-ratio:1;border-radius:50%;border:3px solid #9fc4cc}.rows i.f{background:var(--sea);border-color:var(--sea)}
+.oxr{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:16px max(4vw,14px) max(16px,env(safe-area-inset-bottom))}.oxr>.row{justify-content:center}
+.tate{flex:1;min-height:0;overflow-x:auto;writing-mode:vertical-rl;touch-action:pan-x;-webkit-overflow-scrolling:touch}.tate p{font-size:calc(clamp(18px,2.5vw,25px)*var(--fs));line-height:2;height:100%;margin:0 auto}
+.oxr ol{flex:1;min-height:0;overflow-y:auto;list-style:none;margin:0 auto;padding:0;width:100%;max-width:860px;display:flex;flex-direction:column;justify-content:safe center;gap:10px;touch-action:pan-y}.oxr ol[hidden]{display:none}
+.oxr li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:#e9f6f8}.oxr li p{flex:1;font-size:calc(18px*var(--fs));line-height:1.5}.oxr li button{width:56px;height:56px;flex:none;border-radius:14px;background:#fff;font-size:26px;font-weight:900;border:4px solid #b9d5da}.oxr li [aria-pressed=true]{background:#ffd98a;border-color:#a8671f}.oxr li.good{background:#d8f5e6}.oxr li.bad{background:#ffe0d6}.oxr li button.yes{border-color:#0a7d57}
+.set{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:26px}.seg{display:flex;align-items:center;gap:6px}.seg span{font-weight:700;margin-right:6px}.seg button{min-height:46px;padding:6px 18px;border-radius:99px;background:var(--sea);color:#fff;font-weight:700}.seg [aria-pressed=true]{background:#ffd98a;color:var(--ink)}
+h1:focus,h2:focus{outline:none}
+.pick button,.keys button,.cards button{position:relative}
+.pick .yes::after,.keys .yes::after,.cards .yes::after,.pick .no::after,.keys .no::after,.cards .no::after{position:absolute;right:-8px;top:-10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;font-weight:900;color:#fff;text-decoration:none}
+.yes::after{content:"○";background:#0a7d57}.no::after{content:"×";background:var(--coral2)}
+.oxr li.yes::after,.oxr li button.yes::after{content:none}.oxr li.good p::after{content:"　せいかい";font-weight:900;color:#0a6a4a}.oxr li.bad p::after{content:"　ざんねん";font-weight:900;color:#a3300f}
+.oxr li.yet{box-shadow:inset 0 0 0 4px var(--coral)}.warn{font-weight:900;color:#a3300f;width:100%;text-align:center}
+.note{margin-top:16px;font-size:15px}.drills b,.drills small{word-break:keep-all;overflow-wrap:anywhere}#app.low .page p:not(.note){font-size:20px}
+.week{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:6px 0 16px;font-weight:700;font-size:14px}.week span{text-align:center}.week i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:3px dashed #c9ab6b;font-style:normal;font-weight:900;font-size:17px;margin:0 auto}.week .did i{background:var(--sea);border:0;color:#fff}.week small{font-size:14px;width:100%}
+.nums4{width:min(100% - 56px,560px)!important}
+@media(max-height:520px){.quiz{grid-template:auto minmax(0,1fr)/minmax(0,1.5fr) minmax(170px,1fr);column-gap:18px;max-width:none;padding-block:8px}.quiz h2{grid-column:1/-1;font-size:19px}.keys{flex-wrap:wrap;align-content:center;gap:8px}.keys button:not(.go){flex:0 0 60px;min-height:52px;font-size:22px;border-radius:12px}.nums4{height:calc(100% - 50px)}.seq{font-size:min(5vw,44px)}
+.quiz.big .keys svg{height:44px}.quiz.big .keys button:not(.go){flex-basis:44%}.rows{gap:5px}.rows i{width:min(4.4vw,6.4vh)}.rows b{font-size:18px}.cards{gap:6px}.quiz:not(.wide):not(.big):has(.cards) .view{grid-column:1/-1}.cards button{aspect-ratio:auto;height:27vh;padding:4px}.who{height:36px}.who svg{height:34px}
+.short{font-size:min(20px,calc(17px*var(--fs)));line-height:1.6}.quiz.wide .keys button:not(.go){font-size:16px;min-height:48px;padding:4px}.sea button{width:min(100%,50px);font-size:19px}.oxr{padding-block:8px}.oxr li button{width:46px;height:46px;font-size:20px}.bar{padding-block:4px}}
+/* 家族ランキング */
+.rank{background:#ffd98a}.rank[hidden]{display:none}.rank>.row{justify-content:space-between}.rank p{margin-top:12px;font-size:15px}
+#fam{display:flex;align-items:center;gap:8px;padding:4px 18px 4px 10px}#fam svg{width:38px;height:38px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tabs button{min-height:46px;padding:6px 16px;border-radius:99px;background:#fff1cf;font-weight:700}.tabs [aria-pressed=true]{background:var(--deep);color:#fff}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:8px}.board li{display:grid;grid-template-columns:3em 46px minmax(4em,8em) minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--paper);border-radius:16px;padding:7px 16px 7px 10px}
+.board svg{width:46px;height:46px}.pos{font-weight:900;font-size:21px;text-align:center}.top .pos{color:var(--coral2)}.nm{font-weight:700;font-size:18px;overflow-wrap:anywhere;line-height:1.25}.tr{height:16px;border-radius:99px;background:#eee6d2}.tr i{display:block;height:100%;border-radius:99px;background:var(--sea)}.top .tr i{background:var(--coral)}.vl{font-weight:900;font-size:19px;white-space:nowrap}.board .me{box-shadow:inset 0 0 0 4px var(--sea)}
+@media(max-width:600px){.board li{grid-template-columns:2.4em 38px minmax(0,1fr) auto;gap:8px}.board svg{width:38px;height:38px}.tr{display:none}.nm{font-size:16px}.vl{font-size:17px}}
+.myrank{font-weight:700;font-size:18px;min-height:1.7em;margin-top:8px}
+.fm{text-align:center}.fm .row{justify-content:center;margin-top:20px}.fm form{margin-top:18px}.fm input{font:inherit;font-weight:700;font-size:24px;text-align:center;width:min(100%,380px);padding:12px;border-radius:16px;border:4px solid var(--sea);background:#fff;color:var(--ink);margin:0 8px 12px}.fm input:focus-visible{outline:4px solid #ffc53d}
+.ppl{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}.ppl button{width:104px;min-height:104px;border-radius:20px;background:var(--paper);border:4px solid transparent;padding:8px;font-weight:700;overflow-wrap:anywhere;line-height:1.3}.ppl svg{width:64px;height:64px;display:block;margin:auto}.ppl [aria-pressed=true]{border-color:var(--coral2)}
+.menu{display:grid;gap:12px;justify-content:center;margin:16px 0}.fm #ms{min-height:1.7em;margin:10px 0}
+/* 説明・問題・結果 */
+.page{min-height:100%;background:var(--sky);display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) max(5vw,18px) max(24px,env(safe-area-inset-bottom))}
+.page>div{width:100%;max-width:820px}
+.page h2{font-size:clamp(30px,5vw,44px);margin:4px 0 18px}
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:26px;align-items:center;margin-bottom:24px}
+.how>svg{width:100%;background:var(--paper);border-radius:24px;color:var(--ink)}
+.how h3{font-size:18px;color:#0a5872;margin-top:12px}
+@media(max-width:600px){.how{grid-template-columns:minmax(0,1fr)}.how>svg{height:150px}}
+.speed{margin:0 0 22px;font-weight:700}.speed button{width:52px;height:52px;border-radius:50%;background:#fff;font-size:26px;font-weight:900}.speed [aria-pressed=true]{background:var(--coral)}.speed output{font-size:24px;font-weight:900;min-width:9em;text-align:center}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pick button{background:var(--paper);border-radius:22px;min-height:86px;padding:12px;font-size:21px;font-weight:700;border:4px solid transparent}
+.pick svg{height:min(17vh,120px);display:block;margin:auto}
+.pick .yes{border-color:#0a7d57;background:#d8f5e6}.pick .no{border-color:var(--coral2);background:#ffe0d6;text-decoration:line-through}
+.say{min-height:58px;margin-top:18px}
+.say b{font-size:21px}
+.res{text-align:center}.res .row{justify-content:center;margin-top:24px}
+.big{font-size:clamp(56px,11vw,104px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.big small{font-size:.3em}
+.res svg.star{width:58px;height:58px}.res .c{height:130px}
+.res table{margin:18px auto 0;border-collapse:collapse;text-align:left}.res td{padding:7px 16px;border-bottom:2px solid #8fcfd9}.res td+td{font-weight:900;text-align:right}
+.hero .times{padding:0;justify-content:flex-start;margin-bottom:14px}
+.steps{columns:2;margin:12px 0 18px;padding-left:1.6em;font-weight:700}.steps li{break-inside:avoid;margin-bottom:4px}.why{color:#a3300f;font-weight:700}
+.kyu{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:12px 0;padding:10px 16px;border-radius:16px;background:#fff;color:var(--ink);font-weight:700}.kyu b{font-size:24px;font-weight:900}.res>strong{display:block;font-size:24px;color:var(--coral2)}.res .kyu{justify-content:center}
+.kyu.ex{align-items:center}.kyu.ex .sub{margin-left:auto}
+.rules{margin:12px 0;padding-left:1.4em}.rules li{margin-bottom:6px}
+.yoko{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;width:100%;max-width:44em;margin:0 auto}
+.exam .yoko p,.exam .tate p{font-size:calc(clamp(18px,2.2vw,23px)*var(--fs));line-height:2;text-indent:1em}.exam .yoko p{margin-bottom:.6em}
+.exam .tate p{height:auto;margin:0 0 0 .5em}.exam h3{font-size:24px;margin:0 0 .6em}.exam .tate h3{margin:0 0 0 .8em}
+.exam .go:disabled{background:#dfe8ea;color:#40555e;box-shadow:none}
+.exq{margin:auto;width:100%;max-width:760px;max-height:100%;overflow-y:auto;display:grid;gap:14px}.exq h2{font-size:clamp(20px,2.8vw,27px);line-height:1.5}.exq u{color:var(--coral2);text-decoration:none}
+.opts{display:grid;gap:10px}.opts button{display:flex;gap:12px;align-items:center;text-align:left;background:#e9f6f8;border:3px solid #b9d5da;border-radius:16px;padding:12px 16px;min-height:58px;font-size:calc(18px*var(--fs));font-weight:700;line-height:1.5}
+.opts i{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid #b9d5da;display:grid;place-items:center;font-style:normal;font-weight:900}.opts [aria-pressed=true]{background:#ffd98a;border-color:#a8671f}
+#app.low .exam p,#app.low .opts button,#app.low .exq h2{word-break:keep-all;overflow-wrap:anywhere}
+.sk ul{list-style:none;margin:0;padding:0;flex:1 1 260px;display:grid;gap:5px}.sk li{display:grid;grid-template-columns:5em minmax(0,1fr) 4.6em;gap:10px;align-items:center}.sk i{height:14px;border-radius:7px;background:#dcebee;overflow:hidden}.sk u{display:block;height:100%;background:var(--sea)}.sk em{font-style:normal;font-size:15px}.sk .weak u{background:var(--coral)}.sk>span{flex-basis:100%}
+</style>
+<main id="app"></main>
+<script>
+{
+/* ===== 教材（すべてこのアプリのための自作） ===== */
+/* a の先頭がせいかい。画面ではならべかえて出す */
+const TEXTS=[
+{t:'港のはずれに、古い灯台があります。灯台を守るのは、白いひげのおじいさんと、一ぴきのねこです。ねこの仕事は、夕方になると高い所へ上り、まどをふくことでした。ある夜、強い風で、まどに木の葉がはりつきました。ねこは前足で葉をはらい、光はまた遠くの船までとどきました。次の朝、おじいさんはねこに、いつもより大きな魚をあげました。',q:'ねこが前足ではらったものは？',a:['木の葉','雪','魚','鳥の羽']},
+{t:'タコの体には、おどろくことがたくさんあります。うでは八本、心ぞうは三つ。血の色は青っぽく見えます。ほねがないので、小さなすき間も通りぬけられます。てきに会うと、すみをはいて相手の目をくらまし、その間ににげます。まわりの色に合わせて、体の色を変えることもできます。タコは、海のかくれんぼの名人なのです。',q:'タコの心ぞうはいくつ？',a:['三つ','一つ','二つ','八つ']},
+{t:'日曜日、ゆいは弟とパンを焼きました。こなと水をまぜ、よくこねて、丸い形を作ります。弟は一つだけ、かめの形にしました。オーブンのまどからのぞくと、かめのこうらが、どんどんふくらんでいきます。焼き上がったかめは、まるで風船のようでした。二人は大わらいして、かめのパンを半分に分けて食べました。',q:'弟が作ったパンは何の形？',a:['かめ','星','うさぎ','風船']},
+{t:'山のてっぺんに、手紙だけを運ぶ気球がありました。運転するのは、早起きの女の子です。ある朝、谷に深いきりが出て、村が見えなくなりました。女の子は気球のすずを三回鳴らしました。すると村の人たちが、なべやバケツをたたいて返事をしました。音のする方へゆっくり下りると、広場にぴたりと着きました。',k:'tsu',q:'女の子は何をたよりに下りた？',a:['村の人が出した音','村の明かり','地図','鳥の声']},
+{t:'シャボン玉は、丸い形になります。水のまくには、できるだけ小さくちぢもうとするせいしつがあるからです。同じ空気を包むとき、いちばん小さい面ですむ形が球なのです。四角いわくを使ってふいても、わくからはなれると、やはり丸くなります。今度シャボン玉をするときは、いろいろな形のわくで、ためしてみましょう。',q:'四角いわくでふくと、はなれた玉の形は？',a:['丸くなる','四角になる','三角になる','星の形になる']},
+{t:'けんたの学校の図書室には、だれも借りない青い本がありました。開いてみると、中は真っ白です。がっかりして、本を日の当たるつくえに置きました。すると、うすい線がうかび上がり、町の地図になりました。印がついているのは、学校のうらの大きな木です。けんたは本を持って、友だちのところへ走りました。',q:'地図の印がついていた所は？',a:['学校のうらの大きな木','図書室のつくえ','友だちの家','町の公園']},
+{t:'夜の動物園では、昼とはちがう音が聞こえます。昼間ねていたフクロウは、首を大きく回してあたりを見ます。フクロウの羽はやわらかく、飛んでもほとんど音がしません。そのため、えものに気づかれずに近づけます。耳もとてもよく、暗い中でも、小さな音のする場所がわかります。夜は、フクロウの時間なのです。',k:'tsu',q:'フクロウが飛んでも音がしにくいのはなぜ？',a:['羽がやわらかいから','体が小さいから','ゆっくり歩くから','夜は風が強いから']},
+{t:'おばあちゃんの家の古い時計は、いつも五分おくれています。直そうとすると、おばあちゃんは首をふりました。「この時計のおかげで、おじいちゃんと会えたのよ。」五分おくれて家を出た日、乗りおくれたバスのていで、二人は出会ったそうです。わたしは時計のはりを、そのままにしておくことにしました。',q:'二人が出会った場所は？',a:['バスのてい','時計の店','学校の前','電車の中']}
+];
+const STORY='ふかよみ号は、赤い小さな船です。海の上を走るのではなく、海の底へもぐります。船長は十才のナミ。いっしょに乗るのは、物知りなカニのハサミはかせです。「今日は、どこまでもぐるの。」「光のとどかない所までだ。」ハサミはかせは、海の地図を広げました。地図の下の方は、まだ真っ白です。だれも行ったことがないからです。ナミは深く息をすい、レバーをゆっくりたおしました。船のまわりで、あわが歌うように上っていきます。はじめに見えたのは、明るい青の世界でした。銀色の魚のむれが、大きな輪になって泳いでいます。船が近づくと、輪は二つに分かれ、また一つにもどりました。「みんなで動けば、大きな魚に見えるのさ。」はかせが説明しました。もっともぐると、青はだんだんこくなりました。赤い船も、黒っぽく見えます。「船の色が変わったよ。」「色が消えたのではない。赤い光が、ここまでとどかないのだ。」ナミはノートに、そのことを書きました。やがて、まどの外は夜のようになりました。明かりをつけると、雪のような白いつぶがふっています。海の中にも、雪がふるのです。白いつぶは、上の海から落ちてきた、小さな生き物の残りでした。深い海の生き物にとっては、大切な食べ物です。そのとき、船ががくんとゆれました。「何かに当たったのかな。」まどに、大きな丸い目がうつりました。それは、年をとったクジラでした。クジラは低い声で、歌うように鳴きました。はかせは耳をすまし、手帳にはさみで印をつけます。「道にまよった子どもを、さがしているらしい。」ナミは、船の明かりを三回、ついたり消したりしました。遠くの暗やみで、小さな声が聞こえました。「あっちだ。」ふかよみ号は、岩の間をそろそろと進みました。せまい谷の底で、子どものクジラが動けなくなっていました。古いあみが、体にからまっています。ナミは船のうでをのばし、あみを一本ずつ切りました。あせると、クジラにけがをさせてしまいます。一本、また一本。さいごの一本が切れると、子どものクジラは大きく体をふるわせました。そして、船のまわりをくるりと一周しました。親子のクジラは、ならんで上へ泳いでいきます。「お礼に、いい所を教えてくれるそうだ。」クジラの歌のとおりに進むと、海の底に光る花畑がありました。それは花ではなく、光を出す小さな生き物の集まりでした。青、緑、むらさき。船が動くたびに、光の波が広がります。ナミは地図の白い所に、花畑の絵をかきました。「名前をつけなくちゃ。」「船長のきみが決めるといい。」ナミは少し考えて、クジラの庭、と書きました。帰り道、海はだんだん明るくなりました。黒かった船は、また赤くなりました。水の上に顔を出すと、空には一番星が光っています。「まだ白い所が、たくさんあるね。」ナミは地図を大切にたたみました。明日は、もっと深くまで行けるかもしれません。';
+const WORDS=[
+['くだもの',['りんご','みかん','ぶどう','もも','いちご','すいか','なし','かき','めろん','ばなな','さくらんぼ']],
+['やさい',['にんじん','だいこん','きゅうり','なす','ごぼう','かぼちゃ','れんこん','はくさい','ねぎ','とまと','ぴーまん']],
+['がっき',['ぴあの','たいこ','ふえ','ぎたー','すず','こと','らっぱ','もっきん','おるがん','しんばる','はーぷ']],
+['虫',['せみ','とんぼ','ちょう','あり','ばった','かまきり','ほたる','こおろぎ','てんとうむし','はち','くわがた']],
+['文ぼう具',['えんぴつ','けしごむ','じょうぎ','はさみ','のり','ふでばこ','のーと','ぺん','したじき','くれよん','ほちきす']],
+['体',['あたま','みみ','ひざ','ひじ','かかと','おなか','せなか','ゆび','くび','かた','おでこ']],
+['台所の物',['なべ','さら','ふらいぱん','おたま','ちゃわん','はし','やかん','ざる','こっぷ','すぷーん','まないた']]
+];
+/* 1・2年用（2年生までの漢字、言葉の間をあける） */
+const LOW={
+texts:[
+{t:'ひろい 海に、小さな 青い さかなが いました。名前は ピコです。ピコは、岩の 下に ある 家に すんで います。ある 日、ピコは 光る 貝を 見つけました。大よろこびで、友だちの かにに 見せに 行きました。',q:'ピコが 見つけた ものは？',a:['光る 貝','赤い 石','古い 船','白い 花']},
+{t:'雨が やんだ あと、にわに 大きな 水たまりが できました。ねこの ミケが のぞくと、水の 中にも ねこが います。ミケが 前足で さわると、水の 中の ねこは ゆらゆら ゆれました。ミケは びっくりして、家の 中へ 走って いきました。',q:'ミケが のぞいた ところは？',a:['水たまり','まどの 外','木の 上','はこの 中']},
+{t:'ぞうは、長い はなを 手のように つかいます。はなで 草を つかんで、口に 入れます。水を のむ ときも、はなで すって、口の 中に ながしこみます。体に 水を かけて、あびる ことも あります。',q:'ぞうが 草を つかむのに つかうのは？',a:['はな','前足','耳','しっぽ']},
+{t:'お父さんと、夜の 公園へ 行きました。空には、丸い 月が 出て います。「月の もようは、何に 見える。」と、お父さんが 聞きました。ぼくには、本を 読む くまに 見えました。家に 帰って、その 絵を かきました。',q:'月の もようは 何に 見えた？',a:['本を 読む くま','ねて いる 犬','走る 馬','とぶ 鳥']},
+{t:'たんぽぽの わた毛には、たねが ついて います。風が ふくと、わた毛は 空を とんで いきます。遠くの 土に おちると、そこで めを 出します。だから たんぽぽは、いろいろな ばしょで 花を さかせる ことが できるのです。',q:'わた毛に ついて いるのは？',a:['たね','はっぱ','水','土']},
+{t:'土曜日の 朝、妹と ホットケーキを 作りました。一まい目は 丸く ならず、雲のような 形に なりました。妹は、「雲の ケーキだね。」と わらいました。はちみつを かけて 食べると、とても おいしかったです。',q:'一まい目は どんな 形？',a:['雲のような 形','丸い 形','ほしの 形','さかなの 形']}],
+story:'森の おくに、小さな えきが ありました。えき長は、たぬきの ポンタです。えきに 来る 電車は、一日に 一本だけ。夜に なると、星の 光を つけて 走って きます。ある 夜、電車から うさぎの 子が おりて きました。「おばあちゃんの 家は、どこですか。」うさぎの 子は、小さな 声で 聞きました。手には、丸い つつみを もって います。「この 道を まっすぐ 行くと、大きな 木が ある。その となりだよ。」でも、外は まっ黒です。うさぎの 子は、なかなか 歩き出せません。そこで ポンタは、えきの 明かりを 一つ 外しました。「いっしょに 行こう。」二人は、明かりを もって 歩きました。草の 中で 虫が 鳴いて います。谷川の 水が、きらきら 光って います。大きな 木の となりに、赤い やねの 家が 見えました。まどから、おばあちゃんが 手を ふって います。つつみの 中は、うさぎの 子が やいた パンでした。ポンタも、一つ もらいました。まだ 少し あたたかい パンです。帰り道、ポンタは 明かりを 高く 上げました。すると、夜空の 星も、ちかちかと 答えました。つぎの 日から、えきには 新しい 明かりが 一つ ふえました。道を 歩く 人の ための、小さな 明かりです。',
+check:[
+{t:'けさ、ゆうたは 黄色い 長ぐつを はいて 学校へ 行きました。空は はれて いましたが、お母さんが「午後は 雨だよ。」と 言ったからです。',q:'長ぐつは 何色？',a:['黄色','青','赤','みどり','白'],k:'sa',r:['ka','午後の 空は、どう なりそう？',['雨が ふる','よく はれる','雪が ふる','にじが 出る','星が 出る']]},
+{t:'公園の 池に、かもの 親子が います。お母さんの うしろを、子どもが 五わ ならんで およいで いました。さいごの 一わは、少し おくれて います。',q:'かもの 子どもは 何わ？',a:['五わ','二わ','三わ','四わ','六わ'],k:'sa',r:['ko','「おくれて」いる 子は、どんな ようす？',['うしろに はなれて いる','いちばん 前に いる','水に もぐって いる','空を とんで いる','ねむって いる']]},
+{t:'なおは、図工で 紙の 船を 作りました。水に うかべると、すぐに しずみました。そこで、ろうを ぬって みると、ずっと ういて いました。',q:'船に 何を ぬった？',a:['ろう','のり','えのぐ','水','すな'],k:'sa',r:['ma','何の お話？',['紙の 船を うかべる くふう','船の 絵を かく 方ほう','海を たびした こと','紙の おり方','水を きれいに する こと']]},
+{t:'おじいちゃんの 家には、やぎが 一ぴき います。名前は ユキです。白いからでは なく、雪の 日に 生まれたから、ユキに したそうです。',q:'なぜ ユキと いう 名前？',a:['雪の 日に 生まれた','毛が 白い','雪が すき','山に いた','つめたい'],k:'tsu',r:['ka','やぎの 毛は、何色だと 思う？',['白','黒','茶色','はい色','黄色']]},
+{t:'夕方、はるは 犬と さんぽに 行きました。はしの 前で、犬が 止まりました。見ると、はしの 上に かめが いたのです。はるは、かめを 川に 帰しました。',q:'はしの 上に いたのは？',a:['かめ','かに','ねこ','へび','とり'],k:'sa',r:['ka','犬が 止まったのは なぜだと 思う？',['かめに 気づいた','足が つかれた','雨が ふった','ねむく なった','水が のみたい']]},
+{t:'妹は、にんじんが きらいです。でも、にんじんを ほしの 形に 切ると、よろこんで 食べました。つぎは、ピーマンを 花の 形に して みます。',q:'ほしの 形に したのは？',a:['にんじん','ピーマン','きゅうり','大こん','いも'],k:'sa',r:['ka','ピーマンを 花の 形に するのは なぜ？',['妹に 食べて ほしい','花を うりたい','早く やきたい','妹に かくしたい','絵に かきたい']]},
+{t:'本だなの 上に、古い 時計が あります。ねじを まくと、一日 うごきます。まくのは、毎朝 お兄ちゃんの しごとです。きょうは わすれたので、止まって いました。',q:'ねじを まくのは だれ？',a:['お兄ちゃん','お父さん','お母さん','妹','おじいちゃん'],k:'sa',r:['tsu','きょう、時計が 止まったのは なぜ？',['ねじを まかなかった','ゆかに おとした','水に ぬれた','外に 出した','数字が きえた']]},
+{t:'電車の まどから、海が 見えました。ぼくは うれしくて 立ち上がりました。でも、すぐに トンネルに 入って、まどは まっ黒に なりました。',q:'トンネルの 前に 見えたのは？',a:['海','山','町','川','はたけ'],k:'sa',r:['ka','トンネルに 入った とき、ぼくの 気もちは？',['がっかりした','うれしく なった','ねむく なった','おなかが すいた','はらが 立った']]},
+{t:'きつねが、木の 下で 赤い 手ぶくろを ひろいました。だれの ものか 聞いて 回ると、手を 上げたのは さるでした。もう かた方も、ちゃんと 赤でした。',q:'手ぶくろは だれの もの？',a:['さる','きつね','くま','うさぎ','たぬき'],k:'sa',r:['ko','「もう かた方」とは、何の こと？',['手ぶくろの のこり 一つ','きつねの 右の 足','さるの ぼうし','木の 下の いえ','べつの 赤い くつ']]},
+{t:'まなは、朝の 花だんで てんとう虫を 見つけました。せなかの 点を 数えると、七つ ありました。となりの はっぱには、点の ない 虫も いました。',q:'てんとう虫の 点は いくつ？',a:['七つ','二つ','五つ','九つ','ない'],k:'sa',r:['ma','何の お話？',['虫を よく 見た こと','花を うえた こと','虫を にがした こと','点を かいた こと','虫が こわい こと']]},
+{t:'お昼に、お父さんが うどんを 作りました。わたしは ねぎを 切り、弟は さらを ならべました。食べた あと、さらを あらったのは お母さんです。',q:'ねぎを 切ったのは だれ？',a:['わたし','弟','お父さん','お母さん','おばあちゃん'],k:'sa',r:['ma','まとめると どんな お話？',['家の みんなで お昼を した','お父さんが 一人で はたらいた','みんなで お店に 行った','わたしが さらを わった','弟が うどんを のこした']]},
+{t:'南の しまに すむ 鳥が、北の 町に 手紙を 出しました。「雪を 一どだけ 見たいです。」すると、はこに 入った 白い 紙の 雪が とどきました。',q:'はこの 中は 何だった？',a:['紙の 雪','本ものの 雪','白い 花','手紙','はね'],k:'sa',r:['ka','紙の 雪に したのは なぜだと 思う？',['本ものは とけるから','北に 雪が ないから','紙が やすいから','鳥が 紙を すきだから','雪が きらいだから']]},
+{t:'かくれんぼで、りおは カーテンの うしろに かくれました。でも、足が 見えて いたので、さいしょに 見つかりました。つぎは、つくえの 下に します。',q:'はじめに かくれた ところは？',a:['カーテンの うしろ','つくえの 下','ドアの うしろ','はこの 中','木の かげ'],k:'sa',r:['tsu','さいしょに 見つかったのは なぜ？',['足が 見えて いた','声を 出した','わらって しまった','とび出した','カーテンが おちた']]},
+{t:'夜、まどを 何かが こつこつ たたきました。こわごわ 見ると、風で ゆれた 木の えだでした。ぼくは 安心して、また ねました。',q:'まどを たたいたのは？',a:['木の えだ','鳥','雨','ねこ','お父さん'],k:'sa',r:['ko','「こわごわ」とは、どんな ようす？',['こわがりながら','よろこびながら','わらいながら','走りながら','ねむりながら']]}],
+ox:[
+{t:'「まいごの かさ」。えきの ベンチに、水玉の かさが ひとりで すわって いました。雨が やんで、もちぬしの 女の子が わすれて いったのです。夕方に なっても、女の子は 来ません。かさは、かなしく なって 目を とじました。すると、えきの おじさんが、「だいじょうぶ。」と 言って、かさを まどの 近くに おいて くれました。つぎの 日は、朝から 大雨でした。女の子は、お母さんと 走って えきに 来ました。まどの かさを 見つけると、ぎゅっと だきしめました。かさは うれしくて、ぱっと 大きく ひらきました。',s:[['かさは 水玉の もようだった。',1],['かさは、バスの 中に わすれられた。',0],['おじさんは、かさを まどの 近くに おいた。',1],['つぎの 日は、よく はれて いた。',0],['女の子は、お父さんと えきに 来た。',0]]},
+{t:'「すなはまの 手紙」。夏の 朝、ケンは すなはまで びんを ひろいました。中には、手紙が 入って います。「この 手紙を 読んだ 人へ。わたしの しまには、青い 花が さきます。」さいごに、ナナと いう 名前が 書いて ありました。ケンは、へんじを 書く ことに しました。「ぼくの 町には、大きな 風車が あります。」びんに 入れて、おじさんの 船から 海へ ながしました。つぎの 夏、すなはまに また びんが とどきました。中には、青い 花の おし花と、風車の 絵が 入って いました。',s:[['ケンは、びんを 夏の 朝に ひろった。',1],['ナナの しまに さくのは、赤い 花だ。',0],['ケンの 町には、風車が ある。',1],['ケンは、びんを はしの 上から ながした。',0],['二回目の びんには、風車の 絵が 入って いた。',1]]},
+{t:'「くつやの ねずみ」。町の くつやに、小さな ねずみが すんで いました。くつやの おじいさんは 目が わるく なり、細い ぬいめが 見えません。そこで、ねずみは 夜の 間に、こっそり 糸を 通して あげました。朝、おじいさんは おどろきました。きのうの くつが、きれいに できて いたのです。おじいさんは、つくえの 上に チーズを おきました。つぎの 朝、チーズは なくなり、くつが また 一足 できて いました。冬に なると、おじいさんは とても 小さな 赤い くつを 四つ 作りました。だれの くつかは、だれにも 言いませんでした。',s:[['おじいさんは、耳が わるく なった。',0],['ねずみは、夜の 間に しごとを した。',1],['おじいさんは、つくえに パンを おいた。',0],['小さな くつは、赤い 色だった。',1],['おじいさんは、小さな くつの ことを みんなに 話した。',0]]}]};
+/* 3・4年用の短い文と、○×の文章 */
+const MID={
+check:[
+{t:'来週の遠足は、山から水族館に変わった。山道が大雨でくずれたからだ。べんとうは、予定どおり海の見える広場で食べる。',q:'行き先が変わったのはなぜ？',a:['山道がくずれた','人数がふえた','バスがない','雪がふった','水族館が安い'],k:'tsu',r:['ma','まとめるとどうなる？',['行き先だけが変わった','遠足が中止になった','日にちがのびた','食べる場所だけ変わった','全部が変わった']]},
+{t:'兄はピアノを、姉はギターを習っている。わたしは二人の音に合わせて、箱をたたく。家族の発表会では、いつもわたしが最初に音を出す。',q:'最初に音を出す人の楽器は？',a:['箱','ピアノ','ギター','ふえ','すず'],k:'tsu',r:['ma','どんな発表会？',['三人が音を合わせる','三人が別の日に出る','全員がピアノをひく','兄だけが音を出す','姉が歌を歌う']]},
+{t:'図書館では、本を二週間かりられる。ただし、新しく入った本は一週間までだ。ゆみは昨日、新しい本を一さつと、古い図かんを一さつかりた。',q:'ゆみが先に返す本は？',a:['新しい本','古い図かん','どちらも同じ日','まんがの本','返さなくてよい'],k:'ka',r:['ko','「ただし」は、どんなときに使う？',['決まりに、れい外を足すとき','同じことをくり返すとき','話を終わらせるとき','人に物をたのむとき','よろこびを伝えるとき']]},
+{t:'氷を入れたコップの外側に、水てきがついた。中の水がもれたのではない。空気の中の水じょう気が、冷やされて水になったのだ。',q:'水てきは、もとはどこにあった？',a:['空気の中','コップの中','氷の中','つくえの上','水道の中'],k:'tsu',r:['ka','同じわけで起こるのは？',['冬、部屋のまどに水がつく','雨でかさがぬれる','あせで手がぬれる','水をこぼしてゆかがぬれる','花に水をやって土がぬれる']]},
+{t:'徒競走で、まさとは最後の角まで三位だった。そこで前の一人がころび、まさとは止まって手をかした。その間に二人がぬいていった。',q:'まさとが止まったのはなぜ？',a:['人を助けた','自分がころんだ','くつがぬげた','つかれた','道をまちがえた'],k:'tsu',r:['ka','まさとは、どんな人だと考えられる？',['順位より人を大切にする','走るのがきらい','すぐにあきらめる','ころびやすい','勝つことだけを考える']]},
+{t:'町で一番古い橋は、石でできている。二番目に古い橋は木で作られたが、五年前の台風で流された。今は、同じ場所に鉄の橋がかかっている。',q:'台風で流された橋は何でできていた？',a:['木','石','鉄','竹','土'],k:'sa',r:['tsu','今、鉄の橋があるのはなぜ？',['前の橋が流されたから','石の橋がくずれたから','木が足りないから','車がふえたから','川が広がったから']]},
+{t:'りくは、朝顔に毎朝水をやった。友だちは、二つの植木ばちを使い、一方だけ日かげに置いた。光が育ち方を変えるか、調べるためだ。',q:'友だちが調べたのは？',a:['光のえいきょう','水の量','土の種類','花の色','はちの重さ'],k:'tsu',r:['ka','日かげのはちだけ、水を二倍にしたら、どうなる？',['光のちがいを調べられない','光のちがいがよくわかる','花の色がわかる','早く調べ終わる','土の重さがわかる']]},
+{t:'パン屋の前に、長い列ができていた。先頭の人にたずねると、待っているのはパンではなく、店の屋根にすむツバメの子だという。今日、飛び立つらしい。',q:'人々が待っているのは？',a:['ツバメが飛び立つこと','パンが焼けること','店が開くこと','バスが来ること','雨がやむこと'],k:'tsu',r:['ko','「先頭の人」とは、だれのこと？',['列の一番前の人','列の一番後ろの人','パンを焼く人','一番年上の人','屋根にいる人']]},
+{t:'おじいさんは、手紙を書くときだけめがねをかけない。目をとじて、相手の顔を思いうかべてから書くそうだ。字は曲がっているが、返事は必ず来る。',q:'おじいさんがめがねをかけないのは、いつ？',a:['手紙を書くとき','本を読むとき','歩くとき','ねるとき','食べるとき'],k:'sa',r:['ka','返事が必ず来るのは、なぜだと考えられる？',['気持ちが伝わるから','字がきれいだから','早くとどくから','きれいな紙だから','相手がひまだから']]},
+{t:'クラスでかっているカメが、冬になって動かなくなった。みんなは心配したが、先生は「冬みんだよ」と言った。春まで、土の中で静かにすごすのだ。',q:'カメが動かないのはなぜ？',a:['冬みんしているから','病気だから','けがをしたから','おなかがすいたから','年をとったから'],k:'tsu',r:['ma','まとめるとどうなる？',['動かないのは冬みんだった','カメが重い病気になった','先生がカメをにがした','みんなでカメをさがした','春にカメをかい始めた']]},
+{t:'駅前の時計台は、一日に三分ずつ進む。そこで駅員さんは、毎朝六時にはりを三分もどしている。だから、時計が一番正しいのは朝の六時すぎだ。',q:'時計が一番正しいのはいつ？',a:['朝の六時すぎ','朝の五時','昼の十二時','夕方の六時','真夜中'],k:'tsu',r:['ka','夕方六時、この時計はどうなっている？',['少し進んでいる','少しおくれている','ぴったり正しい','止まっている','一時間進んでいる']]},
+{t:'さくらは、妹にあげるマフラーをあんでいた。毛糸が足りなくなり、とちゅうから色を変えた。妹は、その二色のところが一番好きだと言った。',q:'色を変えたのはなぜ？',a:['毛糸が足りなくなった','妹がたのんだ','まちがえた','色がきらいだった','安かった'],k:'tsu',r:['ma','まとめるとどうなる？',['変えた所が、かえって気に入られた','妹が自分でマフラーをあんだ','色を変えて、妹をおこらせた','毛糸を買って、一色にした','とちゅうで、あむのをやめた']]},
+{t:'畑のかかしは、鳥を追いはらうのが仕事だ。だが、この村のかかしの頭には、スズメの巣がある。農家の人は、ひなが巣立つまで、かかしを動かさないことにした。',q:'農家の人がかかしを動かさないのは？',a:['ひながいるから','重いから','雨がふるから','こわれているから','鳥が来ないから'],k:'tsu',r:['ko','「巣立つ」とは、どういう意味？',['育って巣から出ていく','巣の中で立ち上がる','たまごから生まれる','新しい巣を作る','巣から落ちてしまう']]},
+{t:'野球の試合は、九回まで同点だった。最後に打ったのは、いつもベンチにいる健だ。ボールは高く上がり、相手の選手が手をのばした、その少し先に落ちた。',q:'最後に打った健は、いつもどこにいる？',a:['ベンチ','投手の場所','外野','観客席','かんとくの横'],k:'sa',r:['ka','最後のボールは、どうなったと考えられる？',['取られずに落ちた','相手がうまく取った','ベンチに入った','とちゅうで消えた','健の足に当たった']]}],
+ox:[
+{t:'「風のゆうびん局」。山の上に、風だけを配るゆうびん局がありました。局長のヤマネは、毎朝、谷からふいてくる風を、ふくろにつめて分けます。南の村には、あたたかい風。海の町には、船を動かす強い風。北の森には、葉をそっとゆらす弱い風です。ある朝、強い風のふくろが、一つ足りませんでした。さがしてみると、入り口の横で、小さなツバメがふくろにもたれてねむっていました。仲間に追いつけず、一羽だけ残されたのです。ヤマネは、海の町に手紙を書きました。「今日の風は、半分だけとどけます。残りは、旅の鳥にわけました。」それから、ふくろの口を少しだけ開きました。ツバメは風に乗り、南の空へまい上がりました。夕方、海の町から返事が来ました。「半分の風で、船はゆっくり進みました。おかげで、美しい夕日を見られました。」',s:[['局長のヤマネは、谷からふく風をふくろにつめる。',1],['北の森にとどけるのは、強い風だ。',0],['ツバメは、仲間とはぐれて一羽だけだった。',1],['ヤマネは、海の町に風をまったくとどけなかった。',0],['海の町の人は、夕日を見られたことをよろこんだ。',1]]},
+{t:'「塩の道」。昔、海から遠い山の村では、塩がとても大切でした。塩は、食べ物に味をつけるだけではありません。魚や野菜をくさりにくくして、長い冬の食べ物をたくわえるためにも使われました。けれども、山では海水から塩を作れません。そこで人々は、海辺で作られた塩を、牛や人のせなかに乗せて運びました。このような道は、「塩の道」とよばれます。道は細く、とうげをいくつもこえなければなりませんでした。帰りには、山でとれた物を海の方へ運ぶこともありました。塩の道は、海の人と山の人をつなぐ道でもあったのです。今でも、その一部を歩ける所があります。道ばたの石のほとけ様が、昔の旅人のことを伝えています。',s:[['塩は、食べ物をくさりにくくするためにも使われた。',1],['山の村の人は、山で海水から塩を作った。',0],['塩は、牛や人のせなかに乗せて運ばれた。',1],['塩の道は、広くて平らな道だった。',0],['塩の道は、今では一つも歩けない。',0]]},
+{t:'「となりの音」。ある夜から、ぼくの部屋のかべの向こうで、こつこつと音がするようになりました。となりは、先月から空き家のはずです。ぼくは、こつこつと二回たたき返してみました。すると、音も二回。三回たたくと、三回。ぼくはこわくなるより、楽しくなりました。次の日、母に話すと、母はわらって外を指さしました。空き家のかべに、キツツキが止まっています。その日の夕方、となりに新しい家族が引っこしてきました。あいさつに来た女の子は、ぼくの顔を見るなり言いました。「昨日、かべをたたいたのは、あなたでしょう。」女の子は、引っこしの前の日に、お父さんと部屋を見に来ていたのです。キツツキは、昼間しか鳴らさないそうです。',s:[['となりの家は、先月から空き家だった。',1],['ぼくは、音を聞いてすぐににげ出した。',0],['母は、音をキツツキのせいだと思った。',1],['夜に音を返していたのは、女の子だった。',1],['女の子は、お母さんと部屋を見に来ていた。',0]]}]};
+/* ===== 絵 ===== */
+const e2=(a,b,y,r=5)=>`<circle cx="${a}" cy="${y}" r="${r}" fill="#0a2c3c"/><circle cx="${b}" cy="${y}" r="${r}" fill="#0a2c3c"/>`;
+const smile=(x,y)=>`<path d="M${x-7} ${y}q7 8 14 0" fill="none" stroke="#0a2c3c" stroke-width="3.5" stroke-linecap="round"/>`;
+const ART={
+'たこ':`<path d="M22 60q-14 30-2 32t12-20q0 24 10 24t10-22q0 22 10 22t8-24q2 22 12 20t-4-32z" fill="#d8432b"/><ellipse cx="50" cy="42" rx="32" ry="34" fill="#f2654a"/>${e2(39,61,46)}<circle cx="50" cy="60" r="6" fill="#a52c18"/>`,
+'かに':`<path d="M20 62l-14 14M24 72l-10 16M80 62l14 14M76 72l10 16" stroke="#c43a12" stroke-width="6" stroke-linecap="round"/><path d="M20 44Q0 34 8 12l10 12 10-10q6 20-8 30zM80 44q20-10 12-32L82 24 72 14q-6 20 8 30z" fill="#f07a2a"/><ellipse cx="50" cy="60" rx="33" ry="24" fill="#f07a2a"/>${e2(40,60,54)}${smile(50,66)}`,
+'かめ':`<ellipse cx="86" cy="50" rx="13" ry="11" fill="#7cc06a"/><path d="M22 70l-10 14h16zM66 70l6 14h12z" fill="#7cc06a"/><path d="M10 70q4-46 38-46t38 46z" fill="#2f8a57"/><path d="M36 34l12 14 14-14M48 48v20M24 52l24-4 26 6" fill="none" stroke="#1c5c39" stroke-width="4"/><circle cx="89" cy="47" r="3.5" fill="#0a2c3c"/>`,
+'くらげ':`<path d="M26 54q-8 20 2 40M42 56q8 20 0 40M58 56q-8 20 0 40M74 54q8 20-2 40" fill="none" stroke="#b678d6" stroke-width="6" stroke-linecap="round"/><path d="M12 56q0-46 38-46t38 46q-9 8-19 0-10 8-19 0-10 8-19 0-10 8-19 0z" fill="#d6a3ee"/>${e2(39,61,38)}${smile(50,45)}`,
+'くじら':`<path d="M84 46q-8-12-4-24 8 0 10 8 6-6 10-2 0 14-8 22z" fill="#25699c"/><path d="M4 56q2-28 38-28 24 0 34 16l14-2q2 40-44 42Q8 84 4 56z" fill="#2f82bf"/><path d="M6 64q20 10 54 4-6 14-24 14Q12 80 6 64z" fill="#e6f4fa"/><circle cx="24" cy="54" r="4.5" fill="#0a2c3c"/><path d="M36 24q0-12-10-14M36 24q0-12 10-14" fill="none" stroke="#58b7d8" stroke-width="5" stroke-linecap="round"/>`,
+'ひとで':`<path d="M50 6l12 28 32 3-24 21 8 32-28-17-28 17 8-32L6 37l32-3z" fill="#ffc53d" stroke="#ffc53d" stroke-width="8" stroke-linejoin="round"/>${e2(41,59,46)}${smile(50,55)}`,
+'さかな':`<path d="M70 50l26-22q-6 22 0 44z" fill="#d98a00"/><ellipse cx="42" cy="50" rx="38" ry="26" fill="#ffab1f"/><path d="M42 25q12 25 0 50M56 28q10 22 0 44" stroke="#fff" stroke-width="7" fill="none"/><circle cx="22" cy="44" r="5" fill="#0a2c3c"/>`,
+'ぺんぎん':`<path d="M30 90h16M54 90h16" stroke="#f07a2a" stroke-width="9" stroke-linecap="round"/><path d="M20 50L8 72l16-4M80 50l12 22-16-4" fill="#26384a"/><ellipse cx="50" cy="50" rx="31" ry="41" fill="#26384a"/><ellipse cx="50" cy="60" rx="21" ry="28" fill="#fff"/><circle cx="50" cy="34" r="19" fill="#fff"/>${e2(42,58,31,4)}<path d="M43 38h14l-7 9z" fill="#f07a2a"/>`};
+const NAMES=Object.keys(ART);
+const art=(n,c='')=>`<svg class="${c}" viewBox="0 0 100 100" role="img" aria-label="${n}">${ART[n]}</svg>`;
+const sub=`<g><rect x="96" y="-34" width="46" height="40" rx="10" fill="#d94a2a"/><path d="M120-34v-22h20" fill="none" stroke="#0a2c3c" stroke-width="8" stroke-linecap="round"/><path d="M226 40l34-26v56z" fill="#c93f20"/><ellipse cx="120" cy="42" rx="118" ry="46" fill="#ff6845"/><path d="M6 54q24 34 114 34t114-34q-30 16-114 16T6 54z" fill="#c93f20"/><g fill="#ffe9b8" stroke="#0a2c3c" stroke-width="6"><circle cx="60" cy="36" r="19"/><circle cx="116" cy="36" r="19"/><circle cx="172" cy="36" r="19"/></g><path d="M48 32q6-10 16-9M104 32q6-10 16-9M160 32q6-10 16-9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+const at=(n,x,y,s,f='')=>`<g transform="translate(${x} ${y}) scale(${s})${f}">${ART[n]}</g>`;
+const SCENE=`<svg viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2aa3b8"/><stop offset="1" stop-color="#07405a"/></linearGradient></defs>
+<circle cx="1050" cy="80" r="46" fill="#fff3c4"/><path d="M0 214q75-26 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0V560H0z" fill="#74cbd6"/><path d="M0 240q75-24 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0V560H0z" fill="url(#g)"/>
+<path d="M760 240L640 560h120L860 240zM960 240l-20 320h130L1040 240z" fill="#fff" opacity=".08"/>
+<path d="M0 560v-60q130-50 260-14t300 10 300 4 340-30v90z" fill="#063247"/><path d="M1130 480q-24-50 4-90t-4-80M1090 490q-16-30 2-60t0-54" fill="none" stroke="#1d8a77" stroke-width="13" stroke-linecap="round"/>
+<g id="boat"><g transform="translate(760 326) scale(1.15)">${sub}</g></g><g fill="#fff" opacity=".6"><circle cx="1076" cy="350" r="9"/><circle cx="1096" cy="318" r="6"/><circle cx="1084" cy="290" r="11"/></g>
+${at('さかな',600,300,.7)}${at('さかな',540,350,.5)}${at('くじら',330,400,1.1)}${at('かに',1000,470,.6)}</svg>`;
+/* 潜水ぼうのまどに、海の生き物で作った顔 */
+const helmet=(f)=>`<svg viewBox="0 0 400 380" role="img" aria-label="へんてこな顔"><rect x="92" y="330" width="216" height="44" rx="20" fill="#a8671f"/><rect x="2" y="150" width="46" height="90" rx="16" fill="#a8671f"/><rect x="352" y="150" width="46" height="90" rx="16" fill="#a8671f"/><circle cx="200" cy="182" r="178" fill="#e0a13c"/><circle cx="200" cy="182" r="152" fill="#a8671f"/><circle cx="200" cy="182" r="140" fill="#e9f8fa"/>${f?[[f[0],98,58,.72],[f[0],230,58,.72],[f[1],90,128,.78],[f[1],232,128,.78],[f[2],164,160,.72],[f[3],161,236,.78]].map(a=>at(...a)).join(''):''}</svg>`;
+const ICON={
+speed:`<svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="66" r="42" fill="#fff" stroke="currentColor" stroke-width="8"/><path d="M100 24V10M86 9h28" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M100 66l20-22" stroke="#ff6845" stroke-width="8" stroke-linecap="round"/><path d="M14 46h30M6 66h36M14 86h30" stroke="#0d6f8c" stroke-width="6" stroke-linecap="round"/></svg>`,
+jump:`<svg viewBox="0 0 200 120" aria-hidden="true"><path d="M20 18l30 84 30-84 30 84 30-84 30 84" fill="none" stroke="#9fb4bb" stroke-width="3"/><circle cx="140" cy="18" r="7" fill="#9fb4bb"/><circle cx="170" cy="102" r="12" fill="#111"/></svg>`,
+ring:`<svg viewBox="0 0 200 120" aria-hidden="true" fill="none" stroke-width="4"><ellipse cx="100" cy="60" rx="90" ry="52" stroke="#0d6f8c"/><ellipse cx="100" cy="60" rx="68" ry="39" stroke="#0d6f8c"/><ellipse cx="100" cy="60" rx="46" ry="26" stroke="#0d6f8c"/><circle cx="100" cy="60" r="8" stroke="#ff6845" stroke-width="5"/></svg>`,
+trace:`<svg viewBox="0 0 200 120" aria-hidden="true" font-size="27" font-weight="900"><text x="19" y="70" fill="currentColor">海の中</text><text x="100" y="70" fill="#c4c9c8">へもぐ</text><path d="M20 90h78" stroke="#ff6845" stroke-width="6" stroke-linecap="round"/></svg>`,
+words:`<svg viewBox="0 0 200 120" aria-hidden="true" font-size="20" font-weight="900" fill="currentColor"><text x="16" y="34">りんご</text><text x="122" y="28">もも</text><text x="12" y="104">なし</text><text x="118" y="100">ぶどう</text><circle cx="100" cy="62" r="8" fill="none" stroke="#ff6845" stroke-width="5"/></svg>`,
+sides:`<svg viewBox="0 0 200 120" aria-hidden="true"><path d="M44 28h112M44 60h112M44 92h112" stroke="#9fb4bb" stroke-width="9" stroke-linecap="round"/><circle cx="20" cy="28" r="10" fill="#c5d0d3"/><circle cx="180" cy="28" r="10" fill="#c5d0d3"/><circle cx="20" cy="60" r="11" fill="#111"/></svg>`,
+page:`<svg viewBox="0 0 200 120" aria-hidden="true" stroke-width="10" stroke-linecap="round"><path d="M34 26h132M34 60h62" stroke="currentColor"/><path d="M112 60h54M34 94h132" stroke="#ccd3d3"/><circle cx="103" cy="60" r="4" fill="#ff6845" stroke="#ff6845" stroke-width="8"/></svg>`,
+tri:`<svg viewBox="0 0 200 120" aria-hidden="true" font-size="23" font-weight="900" fill="currentColor"><text x="18" y="38">せみ</text><text x="126" y="54">たいこ</text><text x="62" y="108">なべ</text><circle cx="100" cy="60" r="8" fill="none" stroke="#ff6845" stroke-width="5"/></svg>`,
+miss:`<svg viewBox="0 0 200 120" aria-hidden="true" font-size="30" font-weight="900" fill="currentColor" text-anchor="middle"><rect x="42" y="26" width="116" height="68" rx="10" fill="none" stroke="#9fb4bb" stroke-width="3"/><g stroke="#fffdf7" stroke-width="12" paint-order="stroke"><text x="42" y="36">1</text><text x="158" y="36">4</text><text x="42" y="104">2</text><text x="158" y="104">5</text></g><text x="100" y="72" fill="#c93f20">?</text></svg>`,
+rule:`<svg viewBox="0 0 200 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6"><circle cx="30" cy="60" r="14"/><path d="M68 74l15-28 15 28z" stroke-linejoin="round"/><circle cx="126" cy="60" r="14"/><rect x="154" y="44" width="32" height="32" rx="6" stroke="#ff6845" stroke-dasharray="7 6"/></svg>`,
+cards:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="16" y="22" width="50" height="76" rx="9" fill="#0d6f8c"/><g><rect x="75" y="22" width="50" height="76" rx="9" fill="#fff" stroke="#9fc4cc" stroke-width="4"/><g transform="translate(81 41) scale(.38)">${ART['ひとで']}</g></g><rect x="134" y="22" width="50" height="76" rx="9" fill="#0d6f8c"/></svg>`,
+bub:`<svg viewBox="0 0 200 120" aria-hidden="true" font-size="24" font-weight="900" text-anchor="middle" fill="currentColor"><g fill="#d6f1f5" stroke="#0d6f8c" stroke-width="4"><circle cx="40" cy="40" r="23"/><circle cx="104" cy="80" r="23"/><circle cx="160" cy="38" r="23"/></g><text x="40" y="48">2</text><text x="104" y="88">3</text><text x="160" y="46">1</text></svg>`,
+check:`<svg viewBox="0 0 200 120" aria-hidden="true"><path d="M30 24h140M30 46h140M30 68h70" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><g fill="#bdeaf0"><rect x="28" y="86" width="42" height="22" rx="8"/><rect x="130" y="86" width="42" height="22" rx="8"/></g><rect x="79" y="86" width="42" height="22" rx="8" fill="#ff6845"/></svg>`,
+ox:`<svg viewBox="0 0 200 120" aria-hidden="true" fill="none" stroke-width="11" stroke-linecap="round"><circle cx="62" cy="60" r="30" stroke="#0d6f8c"/><path d="M114 34l50 52M164 34l-50 52" stroke="#ff6845"/></svg>`,
+more:`<svg viewBox="0 0 200 120" aria-hidden="true" fill="#0d6f8c">${[4,7,3].map((n,y)=>[...Array(n)].map((_,x)=>`<circle cx="${34+x*22}" cy="${28+y*32}" r="9"/>`).join('')).join('')}</svg>`,
+face:`<svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="60" r="54" fill="#e0a13c"/><circle cx="100" cy="60" r="43" fill="#e9f8fa"/>${at('かめ',68,36,.28)}${at('かめ',104,36,.28)}${at('ひとで',87,56,.26)}${at('さかな',86,78,.28)}</svg>`};
+/* ===== 練習の設定 ===== */
+const D=[
+{id:'speed',easy:'ぶんしょうを よみおわったら、がめんを おします。そのあと、もんだいが 1つ 出ます。',n:'速さしらべ',s:'読む速さをはかる',why:'今の自分の読む速さを知ります。',how:'文章を読み終わったら、画面のどこかをおします。そのあと、中身の問題が1問出ます。',tip:'急ぎすぎず、中身がわかる速さで読みましょう。'},
+{id:'jump',easy:'黒い 点を、目だけで おいかけます。とちゅうで 出る 生きものを おぼえてね。',n:'目のジャンプ',s:'点を目で追う 30秒',why:'目をすばやく動かす練習です。',how:'黒い点を目だけで追いかけます。とちゅうで一回だけ、海の生き物が出ます。何が出たか、おぼえておきましょう。',tip:'顔は動かさず、目だけを動かします。'},
+{id:'ring',easy:'まん中を 見たまま、ひろがる 線を 見ます。「タッチ！」が 出たら、すぐに がめんを おします。生きものも おぼえてね。',n:'広がるリング',s:'広く見る 30秒',why:'一度に見えるはんいを広げる練習です。',how:'真ん中を見たまま、広がる線を感じます。「タッチ！」が出ている間に、画面をおします。はなれた所に出る生き物もおぼえます。',tip:'目は、ずっと真ん中に置いておきます。'},
+{id:'trace',easy:'黒く なる 文字を、目で おいかけます。はやすぎて 読めなくても だいじょうぶ。',n:'おいかけ読み',s:'文字を追う 60秒',why:'速い文字の流れに、目をならす練習です。',how:'こくなっていく文字を、目で追って読みます。速さは、ふつう、3倍、1.5倍と変わります。',tip:'3倍のときは、全部読めなくてもだいじょうぶ。'},
+{id:'words',easy:'まん中を 見たまま、つぎつぎに かわる ことばを 見ます。出て こなかった ことばを、あとで 答えます。',n:'ことばシャワー',s:'まとめて見る 30秒',why:'いくつもの言葉を、いっぺんに見る練習です。',how:'真ん中を見たまま、次々に変わる7つの言葉を見ます。出てこなかった言葉を、あとで答えます。',tip:'声に出さずに、形で見るつもりで。'},
+{id:'tri',easy:'まん中を 見たまま、3つの ことばを いっしょに 見ます。出て こなかった ことばを、あとで 答えます。',n:'ことば三つ',s:'全体を見る 60秒',why:'はなれた場所の言葉を、一目で見る練習です。',how:'真ん中を見たまま、同時に出る3つの言葉を見ます。変わる速さは、ゆっくり、速い、中くらいの順です。出てこなかった言葉を、あとで答えます。',tip:'目で追いかけず、ぼんやり全体を見ます。'},
+{id:'sides',easy:'黒い 点を、右、左と 目で おいかけます。',n:'右左読み',s:'行のはしを見る 30秒',why:'行から行へ、目をすばやくうつす練習です。',how:'黒い点が、行の左はしと右はしを順に動きます。点を目で追いながら、間の文字も目に入れます。',tip:'文字を一つずつ読まなくても、だいじょうぶ。'},
+{id:'page',easy:'上から じゅんに 黒く なる 文字を、目で おいかけます。',n:'ページ読み',s:'何行も追う 30秒',why:'長い文章を、止まらずに読み進める練習です。',how:'ページの文字が、上の行から順にこくなります。同じ速さで目を動かして読みます。速さは、とちゅうで2回変わります。',tip:'行の終わりに来たら、すぐ次の行の頭へ。'},
+{id:'miss',easy:'四すみに 数字が 4つ 出ます。1から 5の うち、ない 数字を えらびます。',n:'ない数字はどれ',s:'四すみを見る 10問',why:'広く見て、すばやく気づく練習です。',how:'四すみに、1から5のうち4つの数字が出ます。わかったら「答える」をおして、ない数字をえらびます。',tip:'真ん中を見て、四すみをいっぺんに見ます。'},
+{id:'rule',easy:'おなじ ならびが くりかえして います。「？」に 入る 形を えらびます。',n:'ならびのきまり',s:'きまりを見つける 10問',why:'ならび方のきまりを見つける練習です。',how:'記号のならびに、一つだけ「？」があります。わかったら「答える」をおして、入る記号をえらびます。',tip:'同じまとまりが、くり返されています。'},
+{id:'cards',easy:'カードの 絵の ばしょを おぼえます。うらがえしに なったら、どこに いたか 答えます。',n:'カードあて',s:'場所をおぼえる 9問',why:'見たものの場所をおぼえる練習です。',how:'カードの絵の場所をおぼえます。うら返しになったら、聞かれた生き物のカードをえらびます。カードは、4まい、6まい、8まいとふえます。',tip:'「左上がかめ」のように、場所と名前をつなげます。'},
+{id:'bub',easy:'1から じゅんに、はやく おします。',n:'数字あつめ',s:'1から順におす',why:'たくさんの中から、すばやくさがす練習です。',how:'あわの中の数字を、1から順におします。全部おすまでの時間をはかります。',tip:'次の数字も、いっしょにさがしておきます。'},
+{id:'check',n:'短文チェック',s:'読んで答える 7問',easy:'みじかい 文を 読みます。読めたら「読めた」を おして、もんだいに 答えます。まちがえても、もう一回 えらべます。',why:'短い文を、一回で正しく読み取る練習です。',how:'文を読んだら「読めた」をおします。文が消えて問題が出るので、答えを5つの中からえらびます。まちがえると文がもう一度出て、あと一回えらべます。',tip:'だれが、どこで、何をしたかに気をつけます。'},
+{id:'ox',n:'○×読み',s:'長い文を読む 5問',easy:'60びょうで おはなしを 読みます。そのあと、おはなしと 合って いれば ○、ちがって いれば ×を えらびます。',why:'長い文章の、全体の流れをつかむ練習です。',how:'60秒の間に、たてに書かれた文章を読みます。次に、5つの文が文章と合っていれば○、ちがっていれば×をえらびます。',tip:'文章は、答えている間は見られません。流れを思いうかべながら読みます。'},
+{id:'more',n:'多い？少ない？',s:'数をくらべる 10問',easy:'あわの 数を くらべます。「2ばんめに 多い」のように 聞かれた ものを えらびます。',why:'数や長さを、ぱっとくらべる練習です。',how:'5つの行のあわの数をくらべます。「3番目に多いのは？」のような問題を読み、「答える」をおして、行の番号をえらびます。',tip:'一つずつ数えずに、長さでくらべます。'},
+{id:'face',n:'へんてこがお',s:'顔をおぼえる 5問',easy:'へんな かおが 3びょう 出ます。まゆげ、目、はな、口が、どの 生きものだったか おぼえてね。',why:'短い時間で、絵と場所をいっしょにおぼえる練習です。',how:'まゆげ、目、はな、口が海の生き物になった顔が、3秒だけ出ます。消えたら、聞かれた所にいた生き物をえらびます。',tip:'上から順に、「かめ、たこ、かに…」と言ってみます。'}];
+const GROUP=[['読む練習',['speed','trace','sides','page','check','ox']],['見る練習',['jump','ring','words','tri']],['頭の練習',['more','miss','rule','face','cards','bub']]];
+const T={jump:{step:300,sec:30},ring:{line:200,shape:4300,sec:30,cue:800,face:750},trace:{phases:[[0,1],[12e3,3],[42e3,1.5]],sec:60},words:{step:1600/3,sec:30},tri:{phases:[[0,3100/3],[12e3,1600/3],[42e3,2200/3]],sec:60},sides:{sec:30},page:{phases:[[0,1],[6e3,3],[21e3,1.5]],sec:30}};
+/* ===== 級だめしの文章 =====
+   o: 正しい順の4つ（2問分）、q: [分類, 問い, 答え] を12問。分類は5つ（SKILL を見る）。どの文章でも、
+   さがす3・ことば2・つなぐ4（順番の2問をふくむ）・考える3・まとめる2 にそろえる。答えはどれも最初のもの */
+const EXAM={
+mid:[
+{t:'深い海をたんけんする',p:[
+'海の水は、上から見ると青く光っています。けれども、その青い水の下がどうなっているのか、くわしく知っている人は多くありません。海は、深くもぐるほど、わたしたちの知らない世界になっていきます。',
+'海にもぐると、まず変わるのは明るさです。太陽の光は、水の中を進むうちに、だんだん弱くなります。はじめに赤い光が消え、あとには青い光がのこります。海の中の写真が青く見えるのは、そのためです。深さが200メートルをこえると、植物が育つための光は、ほとんどとどきません。ここから下を、ふつう「深海」とよびます。さらに1000メートルまで行くと、太陽の光は全くなくなり、昼でも夜でも真っ暗です。',
+'次に変わるのは、水がおす力です。わたしたちの体は、いつも空気におされています。水の中では、それに水の重さが加わります。10メートルもぐるごとに、地上の空気1つ分ずつ、おす力が大きくなるのです。1000メートルの深さでは、地上のおよそ100倍の力で、あらゆる方向からおされます。カップめんの、あわを固めて作った入れ物を深海にしずめると、中の空気がおしつぶされて、形はそのままで、小さなおもちゃのようになってしまいます。',
+'水の温度も変わります。夏の海は、表面では温かくても、深い所は一年中冷たいままです。1000メートルより深い海の多くは、2度から4度くらいしかありません。れいぞう庫の中と同じか、もっと冷たいのです。',
+'では、暗くて、冷たくて、強い力でおされる深海に、生き物はいるのでしょうか。昔の学者の中には、「そんな所に生き物がいるはずはない。」と考えた人もいました。ところが、調べてみると、深海にはたくさんの生き物がくらしていました。',
+'深海の生き物は、暗い海で生きるための、おどろくようなくふうをもっています。チョウチンアンコウのめすは、頭の先に光るつりざおのようなものをつけています。この光に集まってきた小さな魚を、大きな口で一気に飲みこむのです。体の下側を光らせる魚もいます。下から見上げると、上から来るわずかな光にまぎれて、自分のかげが目立たなくなります。光は、えものをさそうためだけでなく、てきからかくれるためにも使われているのです。',
+'えさが少ないことも、深海の大きな問題です。植物が育たないので、食べ物の多くは上の方からやって来ます。海の上の方で死んだ小さな生き物や、ふんなどが集まって、白いつぶになり、ゆっくりとしずんできます。暗い海の中を白いつぶがふるようすは、まるで雪のようです。そこで、これは「マリンスノー」、日本語で「海の雪」とよばれています。深海の生き物たちにとっては、空からふってくる大切なごちそうです。',
+'ところが、1977年に、学者たちをおどろかせる発見がありました。太平洋の深い海の底で、熱い水がふき出している場所が見つかり、その周りに、貝やカニのなかま、赤くて長い生き物などが、びっしりと集まっていたのです。太陽の光も、海の雪もあまりとどかない所に、なぜこんなに多くの生き物がいるのでしょう。',
+'ひみつは、熱い水にふくまれているものにありました。それを使って栄養を作る、目に見えないほど小さな生き物がいたのです。貝などは、その小さな生き物を体の中にすまわせたり、食べたりして生きていました。太陽の光がなくても、地球の中から出てくるものをたよりに、命がつながっていたのです。この発見は、「生き物には太陽の光が必要だ」という、それまでの考え方を大きく変えました。',
+'人が深海へ行くには、特別な船がいります。日本の「しんかい6500」は、その名のとおり、6500メートルの深さまで人を乗せてもぐることができる船です。乗れるのは3人です。人が乗る部屋は、内側のはばが2メートルほどの、丸い球の形をしています。球の形をしているのは、周りからの力を、どこも同じように受け止められるからです。もし四角い部屋だったら、弱い所からつぶれてしまうかもしれません。',
+'しんかい6500が6500メートルの海の底に着くまでには、2時間以上かかります。エンジンの力でもぐるのではなく、おもりの重さで、静かにしずんでいきます。海の底に着くと、小さなまどから外を見て、カメラで写真をとったり、ロボットのうでで、石や生き物を取ったりします。帰るときは、おもりを切りはなします。すると船は軽くなり、自然にうかび上がるのです。行きと帰りに時間がかかるので、海の底で仕事ができるのは、3時間ほどしかありません。',
+'世界の海で一番深い所は、太平洋のマリアナ海こうにあり、深さは1万900メートルほどです。日本で一番高い山を2つ重ねてしずめても、まだ頭が水の上に出ない深さです。そこにも、小さなエビのなかまなどがくらしていることがわかっています。',
+'今では、人が乗らない無人の船も活やくしています。無人の船は、長い時間もぐっていられますし、人にあぶないことがありません。けれども、自分の目で見ることで、はじめて気がつくこともあります。人の船と無人の船は、それぞれのよい所を生かして使い分けられています。',
+'海は、地球の表面のおよそ7わりをしめています。それなのに、深い海の底で、人が目で見てたしかめた所は、まだほんのわずかです。わたしたちの足もとには、まだだれも見たことのない世界が、広がっているのです。次に新しい発見をするのは、今、この文章を読んでいるあなたかもしれません。']
+,o:['光がとどかなくなることの説明','強い力でおされることの説明','生き物が光を使うくふうの説明','しんかい6500の説明']
+,q:[
+['tsu','海の中の写真が青く見えるのはなぜ？',['赤い光が先に消えるから','海の底の石が青いから','青い魚がたくさんいるから','カメラの光が青いから']],
+['tsu','人が乗る部屋が、球の形をしているのはなぜ？',['力をどこも同じように受けるから','水の中をとても速く進めるから','中が広く見えるから','作るのがかんたんだから']],
+['ka','もし、しんかい6500のおもりが切りはなせなくなったら、どうなると考えられる？',['自然にうかび上がれなくなる','いつもより速くうかび上がる','部屋がすぐにつぶれる','海の底の光が見えなくなる']],
+['ka','熱い水の周りの生き物は、太陽の光がとどかなくても生きられる。では、何がなくなると一番こまる？',['ふき出してくる熱い水','上からふる海の雪','船がてらす明かり','夏の温かい海水']],
+['ka','海の底を、一日中休まずに調べたい。文章から考えると、どの方法がよい？',['人の乗らない船を使う','四角い部屋の船を使う','乗る人を三倍にふやす','まどの大きな船を使う']],
+['ko','「わずかな光にまぎれて、かげが目立たなくなります」の「まぎれて」の意味は？',['まじって、見分けにくくなって','強くてらされて、明るくなって','おどろいて、遠くへにげて','集まって、一つになって']],
+['ko','「命がつながっていた」とは、どういう意味？',['生き続けることができていた','体が一本につながっていた','なかまと手をつないでいた','命が一つしかなかった']],
+['sa','深さが（　）メートルをこえた所から下を、ふつう「深海」とよぶ。',['200','50','1000','6500']],
+['sa','上の方からしずんでくる白いつぶは、日本語で「海の（　）」とよばれる。',['雪','星','花','雨']],
+['sa','1977年に、深い海の底で（　）がふき出している場所が見つかった。',['熱い水','冷たい空気','あまい水','青い光']],
+['ma','生き物が出す光について、まとめるとどうなる？',['えものをとるのにも、かくれるのにも使う','光る魚は、どれも頭につりざおをもつ','暗い海では、光る生き物は生きられない','光は、なかまをよぶためだけに使う']],
+['ma','この文章が一番つたえたいことは？',['深海にはくふうして生きる生き物がいて、まだなぞが多い','深海はとてもあぶないので、人は行かないほうがよい','無人の船があるので、人が乗る船はもういらない','深海の魚は、どれも光を出してえさをとっている']]]},
+{t:'最後の灯台もり',p:[
+'みさきの先に、白い灯台が立っていました。「みさき灯台」と、町の人はよんでいました。灯台には、げんじいとよばれる老人が、一人で住んでいました。もう四十年も、毎日ばん、海に向かって明かりをともしてきた人です。',
+'小学四年生の海人は、学校の帰りに、よく灯台へより道をしました。げんじいは、あまり話をしない人でしたが、海人が来ると、だまって麦茶を出してくれました。そして、大きなレンズを、やわらかい白いぬのでみがきつづけるのです。',
+'「げんじい、毎日みがいて、あきないの。」ある日、海人が聞きました。「あきるさ。」げんじいは、手を動かしたまま答えました。「だがな、一日休めば、しおがつく。しおがつけば、光がくもる。光がくもれば、だれかが帰れなくなる。」',
+'海人のお父さんは漁しでした。夜中に船を出し、朝になると、魚をたくさんのせて帰ってきます。お父さんも、この光を見て帰ってくるのだろうか。海人は、はじめてそう思いました。',
+'夏の終わりに、町の役場の人がやって来ました。「来年の春から、灯台は機械で動くようになります。明かりは、暗くなると自動でつきます。長い間、おつかれさまでした。」役場の人は、深く頭を下げました。げんじいは、「そうか。」とだけ言いました。その日、げんじいは、麦茶を出すのをわすれました。',
+'海人は、くやしくなりました。「機械なんて、ことわればいいのに。」するとげんじいは、少しわらって言いました。「機械は、ねむらない。かぜも引かない。船にとっては、いいことだ。」「でも、げんじいの仕事がなくなっちゃう。」げんじいは返事をせず、いつもより長く、レンズをみがいていました。',
+'十月の半ば、大きな台風が近づいてきました。朝から空は低く、波は、岩にぶつかっては、白くくだけました。漁に出ていた船は、昼のうちに次々と港へもどってきました。けれども、夕方になっても、海人のお父さんの船だけが帰ってきません。',
+'「エンジンの調子が悪くて、おくれているらしい。」港の人たちが話しているのを聞いて、海人はむねが苦しくなりました。お母さんは、港で海をじっと見つめています。海人は、雨の中を、灯台に向かって走り出しました。',
+'灯台のとびらを開けたとき、急に、辺りが真っ暗になりました。町中の電気が消えたのです。灯台の大きな明かりも、消えていました。',
+'「げんじい！」海人がさけぶと、上の方から声がしました。「上がってこい。手をかしてくれ。」海人は、手さぐりで、ぐるぐると回る階だんをかけ上がりました。げんじいは、古い木の箱を開けているところでした。中には、昔使っていた油のランプが入っていました。',
+'「予びの発電機は、水をかぶって動かん。これを使う。」げんじいは、落ち着いた手つきでランプに火をつけ、レンズの真ん中におきました。小さな火でした。ところが、レンズを通ると、光はまっすぐな一本の道になって、暗い海へのびていきました。海人は、息をのみました。',
+'「レンズを回す機械も止まっている。手で回すぞ。十数えて、ひと回りだ。船の人は、光の回る速さで、どこの灯台かを見分けるんだ。速すぎても、おそすぎてもいけない。」二人は、重い台に手をかけて、ゆっくりとおしはじめました。一、二、三、四。海人は、声に出して数えました。',
+'一時間がたち、二時間がたちました。うではしびれ、足はふるえました。それでも、海人は数えるのをやめませんでした。げんじいの声も、だんだんかすれてきました。「父さんは、見ているかな。」海人が言うと、げんじいは答えました。「見ていると思って回すんだ。わしは四十年、そうしてきた。」',
+'真夜中をすぎたころ、風が少し弱くなりました。そのときです。暗い波の間に、小さな緑の明かりが見えました。明かりは、かくれたり、あらわれたりしながら、少しずつ港に近づいてきます。「船だ。げんじい、船だよ！」海人の目から、なみだがこぼれました。「まだだ。港に入るまで、手を止めるな。」げんじいは言いました。その声も、少しふるえていました。',
+'次の日の朝、空はうそのように晴れました。お父さんは、灯台まで歩いてきて、げんじいの手を両手でにぎりました。「方角がわからなくなって、もうだめかと思ったとき、光が見えたんです。いつもと同じ、十数えてひと回りの光でした。だから、みさき灯台だと、すぐにわかりました。」げんじいは、てれくさそうに、海人の方をあごでさしました。「半分は、この子が回した。」',
+'春になり、灯台に新しい機械が入りました。暗くなると、明かりはひとりでにつき、レンズはひとりでに回ります。げんじいは、坂の下の小さな家に引っこしました。',
+'海人は、今でも学校の帰りに、灯台へより道をします。役場にたのんで、週に一度、レンズをみがかせてもらえることになったのです。げんじいにもらった白いぬのは、使いこまれて、とてもやわらかでした。「一日休めば、しおがつく。」海人は小さくつぶやいて、レンズに息をはきかけました。みがき終わると、レンズの中に、青い海がさかさまにうつっていました。']
+,o:['役場の人が、機械のことを知らせに来た','町中の電気が消えた','二人でレンズを手で回した','げんじいが坂の下の家に引っこした']
+,q:[
+['tsu','げんじいが、レンズを毎日みがくのはなぜ？',['光がくもると、船が帰れないから','役場の人にきびしく言われているから','海人に見せたいから','ほかにすることがないから']],
+['tsu','台風の夜、古いランプを使ったのはなぜ？',['予びの発電機が動かなかったから','ランプのほうがずっと明るいから','海人が見たいと言ったから','新しい機械がきらいだから']],
+['ka','役場の人が来た日、げんじいが麦茶を出すのをわすれたのは、なぜだと考えられる？',['仕事がなくなることを考えていたから','麦茶がもうなくなっていたから','海人におこっていたから','台風が来るのが心配だったから']],
+['ka','「まだだ。」と言ったげんじいの声が、少しふるえていたのは、なぜだと考えられる？',['船が見えて、ほっとしたから','海人におこっていたから','ちがう船だと気づいたから','暗い所がこわかったから']],
+['ka','最後に、海人が「一日休めば、しおがつく。」とつぶやいたのは、どんな気持ちから？',['げんじいのように、大切に続けたい','早く終わらせて、家に帰りたい','しおがつくのが、もういやだ','機械を、灯台から外したい']],
+['ko','「海人は、息をのみました」とは、どんな様子？',['はっとおどろいた様子','深くゆっくり息をはいた様子','のどがかわいた様子','ねむくなった様子']],
+['ko','「てれくさそうに」とは、どんな様子？',['少しはずかしそうな様子','とてもつかれている様子','少しおこった様子','とてもねむそうな様子']],
+['sa','げんじいは、（　）年も灯台の明かりをともしてきた。',['四十','十','二十','六十']],
+['sa','海人が来ると、げんじいはだまって（　）を出してくれた。',['麦茶','おかし','古い写真','白いぬの']],
+['sa','海人は、週に（　）、レンズをみがかせてもらえることになった。',['一度','二度','三度','五度']],
+['ma','台風の夜の出来事を、一文でまとめるとどうなる？',['二人が手で光を回し、お父さんの船が帰れた','機械の灯台が、台風の中でも光りつづけた','海人が船に乗って、一人でお父さんを助けに行った','げんじいが一人で船を出し、港へもどった']],
+['ma','このお話が一番つたえたいことは？',['人のために続けた仕事の心は、次の人に受けつがれる','機械は人の仕事をうばうので、町では使わないほうがよい','台風の日は、ぜったいに船を出してはいけない','古い道具は、新しい道具よりいつもすぐれている']]]}
+],
+low:[
+{t:'ダンゴムシの ひみつ',p:[
+'石や おちばを そっと もち上げると、黒くて 小さな 生きものが、もぞもぞと 歩いて いる ことが あります。ゆびで つつくと、くるりと 丸く なります。そう、ダンゴムシです。みんなも、いちどは 手のひらに のせた ことが あるでしょう。',
+'ダンゴムシは、「ムシ」と いう 名前が ついて いますが、じつは こん虫では ありません。こん虫と いうのは、カブトムシや チョウのように、足が 六本 ある 生きものの ことです。ダンゴムシの 足を 数えて みましょう。右に 七本、左に 七本、ぜんぶで 十四本も あります。',
+'では、何の なかまなのでしょう。ダンゴムシは、エビや カニの なかまです。びっくりしますね。大むかし、ダンゴムシの ごせんぞは、海の 中で くらして いました。それが、長い 長い 時間を かけて、りくの 上で くらすように なったのです。だから 今でも、ダンゴムシは、かわいた ところが にがてです。体が かわくと、いきが できなく なって しまいます。石の 下や、おちばの 下に いるのは、そこが しめって いて、くらいからです。',
+'ダンゴムシは、どうして 丸く なるのでしょう。それは、みを まもるためです。ダンゴムシの せなかは、かたい からで できて います。でも、おなかの ほうは、やわらかいのです。アリや クモに おそわれそうに なると、おなかを 中に かくして、ボールのように なります。こう すれば、てきは、なかなか かみつく ことが できません。丸く なって、しばらく じっと して います。そして、もう だいじょうぶだと 思うと、少しずつ 体を ひらいて、また 歩き出します。',
+'ダンゴムシに よく にた 生きものに、ワラジムシが います。ワラジムシは、ダンゴムシより すこし ひらたくて、足が はやい 生きものです。でも、つついても、丸く なる ことが できません。にて いて わからない ときは、そっと つついて みると、すぐに 見分ける ことが できます。',
+'ダンゴムシは、何を 食べて いるのでしょう。いちばん よく 食べるのは、おちばです。かれた 草や、しんだ 虫も 食べます。それだけでは ありません。コンクリートの かべを かじる ことも あります。コンクリートの 中には、かたい からを 作るために 大切な ものが 入って いるからです。',
+'おちばを 食べた ダンゴムシは、ふんを します。ダンゴムシの ふんは、小さな 四角い 形を して います。この ふんは、もっと 小さな 生きものたちに 食べられて、さいごには、えいようの ある 土に なります。その 土で、草や 木が 大きく そだちます。もし、おちばを 食べる 生きものが いなかったら、森は、おちばだらけに なって しまうでしょう。ダンゴムシは、森や にわの、小さな おそうじやさんなのです。',
+'ダンゴムシは、大きく なる とき、古い からを ぬぎます。でも、ぬぎ方が すこし かわって います。いちどに ぜんぶ ぬぐのでは ありません。はじめに 体の うしろ半分を ぬぎます。そして、しばらく してから、前の 半分を ぬぐのです。ぬいで すぐの 体は、まだ やわらかくて、てきに おそわれると あぶないからだと 考えられて います。体の 半分だけ 白っぽい ダンゴムシを 見つけたら、それは からを ぬぐ とちゅうかも しれません。ぬいだ からは、すてないで、自分で 食べて しまう ことも あります。',
+'赤ちゃんの そだて方も、おもしろいのです。お母さんの ダンゴムシは、おなかの 下に、たまごを 入れる ふくろを もって います。たまごは、その 中で まもられて、やがて 白くて 小さな 赤ちゃんに なります。そして、ふくろから ぞろぞろと 出て きます。生まれた ばかりの 赤ちゃんは、足が 十二本しか ありません。大きく なる とちゅうで、二本 ふえて、十四本に なります。',
+'さいごに、ダンゴムシの 歩き方の ひみつを しょうかいします。ダンゴムシを 細い 道に 入れて みましょう。かべに ぶつかって 右に まがったら、つぎの かどでは 左に まがります。その つぎは、また 右です。このように、右、左、右、左と、じゅんばんに まがる ことが 多いのです。どうして こんな 歩き方を するのでしょう。ずっと 右にばかり まがって いたら、ぐるぐる 回って、もとの ところに もどって しまいますね。右と 左に じゅんばんに まがれば、てきから 早く 遠くへ にげる ことが できます。そのためだと 考えられて います。',
+'あつ紙で 歩く 道を 作れば、家でも たしかめる ことが できます。ダンゴムシを つかまえる ときは、つぶさないように、そっと もちましょう。入れものには、しめった 土と おちばを 入れて あげます。かわかないように、ときどき 水を かけて あげるのも、わすれないで ください。じっけんが おわったら、見つけた ところに かえして あげましょう。',
+'ダンゴムシは、さむい 冬の 間は、おちばや 土の 中で、じっと して います。そして、春に なって あたたかく なると、また うごきはじめます。小さな 体ですが、うまく いけば、三年くらい 生きると いわれて います。',
+'いつもの 公園や 学校の にわにも、小さな ひみつが たくさん かくれて います。つぎに ダンゴムシに 会ったら、すぐに つつかないで、すこし しゃがんで、よく 見て みませんか。きっと、新しい ひみつを 教えて くれますよ。']
+,o:['ダンゴムシが 丸く なる わけ','ふんが 土に なる こと','赤ちゃんの そだち方','まがる じゅんばんの こと']
+,q:[
+['tsu','石の 下に いるのは なぜ？',['しめって いて、くらいから','石を かじって 食べるから','なかまと いっしょに あそべるから','いつも あたたかいから']],
+['tsu','コンクリートを かじるのは なぜ？',['からを 作る ものが 入って いるから','はを みがく ことが できるから','おちばより ずっと おいしくて すきだから','あなを あけて すみたいから']],
+['ka','ダンゴムシを、かわいた すなだけの はこに 入れると、どう なりそう？',['よわって しまう','なかまが ふえる','早く 大きく なる','およぎはじめる']],
+['ka','人が ゆびで つつくと、丸く なる。ゆびを 何だと 思ったのかな？',['てき','食べもの','なかま','おちば']],
+['ka','おちばを 食べる 生きものが いなく なると、えいようの ある 土は どう なりそう？',['すくなく なる','今より ずっと ふえる','すぐ 水に なる','何も かわらない']],
+['ko','「ごせんぞ」とは、だれの こと？',['ずっと むかしの 親たち','今 いる 友だち','生まれた 赤ちゃん','こわい てきたち']],
+['ko','ダンゴムシを「おそうじやさん」と よぶのは、どんな いみ？',['おちばを 食べて かたづける','小さな ほうきを いつも もって いる','水で 土を あらって くれる','人の 家を きれいに する']],
+['sa','ダンゴムシの 足は、ぜんぶで（　）本 ある。',['十四','六','八','十']],
+['sa','からを ぬぐ ときは、はじめに 体の（　）を ぬぐ。',['うしろ半分','前の 半分','おなかだけ','足だけ']],
+['sa','ダンゴムシの ふんは、（　）形を して いる。',['四角い','丸い','三角の','細長い']],
+['ma','まがり方の お話を まとめると、どう なる？',['右と 左に まがるので、にげやすい','ずっと 右に まがって、もどって くる','かべを のぼって、上へ 上へと にげて いく','細い 道は、歩く ことが できない']],
+['ma','この 文が いちばん つたえたい ことは？',['みぢかな ダンゴムシにも、ひみつが たくさん ある','ダンゴムシは、森を よごして しまう わるい 生きものだ','ダンゴムシは、海に かえして あげると よい','ダンゴムシは、つつくと すぐ しんで しまう']]]},
+{t:'星を ひろった きつね',p:[
+'北の 山の ふもとに、きつねの コンタが すんで いました。コンタは、冬が 大きらいでした。さむいし、くらいし、友だちも みんな、すあなから 出て こないからです。',
+'ある ばんの ことです。コンタが 雪の 野原を 歩いて いると、空から 何かが おちて きました。ひゅう、ぽすん。雪に 小さな あなが あいて、中が 青く 光って います。のぞいて みると、それは、どんぐりくらいの 小さな 星でした。',
+'「いたたた。」星が 言いました。「うわあ、星が しゃべった。」コンタは、びっくりして、雪の 上に どすんと しりもちを つきました。「うっかり いねむりを して、空から おちちゃったんだ。朝までに 空へ 帰らないと、ぼくは、ただの 石に なって しまうんだよ。」星は、今にも なきそうな 声で 言いました。',
+'コンタは、星を 手のひらに のせて みました。ほんのり あたたかくて、つめたい 手が、ぽかぽかして きました。「いいなあ。これが あれば、冬でも さむく ないぞ。」コンタは、ちょっとだけ、星を かえしたく ないと 思いました。でも、星が ぽろりと 光の なみだを こぼすのを 見て、首を ふりました。「よし、ぼくが 空まで つれて いって あげる。」',
+'でも、どう すれば 空に とどくのでしょう。コンタは、まず、おかの 上の 大きな 木に のぼって みました。えだの 先で、うんと 手を のばします。けれども、空は まだまだ 遠くに ありました。',
+'「何を して いるんだい。」ねむそうな 声が しました。木の あなから、ふくろうの おじいさんが かおを 出して います。コンタが わけを 話すと、ふくろうは 言いました。「わしの せなかに のりなさい。雲の 上まで とんで やろう。」',
+'ふくろうは、コンタと 星を のせて、ばさばさと とび立ちました。森が 小さく なり、川が 細い 糸のように 見えました。ところが、雲の 中に 入った とたん、強い 風が ふいて きました。「だめだ。つばさが こおって しまう。」ふくろうは、くるくると 回りながら、やっとの ことで、山の てっぺんに おりました。',
+'山の てっぺんには、大きな くまが、ひとりで すわって いました。くまは、冬の 間は ねむって いる はずです。「どうして おきて いるの。」コンタが 聞くと、くまは、はずかしそうに 言いました。「まっくらなのが こわくて、ねむれないんだ。」',
+'すると、星が、ちかちかと 光りました。「じゃあ、ぼくが 空に もどったら、毎ばん、くまさんの すあなの 上で 光って あげるよ。」くまの 目が、ぱっと 明るく なりました。「ほんとうかい。それなら、ぼくも 手つだうよ。ぼくは、雪玉を なげるのが とくいなんだ。」',
+'くまは、立ち上がって、コンタの 手から 星を うけとりました。そして、大きな うでを ぐるんぐるんと 回しました。「まって。」コンタが 言いました。「ただ なげたら、また さっきの 風に とばされちゃうよ。」',
+'三人は、うーんと 考えました。くまが、雪玉を 一つ なげて みると、やっぱり 風に ながされて、ずっと 遠くの 谷へ おちて しまいました。コンタは、しっぽを だらんと 下げました。東の 空が、すこしだけ 白く なりはじめて います。もう 時間が ありません。その とき、ふくろうが 言いました。「朝に なる 前に、いちどだけ、風が 止まる ときが ある。その ときに なげるんだ。わしが 耳を すまして、合図を しよう。」',
+'三人は、じっと まちました。びゅうびゅうと 風が なって います。コンタは、星に そっと 言いました。「さっき、ちょっとだけ、きみを かえしたく ないと 思ったんだ。ごめんね。」星は、やさしく 光りました。「知って いたよ。でも、きみは つれて きて くれた。ありがとう。」',
+'ふいに、あたりが しんと しました。「今だ！」ふくろうが さけびました。「それっ！」くまが、力いっぱい 星を なげました。星は、まっすぐに 上へ 上へと のぼって いきます。雲を つきぬけ、月の よこを 通って、さいごに、きらりと 大きく 光りました。',
+'「とどいた！」三人は、手を とりあって よろこびました。すぐに 朝が 来て、空は 金色に なりました。くまは、くびを ぐるりと 回して、大きな あくびを しました。「なんだか、ねむく なって きたよ。」そう 言って、にこにこしながら、すあなへ 帰って いきました。',
+'その 日の 夜、コンタは、外に 出て 空を 見上げました。くまの すあなの 上で、小さな 青い 星が、ちかちかと 光って います。コンタが 手を ふると、星は、二回 つづけて 光りました。',
+'コンタの 手は、もう つめたい ままです。でも、ふしぎと、むねの おくが ぽかぽかして いました。「冬の 夜も、わるく ないな。」コンタは、白い いきを はきながら、つぶやきました。',
+'それから コンタは、毎ばん、ふくろうの おじいさんの 木の 下で、星を 見るように なりました。ふくろうは、赤い 星や 白い 星の 名前を、一つずつ ゆっくり 教えて くれました。コンタは、それを じめんに 書いて おぼえました。でも、あの 青い 星の 名前だけは、ふくろうも 知りません。だから、コンタが いっしょうけんめい 考えて、つけました。名前は、「ぽすん」です。雪の 上に おちて きた ときの、あの 音の 名前です。冬の 空を 見上げたら、みんなも「ぽすん」を さがして みて ください。']
+,o:['星が 雪の 上に おちて きた','ふくろうの せなかに のった','くまが 星を なげた','コンタが 星に 名前を つけた']
+,q:[
+['tsu','コンタが 冬を きらいだったのは なぜ？',['さむくて、友だちも 出て こないから','食べものが 雪の 下に かくれて しまうから','雪で すあなが つぶれたから','大きな くまが こわいから']],
+['tsu','くまが ねむれなかったのは なぜ？',['まっくらなのが こわいから','おなかが すいたから','風の 音が とても うるさいから','昼に ねすぎたから']],
+['ka','さいごに、くまが ねむく なったのは なぜだと 思う？',['星が 光って くれて、あんしんしたから','雪玉を たくさん なげて、おなかが すいたから','ふくろうが うたを うたったから','朝が とても さむかったから']],
+['ka','「知って いたよ。でも、きみは つれて きて くれた。」と 言った 星は、どんな 気もち？',['ありがたいと 思って いる','すこし おこって いる','まだ 空へは 帰りたく ない','コンタが こわい']],
+['ka','コンタが 手を ふると、星が 二回 光ったのは なぜだと 思う？',['コンタに へんじを したから','また 空から おちそうだったから','くまを おこしたかったから','雲に かくれたかったから']],
+['ko','「耳を すまして」とは、どう する こと？',['しずかに よく 聞く','耳を きれいに あらう','手で 耳を ふさぐ','大きな 声を 出す']],
+['ko','「むねの おくが ぽかぽかして」とは、どんな ようす？',['うれしくて、心が あたたかい','あつくて、とても いきが くるしい','ふくを たくさん きて いる','たき火に あたって いる']],
+['sa','おちて きた 星は、（　）くらいの 大きさだった。',['どんぐり','みかん','くまの 手','すいか']],
+['sa','くまは、（　）を なげるのが とくいだ。',['雪玉','石','木の えだ','魚']],
+['sa','コンタは、星に「（　）」と いう 名前を つけた。',['ぽすん','ちかちか','ひゅう','きらり']],
+['ma','三人は、どう やって 星を 空へ 帰した？',['風が 止まる ときを まって、くまが なげた','ふくろうが せなかに のせて、雲の 上まで とんだ','コンタが 木の 上から、空へ なげた','朝に なるまで まって、みんなで よんだ']],
+['ma','この お話が いちばん つたえたい ことは？',['だれかの ために うごくと、心が あたたかく なる','星は、見つけた 人が ずっと もって いて よい','冬の 夜は、外に 出ない ほうが よい','くまは、冬も おきて いる ほうが よい']]]}
+]};
+/* 5・6年用の文章 */
+const HI={
+texts:[
+{t:'海に近い町では、昼と夜で風の向きが変わることがあります。陸は海よりも温まりやすく、冷めやすいからです。晴れた日の昼、陸の空気は温められて上へ動き、そこへ海から風がふきこみます。夜は反対に、陸から海へ向かって風がふきます。向きが入れかわる朝と夕方には、風がほとんど止まる時間があり、これを「なぎ」とよびます。昔の漁師の中には、夜の風を利用して沖へ出て、昼の風に乗って港へもどる人もいたそうです。',q:'昼に、海から陸へ風がふくのはなぜ？',a:['陸の空気が温まって上へ動くから','海のほうが温まりやすいから','漁師の船が動くから','夜に風が止まるから']},
+{t:'放送委員の美咲は、原稿を読むのが得意でした。ところがある日、放送室に着くと、原稿がありません。昼の放送まで、あと二分。美咲は深呼吸をして、窓の外を見ました。校庭では、一年生が転んだ友達に手を貸しています。「今、校庭で、すてきな場面を見ました。」美咲は、見たままを自分の言葉で話し始めました。放送が終わると、教室のあちこちで拍手が起こりました。その日から美咲は、原稿の最後に、自分で見つけた話を一つ加えるようになりました。',q:'原稿がなかった日、美咲は何を話した？',a:['校庭で見た場面','昨日のニュース','前の日の原稿','自分の得意なこと']},
+{t:'点字は、もり上がった六つの点の組み合わせで文字を表します。考え出したのは、フランスのルイ・ブライユです。ブライユは、幼いころに視力を失いました。当時の学校の本は、ふつうの文字の形をうき出させたもので、指で読むには時間がかかりました。そこで、軍隊で使われていた、暗い所で読む記号をもとに、指先で一度にさわれる形へと改良したのです。日本では、石川倉次という先生たちの努力により、日本語に合った点字が作られました。',q:'ブライユの点字のよさは？',a:['指先で一度にさわれる','暗い所で光る','文字の形と同じである','十二の点を使う']},
+{t:'転校してきた律は、休み時間になると、一人で将棋の本を読んでいました。話しかけにくいな、と思っていた航平は、ある日、祖父に習った問題を紙に書いて、律の机にそっと置きました。次の朝、航平の机には、答えといっしょに、新しい問題が置いてありました。二人は一言も話さないまま、一週間、紙のやりとりを続けました。金曜日の問題は、どうしても解けません。航平は、初めて律の席まで行きました。「これ、降参。教えて。」律は、うれしそうに笑いました。',q:'航平が、初めて律に話しかけたきっかけは？',a:['問題が解けなかったこと','将棋の本を借りたこと','祖父にすすめられたこと','律が席をかわったこと']},
+{t:'わたり鳥の群れが、Vの字の形にならんで飛ぶことがあります。これには、見た目の美しさとは別の理由があります。鳥が羽ばたくと、つばさの先のほうに、上向きの空気の流れが生まれます。ななめ後ろを飛ぶ鳥は、その流れに支えられるので、少ない力で飛び続けられるのです。先頭の鳥には、その助けがありません。そのため、群れの中には、飛びながら先頭を交代するものもいます。長い旅を乗り切るために、協力してつかれを分け合っているのです。',q:'先頭を交代する理由は？',a:['先頭の鳥はつかれやすいから','道を覚えるため','速さを競うため','後ろの鳥が前を見たいから']},
+{t:'祖父の部屋から、古いカメラが出てきました。フィルムを入れて使うもので、写せるのは二十四枚だけです。真央は、いつもなら続けて何枚もとるところを、一枚ごとに立ち止まりました。光の向き、相手の表情、背景の色。よく見てから、そっとボタンをおします。二週間後、できあがった写真には、少しぼけたものもありました。それでも真央は、一枚一枚について、とった日の風のにおいまで話すことができました。祖父は、「いい目になったな」と言いました。',q:'真央が一枚ごとに立ち止まったのはなぜ？',a:['写せる枚数が限られているから','カメラがこわれていたから','祖父にしかられたから','フィルムがなかったから']},
+{t:'日本が昼の十二時のとき、イギリスのロンドンは、冬なら午前三時です。このように、場所によって時刻がちがうことを、時差といいます。地球は、およそ二十四時間で一回転します。一回転は三百六十度なので、一時間に回るのは十五度です。つまり、経度が十五度ちがうと、一時間の時差が生まれる計算になります。もし世界中が同じ時計を使ったら、ある国では真夜中に「朝の八時」をむかえることになるでしょう。時差は、太陽の動きに生活を合わせるための工夫です。',q:'経度が三十度ちがうと、時差は計算上何時間？',a:['二時間','一時間','三時間','十五時間']},
+{t:'駅のそばの空き地に、だれが植えたのか、ひまわりが一本さいていました。工事が始まると聞いて、五年生の遥は市役所に電話をかけました。係の人は、「工事は止められませんが、種がとれるまで、そこだけ最後にしましょう」と答えてくれました。九月、遥は、百つぶをこえる種を受け取りました。翌年の夏、駅前の花だんには、たくさんのひまわりがならびました。そのすみに、小さな札が立っています。「この花は、一本の電話から始まりました。」',q:'市役所の人がしてくれたことは？',a:['工事の順番を変えた','工事を中止した','花を別の町へ運んだ','新しい種を買った']}
+],
+story:'町の真ん中に、止まったままの時計台がありました。三年前の大きなあらしの夜から、針は九時十四分を指しています。修理には、たくさんのお金がかかるそうです。大人たちは、「そのうち直そう」と言いながら、少しずつ見上げなくなりました。六年生の湊は、毎朝その下を通ります。ある朝、時計台のとびらが、わずかに開いていることに気づきました。中をのぞくと、らせん階段の上から、かすかな金属の音が聞こえます。上っていくと、作業着を着た女の人が、大きな歯車の前にすわっていました。「見つかっちゃった。」その人は、いたずらっぽく笑いました。名前は、志乃さん。隣の県で時計店を営んでいて、休みの日だけ、ここへ通っているのだといいます。「ここは、わたしの祖父が作った時計なの。町の許可はもらっているけれど、直せるかどうか分からないから、内しょにしてもらっているのよ。」湊は、手伝わせてください、とたのみました。最初の仕事は、部品のよごれを落とすことでした。歯車は、全部で四十七個。ブラシでこすると、黒い油の下から、にぶい金色が現れます。ある日、湊は、一つの歯車の裏に、小さな文字がほられているのを見つけました。「急ぐな。止まるな。」志乃さんは、しばらくだまって、その文字を指でなぞっていました。「祖父の口ぐせよ。わたし、すっかり忘れていた。」秋が深まるころ、歯車はすべて元の場所にもどりました。ところが、時計は動きません。何度調べても、原因が分からないのです。志乃さんの声にも、つかれがにじんでいました。その夜、湊は、ふとんの中で、時計台の音を思い出していました。かち、かち、と進むはずの音。そういえば、ふりこの動きが、右と左で、ほんの少しちがっていなかったでしょうか。次の日曜日、湊がそう話すと、志乃さんは、はっとした顔をしました。床に水平を測る道具を置くと、中の空気のあわは、わずかに右へ寄っていました。あらしの夜、時計台そのものが、ほんの少しだけかたむいていたのです。二人は、機械の下に、うすい金属の板をはさみました。一枚、二枚、三枚。そして、志乃さんが、ふりこをそっとおしました。かち、かち、かち。規則正しい音が、らせん階段を下りていきます。正午、三年ぶりに、鐘が町じゅうにひびきました。買い物中の人が足を止め、窓が次々に開きます。だれもが、同じ方を見上げていました。湊は、時計台の小窓から、その様子をながめていました。「急ぐな。止まるな、か。」つぶやくと、となりで志乃さんが、油だらけの手を差し出しました。湊も、同じくらい黒くなった手で、しっかりとにぎり返しました。',
+check:[
+{t:'市の図書館は、来月から開館時間を一時間延長する。ただし、延長されるのは平日だけで、土日は今までと同じ午後五時に閉まる。働く人から、仕事の帰りに寄りたいという声が多く寄せられたためだ。',q:'開館時間を延長する理由は？',a:['仕事帰りに寄りたい人が多いから','土日の利用者が減ったから','新しい本が増えたから','職員の数が増えたから','建物を新しくしたから'],k:'tsu',r:['sa','土曜日は何時に閉まる？',['午後五時','午後四時','午後六時','午後七時','休館になる']]},
+{t:'卓球部の試合で、わたしは二回続けて同じミスをした。三回目、相手はまた同じ所をねらってきた。わたしは半歩下がって待っていた。返した球は、相手の横をまっすぐにぬけていった。',q:'わたしが半歩下がって待っていたのはなぜ？',a:['同じ所に来ると予想したから','つかれて動けなかったから','相手に点をゆずるため','球を見失ったから','試合が終わったから'],k:'ka',r:['ma','この場面をまとめると？',['失敗を生かして点を取った','三回続けてミスをした','相手がミスをして勝った','作戦を先生に教わった','試合をあきらめた']]},
+{t:'氷は水にうく。水は、こおると体積が増えるので、同じ体積で比べると氷のほうが軽くなるからだ。もし氷がしずむなら、湖は底からこおり、魚はすみかを失ってしまうかもしれない。',q:'氷が水にうくのはなぜ？',a:['同じ体積なら氷のほうが軽いから','氷のほうが冷たいから','氷の中に魚がいるから','水が氷をさけるから','氷は形が変わらないから'],k:'tsu',r:['ka','冬の湖で、魚が底のほうで生きられるのは？',['氷が水面にはるから','氷が底にしずむから','湖の水が全部こおるから','魚が氷を食べるから','底に太陽の光が集まるから']]},
+{t:'「情けは人のためならず」ということわざがある。人に親切にすると、めぐりめぐって自分にもよいことが返ってくる、という意味だ。親切はその人のためにならない、という意味ではない。',q:'このことわざの意味は？',a:['親切は自分にも返ってくる','親切は相手をだめにする','親切はかくれてするべきだ','人にたよってはいけない','親切には必ずお礼がいる'],k:'ko',r:['sa','この文が、まちがいだと言っているのは？',['親切は相手のためにならないという意味','よいことが返ってくるという意味','ことわざには意味があるという考え','自分に親切にするという意味','昔の人が作ったという考え']]},
+{t:'姉は、夕食のあとに一時間だけ勉強すると決めている。弟はそれを短いと笑ったが、姉は一日も休まない。三か月後、姉の問題集は三さつ目に入り、弟のは一さつ目の半分で止まっていた。',q:'姉の問題集が進んだのはなぜ？',a:['毎日続けたから','一日に何時間もしたから','問題集がうすいから','弟が手伝ったから','夕食を早くしたから'],k:'tsu',r:['ma','この話から言えることは？',['短くても続けると力になる','勉強は長いほどよい','弟は姉より努力した','問題集は一さつでよい','夜の勉強は体に悪い']]},
+{t:'その俳優は、「自分は器用ではない」とよく口にした。だから、短いせりふでも百回は声に出す。共演者が帰ったあとの楽屋からは、いつも低い声が聞こえていたという。',q:'楽屋から聞こえていた声は、何だと考えられる？',a:['せりふを練習する声','共演者と話す声','客に礼を言う声','テレビの音','電話の相手の声'],k:'ka',r:['ko','「口にした」の意味は？',['言った','食べた','かくした','聞いた','書いた']]},
+{t:'川の上流の石は、大きくて角ばっている。下流の石は、小さくて丸い。流されるうちに、石どうしがぶつかったり、川底とこすれたりして、角がけずられるからだ。',q:'小さくて丸い石が多いのは？',a:['下流','上流','山の頂上','川の外','どこでも同じ'],k:'sa',r:['ka','中流の石は、どんな石だと考えられる？',['上流より丸く、下流より大きい','上流より角ばっている','下流より小さい','全く見られない','どれも同じ形をしている']]},
+{t:'母の作るカレーは、毎回少しずつ味がちがう。理由をたずねると、母は「残り物しだいだからね」と笑った。わたしは、二度と食べられない味だと思うと、なんだか得をした気分になる。',q:'カレーの味が毎回ちがうのはなぜ？',a:['入れる残り物が変わるから','作る人が変わるから','母が味を忘れるから','なべを買いかえるから','わたしが味を変えるから'],k:'tsu',r:['ka','わたしは、味がちがうことをどう思っている？',['楽しんでいる','いやがっている','心配している','はずかしがっている','気づいていない']]},
+{t:'学校の畑で、同じ種を日なたと日かげにまいた。水と肥料の量はそろえた。二週間後、日なたの芽は太く短く、日かげの芽は細く長くのびて、色もうすかった。',q:'二つの畑で、変えた条件は？',a:['日光の当たり方','水の量','肥料の量','種の種類','まいた日'],k:'sa',r:['ka','水の量をそろえたのは、何のため？',['日光のちがいだけを比べるため','水を節約するため','芽を早く出すため','畑を広く使うため','肥料をなくすため']]},
+{t:'駅で、落ちていた切符を拾った。駅員さんにとどけると、ちょうど男の人が、かばんの中身を全部出して何かを探していた。わたしが切符を見せると、その人は長い息をはいた。',q:'男の人が探していた物は？',a:['切符','かばん','駅員さん','さいふ','かぎ'],k:'ka',r:['ko','「長い息をはいた」から分かる気持ちは？',['ほっとした気持ち','おこった気持ち','ねむい気持ち','くやしい気持ち','こわい気持ち']]},
+{t:'この町の人口は、十年前より二千人減った。しかし、家の数は三百けん増えている。一人や二人で暮らす家が増えたためだと、市の担当者は説明している。',q:'人口が減ったのに、家の数が増えたのはなぜ？',a:['少人数で暮らす家が増えたから','子どもが増えたから','大きな家が増えたから','町が広がったから','観光客が増えたから'],k:'tsu',r:['ma','この文をまとめると？',['人口は減り、家の数は増えた','人口も家の数も減った','人口は増え、家の数は減った','人口も家の数も増えた','どちらも変わっていない']]},
+{t:'合唱の練習で、先生は一番声の大きい健太に、「もっと聞いて」と言った。健太は首をかしげた。次の日、健太は声を少しおさえた。すると、となりの声と自分の声が、初めて一つに重なった。',q:'先生の「もっと聞いて」は、何を聞くことだった？',a:['周りの人の声','先生の話','ピアノの音量','自分の大きな声','校内の放送'],k:'ka',r:['ko','「首をかしげた」の意味は？',['不思議に思った','大きくうなずいた','よろこんだ','あやまった','ねむくなった']]},
+{t:'江戸時代の町には、紙くずや古着、こわれたかさまで買い集める商売があった。集めた物は、直したり、別の物に作りかえたりして、また売られた。灰でさえ、肥料などに使われた。',q:'灰は、何に使われた？',a:['肥料など','かさの修理','着物の洗たくだけ','紙の色づけ','商売の看板'],k:'sa',r:['ma','この文が伝えていることは？',['物をくり返し使うくらしがあった','物をすぐにすてるくらしだった','古い物は売れなかった','かさは使われなかった','商売は禁止されていた']]},
+{t:'登山の日、案内役の人は、いちばん体力のない人を列の二番目に歩かせた。前の人のすぐ後ろなら、歩く速さを合わせてもらいやすい。おかげで、列は一度も切れずに山頂に着いた。',q:'体力のない人が歩いたのは、列のどこ？',a:['二番目','先頭','真ん中','最後','列の外'],k:'sa',r:['tsu','列が切れなかったのはなぜ？',['その人に速さを合わせたから','全員が走ったから','荷物を置いていったから','人数を減らしたから','休まずに歩いたから']]}
+],
+ox:[
+{t:'「缶づめの始まり」。十九世紀の初めごろ、フランスでは、戦場の兵士に送る食料がくさってしまうことが大きな問題でした。そこで国は、食べ物を長く保存する方法を考えた人に、賞金をあたえると発表しました。これにこたえたのが、菓子などを作る職人のアペールです。アペールは、食べ物をガラスのびんに入れてふたをし、湯で長時間熱すると、くさりにくくなることを発見しました。ただし、なぜくさらないのかは、本人にも分かっていませんでした。目に見えない小さな生き物が原因だと明らかになるのは、もっと後のことです。その後、イギリスで、割れやすいガラスのかわりに、金属の容器を使う方法が考え出されました。これが缶づめです。ところが、便利な缶切りが広まるまでには、さらに長い年月がかかりました。それまでは、のみと金づちなどを使って、苦労しながら開けていたといわれています。',s:[['国は、食べ物を保存する方法に賞金を出すと発表した。',1],['アペールは、最初から金属の容器を使った。',0],['アペールは、くさらない理由をくわしく説明できた。',0],['金属の容器を使う方法は、イギリスで考え出された。',1],['缶切りは、缶づめと同時に広まった。',0]]},
+{t:'「最後の走者」。運動会のリレーで、奏は最後の走者に選ばれました。奏は、クラスで一番速いわけではありません。一番速いのは陸です。「どうして、ぼくなの。」奏がたずねると、陸は言いました。「奏は、ぬかれても、あわてないから。」当日、陸は一番手で大きく差をつけました。しかし、三番手がバトンを落とし、奏が受け取ったときには三位になっていました。歓声が、急に遠くなります。奏は、前の背中だけを見て、いつもの歩幅で走りました。最後の曲がり角で一人をぬき、あと少しのところで、ゴールの笛が鳴りました。二位でした。奏が下を向いていると、バトンを落とした美月が、泣きながらかけ寄ってきました。「ごめんね。」奏は、首を横にふりました。「美月がすぐに拾ったから、追いつけたんだ。」陸が、二人のかたを後ろからたたきました。「来年も、この順番でいこう。」',s:[['奏は、クラスで一番足が速い。',0],['陸は、奏のあわてないところを買っていた。',1],['バトンを落としたのは、美月だった。',1],['奏は、最後に二人をぬいて一位になった。',0],['奏は、美月をせめなかった。',1]]},
+{t:'「森と海」。北の海辺の町で、漁師たちが山に木を植える活動が行われています。海で働く人が、なぜ山に木を植えるのでしょうか。森の地面には、落ち葉が積もり、やわらかい土ができます。この土は、雨水をたくわえ、少しずつ川へ流します。また、土の中の栄養分も、川を通って海へ運ばれます。その栄養分が、海の小さな生き物や海藻を育てるのに役立つと考えられています。それらは、貝や魚の食べ物になります。反対に、山の木が大きく減ると、大雨のときに土が一気に流れ出し、海の底をおおってしまうことがあります。すると、海藻や貝が育ちにくくなります。木が大きくなるには、何十年もかかります。植えた人が、その成果を見届けられるとは限りません。それでも漁師たちは、次の世代の海のために、なえ木を背負って山に登るのです。',s:[['漁師たちは、山に木を植えている。',1],['森の土は、雨水をすぐに全部流してしまう。',0],['川は、栄養分を海へ運ぶ働きをする。',1],['土が海の底をおおうと、海藻は育ちやすくなる。',0],['植えた木の成果は、すぐに見ることができる。',0]]}
+]};
+/* 5・6年用の級だめし */
+EXAM.hi=[
+{t:'六角形のひみつ',p:[
+'ミツバチの巣をのぞくと、同じ形の小さな部屋が、すき間なくならんでいます。部屋の形は、どれもほぼ正六角形です。定規もコンパスも持たないミツバチが、なぜ、これほど整った形の巣を作るのでしょうか。その理由を考えていくと、六角形という形のもつ、すぐれた性質が見えてきます。',
+'まず、同じ大きさの図形だけを使って、平らな面をすき間なくうめることを考えてみましょう。円をならべると、円と円の間に、どうしてもすき間ができます。正五角形でも、うまくいきません。正多角形のうち、一種類だけで面をすき間なくうめられるのは、正三角形、正方形、正六角形の三つだけです。一つの点に集まる角の大きさの合計が、ちょうど360度にならなければならないからです。正六角形の一つの角は120度なので、三つ集まると360度になります。',
+'では、三つの図形のうち、どれが部屋の形に向いているのでしょう。部屋の広さ、つまり面積を同じにして、周りの長さを比べてみます。面積が100平方センチメートルのとき、周りの長さは、正三角形でおよそ46センチメートル、正方形で40センチメートル、正六角形ではおよそ37センチメートルになります。周りの長さが短ければ、それだけ、かべを作る材料が少なくてすみます。六角形は、少ない材料で広い部屋を作れる形なのです。',
+'材料を節約することは、ミツバチにとって大切な問題です。巣の材料は「みつろう」といい、働きバチが自分の体から出すものです。みつろうを作るには、その何倍もの重さのはちみつを食べなければならないといわれています。はちみつは、多くのハチが花から花へと飛び回って、少しずつ集めた食べ物です。むだなかべを作れば、冬をこすためのたくわえが減ってしまいます。花の少ない季節には、たくわえたはちみつが、なかま全体の命を支えます。だからこそ、少ない材料で多くをしまえる形には、大きな意味があるのです。',
+'巣のかべは、とてもうすく、厚さはおよそ0.1ミリメートルしかありません。それでも、巣は、自分の重さの何十倍ものはちみつを支えることができます。となり合う部屋がかべを共有し、加わった力を、いくつもの方向に分けて受け止めているからです。一か所だけに力が集中しにくいので、うすいかべでもこわれにくいのです。',
+'ところで、ミツバチは、六角形の性質を知っていて、計算しながら巣を作っているのでしょうか。昔の学者の中には、ハチには特別なちえがあると考えた人もいました。一方、はじめは丸い筒のような部屋が、みつろうがやわらかくなって、となりと引っぱり合ううちに、自然に六角形になるのだという説もあります。ハチが自分で、かべの厚さや角度を細かく調整しているという研究もあり、くわしい仕組みについては、今も研究が続けられています。',
+'自然の中で六角形が見られるのは、ハチの巣だけではありません。雪の結晶も、六角形をもとにした形をしています。これは、水のつぶが氷になるとき、六角形をつくるようにならぶ性質があるためです。気温や空気中の水蒸気の量によって、板のような形になったり、木の枝のような形になったりします。1936年に、人工の雪の結晶を作ることに成功した中谷宇吉郎は、「雪は天から送られた手紙である」という言葉を残しました。結晶の形を調べれば、上空の様子が読み取れるという意味です。',
+'海岸などで、六角形の柱をたばねたような岩が見られることもあります。これは、とけた岩が冷えて固まるときに、縮んで割れ目ができたものです。割れ目が同じように広がっていくと、六角形に近い形になりやすいのです。ただし、よく見ると、五角形や七角形の柱も交じっています。自然の作る形は、いつも図形の教科書どおりとは限りません。',
+'人間も、六角形の長所を利用してきました。うすい材料を六角形にならべてしんにし、その両側に平らな板をはり合わせたものを、「ハニカム構造」の板といいます。ハニカムとは、英語でハチの巣という意味です。中身のほとんどが空気なので、とても軽いのに、曲げようとする力には強いのが特ちょうです。飛行機の一部や人工衛星、建物のドアなどに使われています。',
+'もちろん、六角形がどんな場合にも一番よいわけではありません。本だなや教室のように、四角い物をならべて入れる場所なら、四角形のほうが使いやすいでしょう。水を通す管には、円が向いています。大切なのは、何のために、どんな条件で使うのかということです。形のよしあしは、形だけを見ていても決められません。',
+'小さなハチの巣から始まった話は、雪や岩、そして飛行機にまで広がりました。身の回りの形には、それぞれ理由があります。「なぜ、この形なのだろう。」そう問いかけてみると、見慣れた物の中にも、新しい発見がかくれているかもしれません。']
+,o:['面をすき間なくうめられる図形の説明','みつろうを節約する理由の説明','雪の結晶の形の説明','ハニカム構造の板の説明']
+,q:[
+['tsu','正六角形で、面をすき間なくうめられるのはなぜ？',['角を三つ集めると360度になるから','すべての辺が曲がっているから','円と同じ形だから','角の大きさが90度だから']],
+['tsu','うすいかべの巣が、重いはちみつを支えられるのはなぜ？',['力をいくつもの方向に分けて受け止めるから','かべが鉄のようにかたいから','はちみつが水より軽いから','ハチが下から支えているから']],
+['ka','同じ広さの部屋を正方形で作ると、ミツバチの巣はどうなると考えられる？',['必要なみつろうが増える','必要なみつろうが減る','部屋の間にすき間ができる','はちみつがあまくなる']],
+['ka','雪の結晶を調べて「手紙」を読むとは、何を知ること？',['上空の気温や水蒸気の様子','雪を送った人の名前','地面に積もった雪の深さ','次に雪がふる正確な時刻']],
+['ka','飛行機に、ハニカム構造の板が向いているのはなぜだと考えられる？',['軽くてじょうぶだから','重くて安定するから','外から中が見えるから','水をよくすうから']],
+['ko','「かべを共有し」の「共有」の意味は？',['いっしょに使うこと','こわしてしまうこと','別々に持つこと','色をそろえること']],
+['ko','「長所」と反対の意味の言葉は？',['短所','近所','名所','場所']],
+['sa','面積が同じとき、周りの長さが一番短いのは（　）。',['正六角形','正三角形','正方形','三つとも同じ']],
+['sa','巣の材料を「（　）」という。',['みつろう','はちみつ','ハニカム','花粉']],
+['sa','巣のかべの厚さは、およそ（　）ミリメートルだ。',['0.1','1','10','37']],
+['ma','ミツバチの巣が六角形になる仕組みについて、まとめると？',['いくつかの説があり、研究が続いている','ハチが計算していると証明された','人間が作り方を教えたと分かった','調べる人がだれもいない']],
+['ma','この文章が一番伝えたいことは？',['形には理由があり、問いかけると発見がある','どんな物も六角形にするのが一番よい','ミツバチは人間よりも算数が得意だ','自然の六角形は、どれも完全に同じ形だ']]]},
+{t:'二つ目の音',p:[
+'夏祭りの大だいこは、毎年、六年生が一人だけ打つことになっていた。直径が一メートルをこえる、町でいちばん古いたいこだ。その年、選ばれたのは悠真だった。名前がよばれたとき、千尋は、ひざの上でにぎっていた手を、そっと開いた。手のひらには、つめのあとが四つ、赤く残っていた。',
+'選ばれなかった千尋は、小さなしめだいこの担当になった。「おめでとう。」千尋は、笑って言ったつもりだった。けれど、帰り道、ばちを入れたふくろが、いつもよりずっと重く感じられた。放課後の練習も、朝の練習も、千尋は一日も休まなかった。悠真が二回も休んだことを、千尋は知っていた。どうして、休む人が選ばれるのだろう。そう思うたびに、しめだいこの音は、とがって、かたくなった。',
+'祭りまで十日となった日のことだ。悠真が、右の手首に白い包帯を巻いて現れた。自転車で転んだのだという。「骨は折れていない。でも、一か月は打てないって。」練習場は、しんと静まった。指導をしている平蔵さんは、うで組みをしたまま、しばらく目を閉じていた。やがて、千尋のほうを向いた。「やれるか。」',
+'千尋の胸が、どきりと鳴った。うれしい、と思った。そして、そう思った自分に、すぐに気づいた。悠真は、下を向いている。千尋は、「はい」とだけ答えた。その声は、自分でもおどろくほど小さかった。',
+'次の日から、大だいこの前に立った。毎日見ていたから、手順はすべて覚えている。ところが、いくら力をこめても、音は、練習場のかべにぶつかって落ちるようだった。悠真が打つと、あんなに遠くまでひびいたのに。千尋は、さらに強く打った。手の皮がむけ、ばちに血がにじんだ。夜、ふとんに入っても、耳のおくで、にぶい音だけが鳴り続けていた。「代わりだから仕方ない」と言われる夢まで見た。',
+'「それは、たたいているだけだ。」平蔵さんは言った。「たいこは、一つ目の音で鳴るんじゃない。二つ目の音で鳴る。」千尋には、意味が分からなかった。教えてください、とたのんでも、平蔵さんは首をふるばかりだった。「おれが言葉にすると、うそになる。」そう言って、古いたいこの皮を、赤んぼうの頭をなでるように、そっとなでた。千尋は、その手の動きを、ただ見ていることしかできなかった。',
+'祭りまで、あと四日。練習が終わり、一人で残っていると、入り口に悠真が立っていた。「音、聞こえた。外まで。」千尋は、ばちをにぎりしめた。「うそ。全然ひびいてないでしょう。」思わず、とげのある言い方になった。悠真は、おこらなかった。ゆっくりと近づいてきて、左の手のひらを、たいこの皮に当てた。',
+'「打ってみて。軽く。」千尋は、言われたとおりに打った。どん、と鳴ったあと、皮はまだ細かくふるえている。悠真は言った。「ぼく、これを待ってから打つんだ。ふるえが返ってくるまで。初めは全然できなくて、平蔵さんの家に行って、古いたいこで練習させてもらった。学校の練習を休んだ日は、それ。」',
+'千尋は、顔が熱くなるのを感じた。さぼっていたのだとばかり思っていた。たしかめもせずに、心の中で、何度も責めていた。「ごめん。」やっと、それだけ言った。声がふるえた。悠真は、何のことか分からないという顔をして、それから笑った。「じゃあ、代わりに、しめだいこの打ち方を教えてよ。左手だけで、何かできないかな。」',
+'千尋は、もう一度、たいこに向かった。打つ。待つ。皮のふるえが、ばちの先から、うでへ、胸へと返ってくる。その波に合わせて、次の一打を重ねた。どおん。音は、練習場の窓を鳴らし、夕焼けの校庭へ出ていった。二つ目の音だ、と千尋は思った。暗がりで、だれかが鼻をすすった。平蔵さんだった。「ほこりっぽいな、ここは。」',
+'祭りの夜。ちょうちんの明かりの下に、大だいこが運び出された。千尋は、ばちを構えた。となりには、しめだいこを前に、左手だけでばちを持った悠真がいる。二人で考えた、新しい始まり方だった。初めて合わせた日は、ばらばらだった。三日の間、二人は、日が暮れるまで、相手の音だけを聞き続けた。悠真の軽い音が、とん、とん、と道を開く。千尋は、息をすった。',
+'一打目が、夜の空気をゆらした。人々の話し声が止まる。千尋は、あわてなかった。待つ。返ってくる。そこへ、悠真の音が重なった。二打目は、町の屋根をこえ、川の向こうの山まで届いた。少しおくれて、山が、同じ音を返してきた。',
+'「聞こえたか。」演奏のあと、平蔵さんは、それだけたずねた。千尋と悠真は、顔を見合わせて、うなずいた。何が聞こえたのか、言葉にしなくても、二人には分かっていた。人の波が引いた広場で、大だいこは、まだかすかにふるえているようだった。千尋は、そっと手のひらを当ててみた。千尋のばちのふくろは、行きと同じ重さのはずなのに、帰り道では、羽のように軽かった。']
+,o:['悠真が大だいこの打ち手に選ばれた','悠真が手首にけがをした','悠真が、ふるえを待つことを教えた','祭りの夜に二人で演奏した']
+,q:[
+['tsu','千尋が大だいこを打つことになったのはなぜ？',['悠真が手首をけがしたから','悠真が練習をやめたいと言ったから','千尋が平蔵さんにたのんだから','六年生が千尋だけになったから']],
+['tsu','千尋が悠真に「ごめん」と言ったのはなぜ？',['休んだ理由を知らずに、心の中で責めていたから','悠真の自転車をこわしたから','悠真のばちを勝手に使ったから','しめだいこの練習を休んだから']],
+['ka','「はい」と答えた千尋の声が小さかったのは、なぜだと考えられる？',['よろこんだ自分を、後ろめたく感じたから','大だいこがきらいだったから','平蔵さんの言葉が聞こえなかったから','手順を覚えていなかったから']],
+['ka','平蔵さんが「ほこりっぽいな、ここは」と言ったのは、なぜだと考えられる？',['なみだが出たのを、ごまかしたかったから','そうじをさせたかったから','千尋の音が気に入らなかったから','窓を開けてほしかったから']],
+['ka','帰り道、ふくろが羽のように軽く感じられたのは、なぜだと考えられる？',['わだかまりが消え、満足していたから','ばちをなくしてしまったから','悠真に持ってもらったから','新しいふくろに変えたから']],
+['ko','「とげのある言い方」とは、どんな言い方？',['相手をきずつけるような、きつい言い方','小さくて聞き取りにくい言い方','笑わせようとする言い方','ていねいで、やさしい言い方']],
+['ko','「二打目は、町の屋根をこえ」とは、どんな様子？',['音が遠くまでひびく様子','ばちが屋根まで飛ぶ様子','人が屋根に上がる様子','たいこが空に上がる様子']],
+['sa','悠真が包帯を巻いて現れたのは、祭りまで（　）日となった日だ。',['十','四','二','三十']],
+['sa','大だいこの直径は、（　）メートルをこえる。',['一','三','五','十']],
+['sa','祭りの夜、悠真は（　）だけでばちを持った。',['左手','右手','両手','口']],
+['ma','平蔵さんの言う「二つ目の音」を、まとめるとどんなこと？',['返ってくるふるえを待ち、それに合わせて打つ音','一打目よりも力いっぱいに打つ音','二人が別々のたいこを順番に打つ音','たいこを新しくしてから出る音']],
+['ma','このお話が一番伝えたいことは？',['相手を知り、心を合わせると、よいものが生まれる','選ばれなければ、努力する意味はない','けがをしたら、祭りには出ないほうがよい','大きな音を出せる人が、いちばんえらい']]]}];
+/* ===== 道具 ===== */
+const app=document.getElementById('app'),$=s=>app.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* 家族ランキングのサーバー。空のときは、このページと同じ場所をさがす */
+const RANK_API='';
+const api='';
+/* F: この端末の参加じょうほう。参加した人ごとに、きろくの置き場所を分ける */
+let F={key:'',me:null,q:[]};try{F={...F,...JSON.parse(localStorage.getItem('fukayomi-aqua-family')||'{}')}}catch{}
+const saveF=()=>{try{localStorage.setItem('fukayomi-aqua-family',JSON.stringify(F))}catch{}};
+const keyOf=me=>'fukayomi-aqua-read'+(me?':'+me.id:'');
+let KEY=keyOf(F.me);
+/* 学年の一覧。ふやすときは、ここと文章を足す */
+const GRN={low:'1・2年',mid:'3・4年',hi:'5・6年'};
+const ONE=()=>({depth:0,best:{},days:{},last:[],ck:[],ox:-1,stat:{}});
+const NEW=()=>({log:[],pos:0,pos2:0,lv:20,min:15,gr:null,fs:0,g:null});
+let S;
+function load(){
+S=NEW();
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+if(!S.g){S.g={low:ONE(),mid:{...ONE(),depth:S.depth||0,best:S.best||{}}};if(!S.gr&&(S.log.length||S.depth))S.gr='mid'}
+for(const k in GRN)S.g[k]||=ONE();if(S.gr&&!GRN[S.gr])S.gr=null;
+}
+load();
+const my=()=>{const o=S.g[S.gr||'mid'];o.stat||={};return o};/* 学年ごとのきろく */
+/* 級を調べて、上がっていたら残す */
+const kyuNow=()=>{const o=my(),old=o.kyu??-1,t=kyuTalk(logs(),old);if(t.have>old){o.kyu=t.have;save()}return{...t,up:t.have>old,old}};
+const kyuBox=(q=kyuNow())=>`<div class="kyu">${q.have>=0?`<b>いつもの級 ${kyuName(q.have)}${'★'.repeat(q.star)}</b>`:''}<span>${q.text}</span></div>`;
+const tally=(k,ok)=>tallyTo(my().sk||={},k,ok);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,moved:undefined}))}catch{}};
+/* きろくと速さは、文章の学年ごとに分ける。前の版のきろくは3・4年用として読む */
+const low=()=>S.gr=='low',logs=()=>S.log.filter(x=>(x.g||'mid')==(S.gr||'mid'));
+const BOOK={low:LOW,mid:{texts:TEXTS,story:STORY,...MID},hi:HI},bank=()=>BOOK[S.gr]||BOOK.mid,texts=()=>bank().texts,story=()=>bank().story,grn=()=>GRN[S.gr]||GRN.mid;
+const len=t=>t.replace(/\s/g,'').length;
+/* 練習の速さ: 中身もわかった新しい3回の、まん中の速さ。早おしやまちがいには引っぱられない */
+const base=()=>{const d={low:300,hi:600}[S.gr]||500,L=logs().filter(x=>x.ok).slice(-3).map(x=>x.c).sort((a,b)=>a-b);return L.length?Math.min(1500,Math.max(200,Math.round(L[L.length>>1]/100)*100)):d};
+const dkey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+/* 1・2年のときは、まだ習わない漢字の言葉をひらがなにする */
+const YOMI=[['合言葉','あいことば'],['出来事','できごと'],['苦手','にがて'],['飛ばし','とばし'],['言葉','ことば'],['気持ち','気もち'],['順番','じゅんばん'],['級','きゅう'],['満点','まん点'],['物語','ものがたり'],['直','なお'],['変わ','かわ'],['練習','れんしゅう'],['全部','ぜんぶ'],['休め','やすめ'],['所で','ところで'],['開','ひら'],['中身','なかみ'],['合かく','ごうかく'],['家族','家ぞく'],['参加','さんか'],['競え','きそえ'],['1位','1い'],['位','い'],['登録','とうろく'],['決め','きめ'],['送','おく'],['待','ま'],['電波','でんぱ'],['使','つか'],['練習する','れんしゅうする'],['本名','ほんみょう'],['残','のこ'],['5つ続けて','5つ つづけて'],['だけ練習','だけ れんしゅう'],['読む練習','読む れんしゅう'],['見る練習','見る れんしゅう'],['頭の練習','頭の れんしゅう'],['短文チェック','みじかい文'],['一番','いちばん'],['仲間はずれ','なかまはずれ'],['全体','ぜんたい'],['全部','ぜんぶ'],['文ぼう具','文ぼうぐ'],['台所の物','だいどころ'],['動か','うごか'],['問題','もんだい'],['問','もん'],['場所','ばしょ'],['文章','ぶんしょう'],['最後','さいご'],['横','よこ'],['次','つぎ'],['流','なが'],['深','ふか'],['物語','ものがたり'],['短文','みじかい文'],['秒','びょう'],['約','やく'],['結果','けっか'],['続','つづ'],['緑','みどり'],['練習','れんしゅう'],['言葉','ことば'],['記号','きごう'],['追','お'],['速','はや'],['進','すす'],['順','じゅん'],['消','け'],['急','いそ'],['感','かん'],['終','お'],['選','えら'],['始','はじ'],['番目','ばんめ'],['度','ど'],['目的','めあて'],['別','べつ'],['指','ゆび'],['重','おも'],['倍','ばい'],['育','そだ'],['助','たす'],['旅','たび']];
+const YRE=new RegExp(YOMI.map(y=>y[0]).join('|'),'g'),YM=Object.fromEntries(YOMI),yomi=t=>t.replace(YRE,m=>YM[m]);
+const easy=n=>{if(n.nodeType==3){const t=yomi(n.data);if(t!==n.data)n.data=t}else if(n.nodeName!='H1'&&!n.dataset?.raw)n.childNodes.forEach(easy)};
+const easyMO=new MutationObserver(L=>{if(low())for(const m of L)m.addedNodes.forEach(easy)});easyMO.observe(app,{childList:true,subtree:true});
+/* 画面が変わった直後の連打で、次の画面のボタンを押さないようにする */
+let shown=0;app.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-shown<350){e.stopPropagation();e.preventDefault()}},true);
+let run=null,began=0,course=null,pace=base(),chartRO=null;
+const show=h=>{stop();app.className=low()?'low':'';app.style.setProperty('--fs',[1,1.2,1.4][S.fs]);chartRO?.disconnect();app.innerHTML=h;app.scrollTop=0;shown=performance.now();const f=app.querySelector('h1,h2');if(f&&S.moved){f.tabIndex=-1;f.focus({preventScroll:true})}S.moved=true};
+const stop=()=>{if(run){cancelAnimationFrame(run.raf);run=null}};
+/* ===== 水族館へ知らせる ===== */
+const tell=o=>{if(parent!==window)parent.postMessage({app:'fukayomi-read',...o},'*')};
+const tellState=()=>{const o=my(),ex=(o.exam||[]).filter(x=>x.real&&x.pass);tell({t:'state',gr:S.gr,min:S.min,kyu:kyuNow().have,kyuText:kyuNow().text,exam:ex.length?Math.max(...ex.map(x=>x.i)):-1,log:logs().slice(-20).map(x=>({d:x.d,c:x.c,ok:x.ok}))})};
+addEventListener('message',e=>{if(e.source!==parent||parent===window||e.data?.app!=='fukayomi-aqua')return;aquaCmd(e.data)});
+/* 学年がまだなら、先に学年を聞いてから、たのまれた練習へ進む */
+function aquaCmd(c){
+ if(c.cmd=='pause')run?.pause();
+ else if(c.cmd=='set'){if(GRN[c.gr])S.gr=c.gr;if([0,1,2].includes(c.fs))S.fs=c.fs;save();tellState()}
+ else if(!S.gr)first(()=>aquaCmd(c));
+ else if(c.cmd=='course'){course=null;if(TIMES.includes(c.min))S.min=c.min;save();preview()}
+ else if(c.cmd=='exam'){course=null;examHome()}
+ else if(c.cmd=='home')home();
+ else if(c.cmd=='drill'&&D.some(d=>d.id==c.id)){course=null;intro(idxOf(c.id))}}
+/* ===== 家族ランキング ===== */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let R=null,up=null,tab='depth',busy=null;/* R: 新しいランキング、up: サーバーにつながるか */
+async function call(path,method='GET',body){
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+ try{const x=await fetch(api+'/api/'+path,{method,signal:ctl.signal,headers:{...(F.key?{authorization:'Bearer '+encodeURIComponent(F.key)}:{}),...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+  const j=await x.json();if(!x.ok)throw Object.assign(new Error(j.error),{code:j.error});return j}
+ catch(e){throw e.code?e:Object.assign(new Error('net'),{code:'net'})}finally{clearTimeout(to)}}
+const WHY={key:'合言葉がちがいます。',locked:'まちがいが続いたので、10分くらい待ってください。',setup:'サーバーの合言葉が、まだ決まっていません。',same:'その名前は、もう使われています。',name:'名前は、1文字から8文字で入れてください。',full:'参加できるのは12人までです。',net:'つながりません。電波をたしかめてください。',member:'この人の登録が、なくなっています。'};
+const why=e=>WHY[e.code]||'うまくいきませんでした。';
+/* きろくは一度端末にためて、つながったときに送る。同じきろくは二重に数えない */
+function record(e){if(!F.me)return;F.q.push({id:crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),t:Date.now(),who:F.me.id,...e});F.q=F.q.slice(-500);saveF();sync()}
+async function sync(){
+ if(!F.me||busy||F.bad)return busy;/* 合言葉がちがう間は送らない（まちがいが続くと、家全体が止まるため） */
+ busy=(async()=>{try{do{const who=F.q[0]?.who||F.me.id,b=F.q.filter(x=>x.who==who).slice(0,100);
+   try{R=b.length?await call('events','POST',{member:who,events:b}):await call('state')}catch(e){if(e.code!='member')throw e}
+   const ids=new Set(b.map(x=>x.id));F.q=F.q.filter(x=>!ids.has(x.id));saveF()}while(F.q.length);
+  up=true;if(R&&!R.members.some(p=>p.id==F.me.id)){leave();return}}
+  catch(e){up=e.code!='net';if(e.code=='key'){F.bad=true}}
+  finally{busy=null;paint();myRank()}})();return busy}
+addEventListener('online',()=>sync());setInterval(()=>{if(!document.hidden&&$('#rank'))sync()},60000);
+const TABS={depth:['今週もぐった深さ',p=>p.plays?p.depth:null,v=>v+' m',1,'毎週月曜日に0から始まります。練習するほどふえます。'],
+ grow:['のびた速さ',p=>p.grow,v=>(v>0?'+':'')+v+'%',1,'はじめの3回とくらべて、どれだけ速くなったか。せいかいした回が4回になると出ます。'],
+ speed:['読む速さ',p=>p.speed,v=>v+' 文字/分',1,'せいかいした新しい3回の、まん中の速さです。'],
+ bub:['数字あつめ',p=>p.bub,v=>v+' 秒',-1,'数字20この、一番速い時間です。']};
+function order(k){const[,f,,s]=TABS[k],a=R.members.map(p=>({...p,v:f(p)})),h=a.filter(p=>p.v!=null).sort((x,y)=>s*(y.v-x.v));h.forEach(p=>p.no=1+h.filter(q=>s*(q.v-p.v)>0).length);return[...h,...a.filter(p=>p.v==null)]}
+function rankHome(){
+ if(!api)return;
+ if(F.me){paint();sync();return}
+ if(up!==null)return paint();
+ fetch(api+'/api/health').then(x=>x.json()).then(j=>{up=j.app=='fukayomi'}).catch(()=>{up=false}).then(paint)}
+function paint(){
+ const b=$('#rank');if(!b)return;
+ if(!F.me){b.hidden=!up;if(!b.hidden){b.innerHTML='<div class="row"><h2>家族ランキング</h2><button class="go" id="join">参加する</button></div><p>それぞれのiPadやスマホから、家族みんなで競えます。</p>';$('#join').onclick=joinKey}return}
+ b.hidden=false;
+ const wait=F.q.length?`まだ送っていないきろくが${F.q.length}こあります。つながったら送ります。`:'';
+ const head=`<div class="row"><h2>家族ランキング</h2><button class="sub" id="fam">${art(F.me.icon)}<span data-raw="1">${esc(F.me.name)}</span></button></div>`;
+ if(!R){b.innerHTML=head+`<p>${F.bad?'合言葉が変わったようです。名前のボタンから、もう一度入れてください。':up===false?why({code:'net'}):'読みこんでいます。'} ${wait}</p>`}
+ else{const L=order(tab),[,,fmt,s,exp]=TABS[tab],vs=L.filter(p=>p.v!=null).map(p=>p.v),hi=Math.max(...vs.map(Math.abs),1),lo=Math.min(...vs);
+  const best=Math.max(...R.members.map(p=>p.last),0),ch=best?R.members.filter(p=>p.last==best):[];
+  b.innerHTML=head+`<div class="tabs" role="group" aria-label="くらべるもの">${Object.keys(TABS).map(k=>`<button data-tab="${k}" aria-pressed="${k==tab}">${TABS[k][0]}</button>`).join('')}</div>
+<ol class="board">${L.map(p=>`<li class="${p.id==F.me.id?'me':''} ${p.no==1?'top':''}"><b class="pos">${p.no?p.no+'位':'－'}</b>${art(p.icon)}<span class="nm" data-raw="1">${esc(p.name)}</span><span class="tr"><i style="width:${p.v==null?0:Math.max(4,s<0?lo/p.v*100:Math.max(0,p.v)/hi*100)}%"></i></span><b class="vl">${p.v==null?'まだ':fmt(p.v)}</b></li>`).join('')}</ol>
+<p>${exp}${tab=='depth'&&ch.length?`　先週の1位は、<b data-raw="1">${ch.map(p=>esc(p.name)).join('と')}</b>（${best} m）でした。`:''}</p>${up===false||wait?`<p>${up===false?why({code:'net'}):''} ${wait}</p>`:''}`;
+  b.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{tab=x.dataset.tab;paint()})}
+ $('#fam').onclick=famMenu}
+/* 練習の結果に、今週の順位を出す */
+function myRank(){const e=$('#myrank');if(!e||!R||!F.me||F.q.length)return;const L=order('depth').filter(p=>p.no),k=L.findIndex(p=>p.id==F.me.id);if(k<0||L.length<2)return;
+ const a=L[k],u=L.filter(p=>p.v>a.v).at(-1);e.innerHTML=`今週の家族ランキング <b>${a.no}位</b>${u?`　あと ${u.v-a.v+1} m で <span data-raw="1">${esc(u.name)}</span>をぬけます`:''}`}
+const box=h=>show(`<section class="page"><div class="fm">${h}</div></section>`);
+const msg=t=>{const e=$('#ms');if(e)e.textContent=t};
+function joinKey(){
+ box(`<h2>家族の合言葉</h2><p>おうちの人が決めた合言葉を入れます。</p><form id="kf"><input id="kw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="家族の合言葉"><button class="go">次へ</button></form><p id="ms" class="warn" role="alert"></p><button class="sub" id="hm">ホームへ</button>`);
+ $('#hm').onclick=()=>{if(!F.me)F.key='';home()};
+ $('#kf').onsubmit=async e=>{e.preventDefault();const old=F.key;F.key=$('#kw').value.normalize('NFC').trim();if(!F.key)return msg('合言葉を入れてください。');msg('たしかめています。');
+  try{R=await call('state');F.bad=false;saveF();up=true;F.me&&R.members.some(p=>p.id==F.me.id)?home():who()}catch(x){F.key=old;msg(why(x))}}}
+function who(){
+ box(`<h2>あなたは だれですか？</h2>${R.members.length?`<div class="ppl">${R.members.map(p=>`<button data-p="${p.id}">${art(p.icon)}<span data-raw="1">${esc(p.name)}</span></button>`).join('')}</div>`:''}<div class="row"><button class="go" id="nw">新しい人を登録する</button><button class="sub" id="hm">ホームへ</button></div>`);
+ app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>enter(R.members.find(p=>p.id==b.dataset.p)));$('#nw').onclick=()=>edit();$('#hm').onclick=home}
+function enter(p){
+ /* はじめて参加した人には、この端末の今までのきろくを引きつぐ。2人目からは新しく始める */
+ try{const k=keyOf(p),old=localStorage.getItem('fukayomi-aqua-read');if(!localStorage.getItem(k)&&old&&!F.moved){localStorage.setItem(k,old);F.moved=true}}catch{}
+ F.me={id:p.id,name:p.name,icon:p.icon};saveF();KEY=keyOf(F.me);load();S.gr?home():first()}
+function leave(){F.me=null;R=null;saveF();KEY=keyOf(null);load();if($('#rank'))S.gr?home():first()}
+function edit(me){
+ let ic=me?.icon||NAMES.find(n=>!R.members.some(p=>p.icon==n))||NAMES[0];
+ box(`<h2>${me?'名前と絵をかえる':'名前と絵を決める'}</h2><p>本名ではなく、ニックネームにしましょう。</p><form id="nf"><input id="nn" type="text" maxlength="8" autocomplete="off" aria-label="ニックネーム" value="${esc(me?.name||'')}"><div class="ppl">${NAMES.map(n=>`<button type="button" data-ic="${n}" aria-pressed="${n==ic}">${art(n)}</button>`).join('')}</div><div class="row"><button class="go">決める</button><button type="button" class="sub" id="hm">もどる</button></div></form><p id="ms" class="warn" role="alert"></p>`);
+ app.querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{ic=b.dataset.ic;app.querySelectorAll('[data-ic]').forEach(x=>x.ariaPressed=x===b)});
+ $('#hm').onclick=()=>me?famMenu():who();let on=false;
+ $('#nf').onsubmit=async e=>{e.preventDefault();if(on)return;on=true;msg('');try{const name=$('#nn').value,j=await call('members'+(me?'/'+me.id:''),me?'PUT':'POST',{name,icon:ic});R=j;const p=j.members.find(x=>x.id==(me?.id||j.id));if(me){F.me={id:p.id,name:p.name,icon:p.icon};saveF();home()}else enter(p)}catch(x){msg(why(x))}on=false}}
+function famMenu(){
+ box(`<h2 data-raw="1">${esc(F.me.name)}</h2><div class="menu"><button class="sub" id="ed">名前と絵をかえる</button><button class="sub" id="sw">べつの人にかわる</button><button class="sub" id="kc">合言葉を入れなおす</button><button class="sub" id="rm">ランキングからぬける</button><button class="go" id="hm">ホームへ</button></div><p id="ms" class="warn" role="alert"></p>`);
+ $('#hm').onclick=home;$('#ed').onclick=()=>R?edit(F.me):msg(why({code:'net'}));$('#kc').onclick=joinKey;
+ $('#sw').onclick=async()=>{try{await sync();R=await call('state');who()}catch(x){msg(why(x))}};
+ $('#rm').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.y){b.dataset.y=1;b.textContent='もう一度おすと、ぬけます';msg('ランキングのきろくは消えます。このホームで見られるきろくは残ります。');return}
+  try{await call('members/'+F.me.id,'DELETE');F.q=F.q.filter(x=>x.who!=F.me.id);const k=keyOf(F.me);try{localStorage.setItem('fukayomi-aqua-read',localStorage.getItem(k)||'{}')}catch{}leave();home()}catch(x){msg(why(x))}}}
+/* ===== コースを組む（ここから「コースを組むおわり」までは、試験でも読みこむ） ===== */
+/* はじめの見つもり（秒。せつめいと答える時間をふくむ）。練習するたびに、本人の実際の時間に近づく */
+const EST={speed:50,jump:50,ring:50,trace:75,words:55,tri:80,sides:45,page:45,miss:60,rule:75,cards:60,bub:45,check:150,ox:135,more:80,face:55};
+const CAT={see:['jump','ring','words','tri'],read:['trace','sides','page'],und:['check','ox'],head:['more','miss','rule','face','cards','bub']};
+/* 中身の問題のできぐあいで、時間の分け方と読む速さを変える */
+const MODE={up:{see:.35,read:.35,und:.1,head:.2,f:1.1},mid:{see:.3,read:.3,und:.2,head:.2,f:1},und:{see:.25,read:.15,und:.4,head:.2,f:.85}};
+const REST=20,EVERY=270,TIMES=[5,10,15,20];
+const catOf=id=>Object.keys(CAT).find(c=>CAT[c].includes(id));
+const estOf=(st,id)=>st[id]?.t||EST[id];
+/* 休けいは、約4分半つづけたところで入れる。のこりが少ないときは入れない */
+function restsAt(ids,st,since=0){const at=[];let w=since,left=ids.reduce((a,id)=>a+estOf(st,id),0);ids.forEach((id,i)=>{const t=estOf(st,id);w+=t;left-=t;if(w>=EVERY&&left>60){at.push(i);w=0}});return at}
+const needOf=(ids,st,since)=>ids.reduce((a,id)=>a+estOf(st,id),0)+restsAt(ids,st,since).length*REST;
+const modeOf=log=>{const L=log.slice(-5);if(L.length<3)return'mid';const r=L.filter(x=>x.ok).length/L.length;return r>=.8?'up':r<.6?'und':'mid'};
+/* 苦手なもの、しばらくしていないものを先にえらぶ */
+function prio(st,id,now,rnd){const x=st[id],a=x?.a??.5,days=x?.last?Math.min(7,(now-x.last)/864e5):7;return .5*(1-a)+.35*days/7+.15*rnd()}
+function plan({stat:st,log,sec,sk,now=Date.now(),rnd=Math.random}){
+ /* 苦手な読み方があれば、中身の練習を少しふやす。「さがす」が苦手なら、読む速さも下げる */
+ const mode=modeOf(log),weak=weakOf(sk),M=weak?{...MODE[mode],und:MODE[mode].und+.1,f:MODE[mode].f*(weak=='sa'?.9:1)}:MODE[mode],two=sec>=540,end=two?['speed']:[];
+ const pick={see:[],read:[],und:[],head:[]},used={see:0,read:0,und:0,head:0},count={};
+ const all=()=>['speed',...pick.see,...pick.read,...end,...pick.und,...pick.head];
+ const budget=sec-estOf(st,'speed')*(two?2:1)-Math.floor(sec/(EVERY+40))*REST;
+ const key=Object.fromEntries(Object.values(CAT).flat().map(id=>[id,prio(st,id,now,rnd)+(weak&&id=='check'?.5:0)]));
+ for(;;){
+  const room=sec+20-needOf(all(),st);
+  /* 同じ練習は、ほかに入るものがなくなるまで2回入れない */
+  let C=[];for(let n=1;n<=3&&!C.length;n++)C=Object.values(CAT).flat().filter(id=>(count[id]||0)<n&&estOf(st,id)<=room);
+  if(!C.length)break;
+  const cat=[...new Set(C.map(catOf))].sort((a,b)=>(M[b]*budget-used[b])-(M[a]*budget-used[a]))[0];
+  const id=C.filter(x=>catOf(x)==cat).sort((a,b)=>(count[a]||0)-(count[b]||0)||key[b]-key[a])[0];
+  pick[cat].push(id);used[cat]+=estOf(st,id);count[id]=(count[id]||0)+1}
+ /* 順番: 速さをはかる → 見る練習と読む練習を交代で → もう一度はかる → 中身 → 頭。おわりは得意なもの */
+ const mixed=[];for(let i=0;i<Math.max(pick.see.length,pick.read.length);i++)for(const c of['see','read'])if(pick[c][i])mixed.push(pick[c][i]);
+ /* 2回入るものは、間をあける */
+ const spread=(L,f)=>{const n={};return L.map(id=>({id,r:n[id]=(n[id]||0)+1})).sort((a,b)=>a.r-b.r||f(a.id)-f(b.id)).map(x=>x.id)};
+ pick.und=spread(pick.und,()=>0);pick.head=spread(pick.head,id=>st[id]?.a??.5);
+ return{mode,weak,f:M.f,list:['speed',...mixed,...end,...pick.und,...pick.head]}
+}
+/* コースの途中で、のこり時間と成績に合わせて、この先を組み直す。done はおわった数 */
+function adjust({list,done,spent,since,sec,stat:st,miss,now=Date.now(),rnd=Math.random}){
+ const head=list.slice(0,done),tail=list.slice(done),left=sec-spent,need=()=>needOf(tail,st,since);let why='';
+ /* はじめの速さしらべで中身をまちがえたら、読む練習を1つ、中身の練習にかえる */
+ if(miss&&!tail.some(id=>catOf(id)=='und')){const k=tail.findIndex(id=>catOf(id)=='read');if(k>=0){tail.splice(k,1);tail.push('check');why='und'}}
+ while(need()>left+60){
+  const k=['head','see','read','und'].map(c=>tail.findLastIndex(id=>catOf(id)==c)).find(k=>k>=0);
+  if(k==null)break;tail.splice(k,1);why='short'}
+ if(!why&&done<list.length&&need()<left-90){
+  const id=Object.values(CAT).flat().filter(x=>!head.includes(x)&&!tail.includes(x)&&estOf(st,x)<=left-need()).sort((a,b)=>prio(st,b,now,rnd)-prio(st,a,now,rnd))[0];
+  if(id){tail.push(id);why='long'}}
+ return{list:[...head,...tail],why}
+}
+/* 1回分の結果を、その練習のきろくに足す。score は 0〜1（正解のない練習は null） */
+function learn(st,id,dur,score,now=Date.now()){
+ const x=st[id]||{n:0};dur=Math.min(Math.max(dur,10),EST[id]*2.5);
+ x.t=Math.round(x.n?x.t*.7+dur*.3:(EST[id]+dur)/2);
+ if(score!=null)x.a=+(x.a==null?score:x.a*.6+score*.4).toFixed(2);
+ x.n++;x.last=now;st[id]=x}
+/* ふかよみ級: 10級から1級まで。数字は、その級に必要な読む速さ（文字/分）。
+   日本速読解力協会が公開している「算定読書速度目安」を参考にした、このアプリだけのめやす（検定の認定ではない） */
+const KYU=[0,300,450,600,900,1000,1200,1500,2000,2300];
+const kyuName=i=>(10-i)+'級';
+/* 級の間が広いので、3つに区切って★にする */
+const starAt=(n,k)=>Math.round((KYU[n-1]+(KYU[n]-KYU[n-1])*k/3)/10)*10;
+/* 速さ: 中身の問題にせいかいした、新しい3回のまん中。中身: 新しい5回のうち8割以上せいかい */
+function kyuOf(log){
+ const good=log.filter(x=>x.ok).slice(-3).map(x=>x.c).sort((a,b)=>a-b);
+ if(good.length<3)return{need:3-good.length};
+ const c=good[1],ratio=L=>{const l=L.slice(-5);return l.filter(x=>x.ok).length/l.length},ok=ratio(log)>=.8;
+ const bySpeed=KYU.findLastIndex(t=>c>=t);let more=0;
+ if(!ok){const L=[...log];while(ratio(L)<.8){L.push({ok:true});more++}}
+ return{c,ok,more,i:ok?bySpeed:-1,bySpeed}
+}
+/* 今の級（もらった中でいちばん上）と、★と、次の目ひょうまでの声かけ */
+function kyuTalk(log,best){
+ const k=kyuOf(log),have=Math.max(best??-1,k.i??-1);
+ if(k.need)return{have,star:0,text:`中身の問題にあと${k.need}回せいかいすると、級がわかります。`};
+ if(have>=KYU.length-1)return{have,star:0,text:'いちばん上の級です。中身がわかる読み方を、つづけましょう。'};
+ const n=have+1,gap=KYU[n]-k.c;
+ if(have<0||gap<=0)return{have,star:0,text:`速さは${kyuName(Math.max(n,k.bySpeed))}にとどいています。中身の問題にあと${k.more}回つづけてせいかいすると、合かくです。`};
+ const star=k.ok?[1,2].filter(j=>k.c>=starAt(n,j)).length:0,next=star<2?starAt(n,star+1):KYU[n];
+ const goal=next<KYU[n]?`★${star+1}まで、あと${next-k.c}文字/分。${kyuName(n)}までは、あと${gap}文字/分。`:`あと${gap}文字/分はやくなると、${kyuName(n)}です。`;
+ return{have,star,text:`いつもの速さは${k.c}文字/分。${goal}`}
+}
+/* 級だめし: 速読解力検定（速解力）と同じ形。速さは、読む時間と解く時間を合わせて出す。
+   文字数に設問も入れるのは、公開されている成績の例から考えた推定（公式の計算式は公開されていない） */
+const EXK=[0,100,150,200,300,350,400,500,650,750,900,1100,1300,1600,2100],EXDAYS=120,EXSEC=900;
+const exName=i=>i<10?(10-i)+'級':i==10?'初だん':(i-9)+'だん';
+/* 1問7点。大事なことを聞く問題だけ9点で、1本100点 */
+const exScore=h=>Object.values(h.k).reduce((a,x)=>a+x,0)*7+(h.w?2:0);
+/* 並び替えは2問分。全部合えば2、半分合えば1 */
+const exOrder=p=>{const n=p.filter((j,r)=>j==r).length;return n==4?2:n>=2?1:0};
+/* ===== 読み方の5分類 ===== 1回目で正しく答えたかを、分類ごとに新しい20問までのこす */
+const SKILL={sa:'さがす',ko:'ことば',tsu:'つなぐ',ka:'考える',ma:'まとめる'},SKMIN=12;
+const SKTIP={sa:'書いてあることを読み飛ばしているかもしれません。少しゆっくり読みましょう。',ko:'わからない言葉は、前とあとの文から考えてみましょう。',tsu:'「だから」「でも」「すると」に気をつけて、出来事の順番をたしかめましょう。',ka:'「なぜだろう」「どんな気持ちだろう」と考えながら読みましょう。',ma:'読んだあとに、「何のお話だった？」と一言で言ってみましょう。'};
+const tallyTo=(sk,k,ok)=>{sk[k]=[...(sk[k]||[]),ok?1:0].slice(-20)};
+const skRate=L=>L.reduce((a,x)=>a+x,0)/L.length;
+/* 苦手: 12問以上たまった分類のうち、正答率が一番低く、7割より下で、ほかの分類より2割5分以上低いもの。
+   ゆるい基準（6問・1割）だと、苦手のない子の半分以上を苦手と決めてしまった（試験で確認）。くらべる分類が足りないときは決めない */
+function weakOf(sk={}){
+ const L=Object.keys(SKILL).filter(k=>(sk[k]||[]).length>=SKMIN).map(k=>[k,skRate(sk[k])]).sort((a,b)=>a[1]-b[1]);
+ if(L.length<3)return null;const rest=L.slice(1).reduce((a,x)=>a+x[1],0)/(L.length-1);
+ return L[0][1]<.7&&rest-L[0][1]>=.25?L[0][0]:null}
+/* 短文チェックの問題をえらぶ: 長く出ていない文章から。2つの問題のうち、数が足りない分類や苦手な分類の方を出す */
+function pickCheck({items,ck,seen={},sk={},n=7,rnd=Math.random}){
+ const T=items.map((_,i)=>[i,ck.lastIndexOf(i)+rnd()*.5]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0]),cnt={},weak=weakOf(sk);
+ return T.map(i=>{const c=[[items[i].k,items[i].q,items[i].a],items[i].r].map((q,v)=>({i,v,k:q[0],q:q[1],a:q[2],
+  p:(q[0]==weak?.6:0)+.4*(1-Math.min(20,(sk[q[0]]||[]).length)/20)-.25*(cnt[q[0]]||0)-(seen[i]===v?.7:0)+rnd()*.1}));
+  const g=c[0].p>=c[1].p?c[0]:c[1];cnt[g.k]=(cnt[g.k]||0)+1;return g})}
+function exGrade(parts){
+ const chars=parts.reduce((a,p)=>a+p.chars,0),sec=parts.reduce((a,p)=>a+p.sec,0),score=parts.reduce((a,p)=>a+p.score,0);
+ const v=Math.round(chars/sec*60),i=EXK.findLastIndex(t=>v>=t),pass=score>=160?2:score>=120?1:0,n=EXK[i+1];
+ let next='';
+ if(pass<2)next=`点が160点以上になると、合かくです。あと${160-score}点。速さよりも、中身を先にしましょう。`;
+ else if(n){const cut=Math.ceil(sec-chars/n*60);next=`あと${n-v}文字/分はやくなると、${exName(i+1)}です。同じ長さなら、2本合わせて${cut>=60?Math.floor(cut/60)+'分':''}${cut%60?cut%60+'秒':''}ちぢめる計算です。`}
+ return{v,score,sec,pass,i:pass?i:-1,next}
+}
+/* ===== コースを組むおわり ===== */
+/* ===== はじめての人 ===== */
+function first(next){
+ S.gr=null;show(`<section class="page"><div class="res">${art('かに','c')}<h2>だれが 読みますか？</h2><p>文の むずかしさが かわります。あとで ホームで かえられます。</p><div class="row">${Object.entries(GRN).map(([k,n])=>`<button class="go" data-first="${k}">${n}生</button>`).join('')}</div></div></section>`);
+ app.querySelectorAll('[data-first]').forEach(b=>b.onclick=()=>{S.gr=b.dataset.first;save();tellState();next?next():home()});
+}
+/* ===== ホーム ===== */
+function home(){
+ tellState();tell({t:'home'});course=null;const L=logs();
+ show(`<section class="hero">${SCENE}<div><h1>ふかよみ号</h1><p>速く読む。深くわかる。</p><div class="seg times" role="group" aria-label="コースの長さ">${TIMES.map(n=>`<button data-min="${n}" aria-pressed="${n==S.min}">${n}分</button>`).join('')}</div><button class="go" id="start">きょうのコースでもぐる<small>${S.min}分・休けいあり</small></button></div></section>
+<section class="band rank" id="rank" hidden></section>
+<section class="band drills"><div class="set"><div class="seg" role="group" aria-label="文章の学年"><span>文章</span>${Object.entries(GRN).map(([k,n])=>`<button data-gr="${k}" aria-pressed="${S.gr==k}">${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="文字の大きさ"><span>文字</span>${['小','中','大'].map((n,k)=>`<button data-fs="${k}" aria-pressed="${S.fs==k}">${n}</button>`).join('')}</div></div><h2>一つだけ練習する</h2>${GROUP.map(g=>`<h3>${g[0]}</h3><ul>${g[1].map(id=>{const i=D.findIndex(d=>d.id==id),d=D[i];return`<li><button data-i="${i}">${ICON[id]}<b>${d.n}</b><small>${d.s}</small></button></li>`}).join('')}</ul>`).join('')}</section>
+<section class="band log"><div class="row"><h2>読む速さのきろく（${grn()}の文章）</h2><div class="nums"><span>もぐった深さ <b>${my().depth}</b> m</span>${L.length?`<span>一番新しい速さ <b>${L.at(-1).c}</b> 文字/分</span>`:''}</div></div>
+${kyuBox()}${exBox()}${skBox()}
+<div class="week" role="img" aria-label="この1週間に練習した回数">${[6,5,4,3,2,1,0].map(k=>{const d=new Date();d.setDate(d.getDate()-k);const n=my().days[dkey(d)]||0;return`<span class="${n?'did':''}"><i>${n||''}</i>${k?'日月火水木金土'[d.getDay()]:'今日'}</span>`}).join('')}<small>この1週間に練習した回数</small></div>
+<p class="note">「いつもの級」は、速さしらべの短い文で出す、ふだんのめやすです。「級だめし」は長い文なので、本物のけんていに近くなります。どちらも、けんていでもらう級ではありません。</p>
+${L.length?`<svg id="chart" role="img" aria-label="読む速さのグラフ"></svg><p>●は中身の問題にせいかい、○はまちがい。新しい20回分です。</p><button id="wipe">この学年のきろくを消す</button>`:`<p>「速さしらべ」をすると、ここに読む速さのグラフができます。</p>`}</section>`);
+ $('#start').onclick=preview;$('#exam').onclick=examHome;
+ app.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{S.min=+b.dataset.min;save();home()});
+ app.querySelectorAll('[data-gr],[data-fs]').forEach(b=>b.onclick=()=>{const y=app.scrollTop;if(b.dataset.gr)S.gr=b.dataset.gr;else S.fs=+b.dataset.fs;save();home();app.scrollTop=y});
+ app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>intro(+b.dataset.i));
+ const w=$('#wipe');if(w)w.onclick=()=>{if(w.dataset.y){S.log=S.log.filter(x=>(x.g||'mid')!=S.gr);S.g[S.gr]=ONE();save();home()}else{w.dataset.y=1;w.textContent=`もう一度おすと、${grn()}のきろくが全部消えます`}};
+ rankHome();
+ const c=$('#chart');if(c){chartRO=new ResizeObserver(()=>draw(c));chartRO.observe(c)}
+}
+function draw(el){
+ const L=logs().slice(-20),w=el.clientWidth,h=230,l=48,r=24,t=30,b=30,top=Math.ceil(Math.max(...L.map(x=>x.c))*1.15/200)*200;
+ const X=i=>L.length<2?(l+w-r)/2:l+(w-l-r)*i/(L.length-1),Y=v=>h-b-(h-t-b)*v/top,dt=x=>{const d=new Date(x.d);return d.getMonth()+1+'/'+d.getDate()};
+ el.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ el.innerHTML=[0,.5,1].map(k=>`<path d="M${l} ${Y(top*k)}H${w-r}" stroke="#c9ab6b"/><text x="${l-8}" y="${Y(top*k)+5}" text-anchor="end" font-size="14">${top*k}</text>`).join('')+
+ `<path d="M${L.map((x,i)=>X(i)+' '+Y(x.c)).join('L')}" fill="none" stroke="#0d6f8c" stroke-width="4" stroke-linejoin="round"/>`+
+ L.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.c)}" r="7" fill="${x.ok?'#0d6f8c':'#f7e2b4'}" stroke="#0d6f8c" stroke-width="3"/>`).join('')+
+ `<text x="${X(L.length-1)}" y="${Y(L.at(-1).c)-14}" text-anchor="${L.length<2?'middle':'end'}" font-size="18" font-weight="900">${L.at(-1).c}</text><text x="${X(0)}" y="${h-6}" text-anchor="${L.length<2?'middle':'start'}" font-size="14">${dt(L[0])}</text>`+(L.length>1?`<text x="${X(L.length-1)}" y="${h-6}" text-anchor="end" font-size="14">${dt(L.at(-1))}</text>`:'');
+}
+/* ===== 説明 ===== */
+function intro(i){
+ const d=D[i];began=performance.now();pace=course?Math.min(1500,Math.max(200,Math.round(base()*course.f/100)*100)):base();
+ show(`<section class="page"><div><b>${course?`${course.k+1} / ${course.list.length}`:'練習'}</b>${course?.why?`<p class="why">${course.why}</p>`:''}<h2>${d.n}</h2><div class="how">${ICON[d.id]}<div>${low()?`<h3>やりかた</h3><p>${d.easy}</p>`:`<h3>目的</h3><p>${d.why}</p><h3>やり方</h3><p>${d.how}</p><h3>コツ</h3><p>${d.tip}</p>`}</div></div>
+${(d.id=='trace'||d.id=='page')?`<div class="row speed">はじめの速さ<button id="dn" aria-label="おそくする">−</button><output id="pc"></output><button id="up" aria-label="速くする">＋</button></div>`:''}
+${d.id=='bub'?`<div class="row speed" id="lv">数字の数${[10,20,30].map(n=>`<button data-n="${n}" aria-pressed="${n==S.lv}">${n}</button>`).join('')}</div>`:''}
+<div class="row"><button class="go" id="ok">はじめる</button><button class="sub" id="back">ホームへ</button></div><p class="note">目がつかれたら、いつでも「止める」で休めます。</p></div></section>`);
+ app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.n;save();app.querySelectorAll('[data-n]').forEach(x=>x.ariaPressed=x===b)});
+ if(d.id=='trace'||d.id=='page'){const f=k=>{pace=Math.min(1500,Math.max(200,pace+k));$('#pc').textContent=pace+' 文字/分'};f(0);$('#dn').onclick=()=>f(-100);$('#up').onclick=()=>f(100)}
+ $('#ok').onclick=()=>GAME[d.id](i);$('#back').onclick=home;
+}
+/* ===== 時計：表示は毎コマ、始まりからの経過時間で決める ===== */
+function play(i,{html,sec,frame,tap,end,title}){
+ show(`<section class="play"><header class="bar"><span>${course?`${course.k+1}/${course.list.length}`:''}</span><b>${title||D[i].n}</b><span id="left"></span><button id="halt">止める</button></header><div class="stage" id="stage">${html}<div class="count" id="count">3</div></div></section>`);
+ const me=run={t0:performance.now()+3000,hold:0,raf:0},left=$('#left'),cnt=$('#count'),st=$('#stage');let open=false;
+ const tick=()=>{
+  if(run!==me||me.hold)return;
+  const t=performance.now()-me.t0;
+  if(t<0)cnt.textContent=Math.ceil(-t/1000);
+  else{if(!open){open=true;cnt.remove()}
+   if(sec&&t>=sec*1000){stop();return end()}
+   if(sec)left.textContent=`あと${Math.ceil(sec-t/1000)}秒`;
+   frame?.(t)}
+  if(run===me)me.raf=requestAnimationFrame(tick)};
+ st.addEventListener('pointerdown',()=>{const t=performance.now()-me.t0;if(run===me&&!me.hold&&t>=0)tap?.(t)});
+ me.now=()=>(me.hold||performance.now())-me.t0;
+ me.pause=()=>{if(me.hold)return;me.hold=performance.now();cancelAnimationFrame(me.raf);
+  const o=document.createElement('div');o.className='hold';o.innerHTML=`<h2>休けい中</h2><div class="row"><button class="go">続ける</button><button class="sub">やめてホームへ</button></div>`;st.append(o);
+  const[a,b]=o.querySelectorAll('button');a.focus();a.onclick=e=>{e.stopPropagation();o.remove();me.t0+=performance.now()-me.hold;began+=performance.now()-me.hold;me.hold=0;tick()};b.onclick=home};
+ $('#halt').onclick=me.pause;fit();tick();
+}
+/* キーボードでも「画面をおす」ができる */
+addEventListener('keydown',e=>{if((e.key==' '||e.key=='Enter')&&e.target.tagName!='BUTTON'&&$('#stage')&&!e.repeat){e.preventDefault();$('#stage').dispatchEvent(new Event('pointerdown'))}});
+addEventListener('visibilitychange',()=>{if(document.hidden)run?.pause()});
+const fit=()=>{const b=$('.read'),p=b?.querySelector('p');if(!p)return;p.style.fontSize='';let f=parseFloat(getComputedStyle(p).fontSize);while(p.offsetHeight>b.clientHeight-24&&f>13)p.style.fontSize=--f+'px'};
+addEventListener('resize',fit);document.fonts?.ready.then(fit);
+/* ===== 問題・結果 ===== */
+function ask({q,opts,good,pic,tries=1,done}){
+ let n=0,over=false;
+ show(`<section class="page"><div><h2>${q}</h2><div class="pick">${mix(opts).map(o=>`<button data-o="${o}">${pic?art(o):o}</button>`).join('')}</div><div class="row say" id="say" aria-live="polite"></div></div></section>`);
+ app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+  if(over||b.disabled)return;n++;const ok=b.dataset.o===good;
+  b.className=ok?'yes':'no';b.disabled=true;
+  if(!ok&&n<tries){$('#say').innerHTML='<b>おしい！ もう一回えらべます。</b>';return}
+  over=true;[...app.querySelectorAll('[data-o]')].find(x=>x.dataset.o===good).className='yes';
+  $('#say').innerHTML=`<b>${ok?'せいかい！':'ざんねん。緑のわくがせいかいです。'}</b><button class="go">結果を見る</button>`;
+  $('#say button').onclick=()=>done(ok?n:0)});
+}
+function result(i,{big,m,rows=[],stars,note,extra='',score=null,again='もう一回',ev={}}){
+ const id=D[i].id,dur=Math.min((performance.now()-began)/1000,EST[id]*2.5);/* 画面をはなれていた時間で、計画がくずれないようにする */learn(my().stat,id,dur,score);
+ if(course){course.spent+=dur;course.since+=dur;course.q.push({score,c:ev.c})}
+ record({game:D[i].id,m,...ev});tell({t:'done',id,sec:Math.round(dur),score,m,inCourse:!!course});
+ my().depth+=m;const day=dkey(new Date());my().days[day]=(my().days[day]||0)+1;save();tellState();if(course){course.m+=m;course.rows.push([D[i].n,m])}
+ const star=on=>`<svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 39l30-3z" fill="${on?'#ffc53d':'#fff'}" stroke="#0a2c3c" stroke-width="5" stroke-linejoin="round"/></svg>`;
+ show(`<section class="page"><div class="res"><h2>${D[i].n}</h2>${stars?`<div role="img" aria-label="星${stars}つ">${[1,2,3].map(k=>star(k<=stars)).join('')}</div>`:''}<div class="big">${big??m+'<small> m もぐった</small>'}</div>${note?`<p>${note}</p>`:''}${extra}<p class="myrank" id="myrank" aria-live="polite"></p><table>${rows.map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join('')}${big?`<tr><td>もぐった深さ<td>${m} m`:''}</table>
+<div class="row"><button class="go" id="nx">${course?(course.k<course.list.length-1?'次へ':'まとめを見る'):'ホームへ'}</button><button class="sub" id="ag">${again}</button>${course?'<button class="sub" id="quit">ここで終わる</button>':''}</div></div></section>`);
+ $('#nx').onclick=()=>next(i);if(course)$('#quit').onclick=home;
+ $('#ag').onclick=()=>{began=performance.now();if(course){course.m-=m;course.rows.pop();course.q.pop()}GAME[D[i].id](i)};
+}
+/* ===== 級だめし ===== */
+const exText=x=>x.i<0?'合かくまで、もう少し':exName(x.i)+(x.pass==2?'　合かく':'　あと少しで合かく');
+const day=t=>{const d=new Date(t);return`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`};
+const exWait=()=>{const x=(my().exam||[]).findLast(x=>x.real);return x?x.d+EXDAYS*864e5:0};
+const skBox=()=>{const sk=my().sk||{},w=weakOf(sk),any=Object.values(sk).some(L=>L.length);
+ return any?`<div class="kyu sk"><b>読み方の力</b><ul>${Object.entries(SKILL).map(([k,n])=>{const L=sk[k]||[],p=L.length>=SKMIN?Math.round(skRate(L)*100):null;return`<li class="${k==w?'weak':''}"><span>${n}</span><i><u style="width:${p??0}%"></u></i><em>${p==null?`あと${SKMIN-L.length}問`:p+'%'}</em></li>`}).join('')}</ul>${w?`<span>「${SKILL[w]}」をのばしましょう。${SKTIP[w]}${w=='ko'&&!low()?`むずかしいときは、${S.gr=='hi'?GRN.mid:GRN.low}の文章でもかまいません。`:''}</span>`:'<span>新しい20問までの、1回目でせいかいしたわりあいです。</span>'}</div>`:''};
+const exBox=()=>{const x=(my().exam||[]).findLast(x=>x.real);return`<div class="kyu ex"><b>級だめし${x?' '+exText(x):''}</b><span>${x?`${day(x.d)}　${x.v}文字/分・${x.score}点`:'長い文を2本読んで、問題に答えます。今の級がわかります。'}</span><button class="sub" id="exam">${my().ex1?'つづきをする':'やってみる'}</button></div>`};
+function examHome(){
+ if(my().ex1&&!my().ex1.got)delete my().ex1;/* 前の版の形 */
+ const p=my().ex1,w=exWait(),re=w>Date.now();
+ show(`<section class="page"><div><h2>級だめし</h2><p>速読のけんていと、同じ形のもぎテストです。</p><ol class="rules"><li>1本目は横書きのせつめい文、2本目はたて書きの物語です。</li><li>1本は約2000文字で、問題は14問。15分までです。</li><li>先に文を全部読みます。問題に進むと、文にはもどれません。</li><li>200点満点で、160点以上なら合かく。読む時間と答える時間を合わせた速さで、級がきまります。</li></ol>
+${p?'<p><b>1本目はおわっています。2本目からです。</b></p>':''}${re?`<p class="why">同じ文章を読むと、本当より速く出ます。${day(w)}までは練習になり、級のきろくは変わりません。</p>`:''}
+<div class="row"><button class="go" id="ok">${p?'2本目':'1本目'}をはじめる</button><button class="sub" id="back">ホームへ</button></div><p class="note">つかれていない日に、しずかな所でやりましょう。1本ずつ、べつの日にしてもかまいません。</p></div></section>`);
+ $('#back').onclick=home;$('#ok').onclick=()=>examPart(p?1:0);
+}
+function examPart(k){
+ const x=EXAM[S.gr||'mid'][k],n=len(x.p.join('')),hit={k:{sa:0,ko:0,tsu:0,ka:0,ma:0},w:false},got=[];
+ const all=n+len([...x.o,...x.q.flatMap(q=>[q[1],...q[2]])].join(''));
+ let readT=0,done=false,q=-1,at=0;
+ const Q=[['o'],...x.q];
+ play(0,{title:'級だめし '+(k+1)+'本目',sec:EXSEC,html:`<div class="oxr exam"><div class="${k?'tate':'yoko'}" tabindex="0"><h3>${x.t}</h3>${x.p.map(t=>`<p>${t}</p>`).join('')}</div><div class="row"><button class="go" id="read" disabled>最後まで読むと、おせます</button></div></div>`,
+ frame(t){const l=Math.ceil(EXSEC-t/1000);$('#left').textContent=`あと${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`;if(!opened){opened=true;look()}},end:()=>fin(EXSEC)});
+ let opened=false;const me=run,box=$('.exam'),tx=box.firstChild,b=$('#read');
+ /* 文の終わりまで動かしたら、問題に進める */
+ const look=()=>{if(!opened||!b.disabled)return;const e=k?tx.scrollWidth-tx.clientWidth-Math.abs(tx.scrollLeft):tx.scrollHeight-tx.clientHeight-tx.scrollTop;if(e<40){b.disabled=false;b.textContent='読みおわった。問題へ'}};
+ tx.addEventListener('scroll',look);
+ b.onclick=()=>{readT=me.now()/1000;ask1()};
+ function ask1(){
+  if(++q==Q.length)return fin(me.now()/1000);
+  at=performance.now();const[t,y,A]=Q[q],no=`<b>${t=='o'?'1〜2':q+2} / 14問</b>`,slow=()=>performance.now()-at<300;
+  if(t=='o'){
+   const L=mix([0,1,2,3]);let pick=[];
+   box.innerHTML=`<div class="exq">${no}<h2>${k?'おこった':'文に出てきた'}順に、4つをおしましょう。</h2><div class="opts">${L.map(j=>`<button data-j="${j}"><i></i>${x.o[j]}</button>`).join('')}</div><div class="row"><button class="go" id="nx" disabled>次の問題へ</button><button class="sub" id="re">えらび直す</button></div></div>`;
+   const B=[...box.querySelectorAll('[data-j]')],paint=()=>{B.forEach(e=>{const r=pick.indexOf(+e.dataset.j);e.firstChild.textContent=r<0?'':r+1;e.ariaPressed=r>=0});$('#nx').disabled=pick.length<4};
+   B.forEach(e=>e.onclick=()=>{if(!pick.includes(+e.dataset.j)&&!slow()){pick.push(+e.dataset.j);paint()}});paint();
+   $('#re').onclick=()=>{pick=[];paint()};$('#nx').onclick=()=>{const v=exOrder(pick);hit.k.tsu+=v;got.push(['tsu',v>0],['tsu',v>1]);ask1()};return}
+  box.innerHTML=`<div class="exq">${no}<h2>${y.replace('（　）','<u>（　　）</u>')}</h2><div class="opts">${mix([0,1,2,3]).map(j=>`<button data-j="${j}">${A[j]}</button>`).join('')}</div></div>`;
+  box.querySelectorAll('[data-j]').forEach(e=>e.onclick=()=>{if(slow())return;const ok=e.dataset.j=='0';if(ok){hit.k[t]++;if(q==Q.length-1)hit.w=true}got.push([t,ok]);ask1()})}
+ function fin(sec){
+  if(done)return;done=true;stop();
+  const part={chars:readT?all:n,sec:Math.max(1,Math.round(sec)),read:Math.round(readT),n,hit,score:exScore(hit),got,late:sec>=EXSEC};
+  if(!k){my().ex1=part;save();tell({t:'done',id:'exam',sec:part.sec,score:null,m:200,inCourse:false});
+   show(`<section class="page"><div class="res">${art('かめ','c')}<h2>1本目がおわりました</h2><p>${part.late?'時間になりました。':''}目を休めてから、2本目に進みましょう。点数は、2本おわるとわかります。</p><div class="row"><button class="go" id="g">2本目へ進む</button><button class="sub" id="h">あとでする</button></div></div></section>`);
+   $('#g').onclick=()=>examPart(1);$('#h').onclick=home;return}
+  const P=[my().ex1||part,part],g=exGrade(P),real=exWait()<=Date.now();
+  my().exam=[...(my().exam||[]),{d:Date.now(),v:g.v,score:g.score,i:g.i,pass:g.pass,real}].slice(-20);delete my().ex1;if(real)for(const p of P)for(const[k,ok]of p.got)tally(k,ok);
+  const dd=dkey(new Date());my().days[dd]=(my().days[dd]||0)+1;save();tell({t:'done',id:'exam',sec:P[1].sec,score:g.score/200,m:300,inCourse:false});tellState();
+  const s=k=>P[0].hit.k[k]+P[1].hit.k[k],full={sa:6,ko:4,tsu:8,ka:6,ma:4},rd=P.filter(p=>p.read);
+  show(`<section class="page"><div class="res">${art('くじら','c')}<h2>級だめしのけっか</h2><p>${grn()}の文章で</p><div class="big">${g.i<0?'もう少し':exName(g.i)}<small>${g.pass==2?'　合かく':g.i<0?'':'　あと少しで合かく'}</small></div>${real?'':'<p class="why">同じ文章の2回目なので、これは練習です。級のきろくは変わりません。</p>'}<p><b>${g.next}</b></p>
+<table>${[['点数',`${g.score} / 200点`],['読んで答える速さ',g.v+' 文字/分'],...(rd.length?[['読むだけの速さ',Math.round(rd.reduce((a,p)=>a+p.n,0)/rd.reduce((a,p)=>a+p.read,0)*60)+' 文字/分']]:[]),['かかった時間',mins(g.sec)],...Object.entries(SKILL).map(([k,n])=>[n,`${full[k]}問中 ${s(k)}問`])].map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join('')}</table>
+<p class="note">けんていの形をまねた、このアプリのもぎテストです。本物のけんていの級ではありません。</p><div class="row"><button class="go" id="h">ホームへ</button></div></div></section>`);
+  $('#h').onclick=home}
+}
+/* ===== コース ===== */
+const NOTE={up:'中身がよく読めているので、読む速さを少し上げます。',mid:'いろいろな力を、バランスよく練習します。',und:'中身がわかることを大切に、ゆっくり読む練習をふやします。'};
+const CWHY={und:'中身をたしかめる練習を入れました。',short:'時間に合わせて、この先をへらしました。',long:'時間があるので、練習を1つふやしました。'};
+const mins=t=>Math.floor(t/60)+'分'+String(Math.round(t%60)).padStart(2,'0')+'秒';
+const nameOf=id=>D.find(d=>d.id==id).n,idxOf=id=>D.findIndex(d=>d.id==id);
+function preview(){
+ course=null;const p=plan({stat:my().stat,log:logs(),sec:S.min*60,sk:my().sk});
+ show(`<section class="page"><div><h2>きょうのコース（${S.min}分）</h2><p>${NOTE[p.mode]}</p>${p.weak?`<p>「${SKILL[p.weak]}」の問題を多めに出します。${SKTIP[p.weak]}</p>`:''}<ol class="steps">${p.list.map(id=>`<li>${nameOf(id)}</li>`).join('')}</ol><div class="row"><button class="go" id="go">はじめる</button><button class="sub" id="back">ホームへ</button></div></div></section>`);
+ $('#back').onclick=home;
+ $('#go').onclick=()=>{course={ids:p.list,list:p.list.map(idxOf),k:0,m:0,rows:[],f:p.f,sec:S.min*60,spent:0,since:0,q:[],why:''};intro(course.list[0])};
+}
+function next(i){
+ if(!course)return home();
+ const c=course,k=++c.k;
+ /* 「もう一回」をしたときも、数えるのは最後の結果 */
+ const x=adjust({list:c.ids,done:k,spent:c.spent,since:c.since,sec:c.sec,stat:my().stat,miss:k==1&&c.q[0]?.score===0});
+ c.ids=x.list;c.list=x.list.map(idxOf);c.why=CWHY[x.why]||'';
+ if(k<c.list.length){
+  if(c.since>=EVERY&&needOf(c.ids.slice(k),my().stat)>60){c.since=0;c.spent+=REST;return rest()}
+  return intro(c.list[k])}
+ summary();
+}
+function summary(){
+ const c=course;tell({t:'course',sec:c.sec,spent:Math.round(c.spent)});const sc=c.q.filter(x=>x.score!=null),sp=c.q.filter(x=>x.c),pc=sc.length?Math.round(sc.reduce((a,x)=>a+x.score,0)/sc.length*100):null;
+ const rows=[['決めた時間',mins(c.sec)],['かかった時間',mins(c.spent)]];
+ if(pc!=null)rows.push(['せいかいのわりあい',pc+'%']);
+ if(sp.length>1)rows.push(['読む速さ（はじめ→あと）',`${sp[0].c} → ${sp.at(-1).c} 文字/分`]);
+ show(`<section class="page"><div class="res">${art('くじら','c')}<h2>おかえりなさい！</h2><div class="big">${c.m}<small> m もぐった</small></div><table>${rows.map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join('')}</table>${kyuBox()}<p><b>次のコース:</b> ${NOTE[modeOf(logs())]}</p><table>${c.rows.map(r=>`<tr><td>${r[0]}<td>${r[1]} m`).join('')}</table><div class="row"><button class="go" id="h">ホームへ</button></div></div></section>`);
+ $('#h').onclick=home;
+}
+function rest(){
+ show(`<section class="page"><div class="res">${art('かめ','c')}<h2>目の休けい</h2><p>画面から目をはなして、まどの外など、遠くを見ましょう。</p><div class="big" id="r">20</div><div class="row"><button class="go" id="g">次へ進む</button></div></div></section>`);
+ const me=run={raf:0,pause(){}},t0=performance.now(),r=$('#r');$('#g').onclick=()=>{tell({t:'rest',sec:Math.min(20,Math.round((performance.now()-t0)/1000))});intro(course.list[course.k])};
+ const f=()=>{if(run!==me)return;const s=Math.max(0,Math.ceil(20-(performance.now()-t0)/1000));r.textContent=s||'出発！';if(s)me.raf=requestAnimationFrame(f)};f();
+}
+/* 「見る → 答える → えらぶ」をくり返す練習。まちがえたら、もう一度見て、あと一回えらべる */
+function drill(i,{n,make,q,btn='答える',wide}){
+ let k=0,one=0,two=0,ms=0;const V=()=>$('.view');
+ play(i,{html:`<div class="quiz${wide?' wide':''}"><h2></h2><div class="view"></div><div class="keys"></div></div>`});
+ const me=run,later=(f,t)=>setTimeout(()=>run===me&&f(),t),now=()=>Math.max(0,me.now());
+ const ask1=()=>{
+  if(k==n){stop();return result(i,{score:(one+two/2)/n,m:Math.round(200*(one+two/2)/n),rows:[['1回でせいかい',`${n}問中 ${one}問`],['2回目でせいかい',two+'問'],['考えた時間',(ms/1000).toFixed(1)+' 秒']]})}
+  const x=make(k),s=now(),title=y=>$('.quiz h2').textContent=`${k+1}問目　${y}`,K=$('.keys');let miss=0;
+  title(x.first??x.q??q);V().innerHTML=x.view;K.innerHTML=`<button class="go">${btn}</button>`;
+  K.firstChild.onclick=()=>{title(x.q??q);if(x.hide!=null)V().innerHTML=x.hide;K.innerHTML=x.opts.map(o=>`<button data-o="${o}">${o}</button>`).join('');
+   const B=[...K.children];B.forEach(b=>b.onclick=()=>{
+    if(b.disabled)return;const good=b.dataset.o==x.good;b.disabled=true;b.className=good?'yes':'no';
+    if(!good&&!miss){miss=1;V().innerHTML=x.view;return}
+    ms+=now()-s;if(good)miss?two++:one++;if(x.k)tally(x.k,good&&!miss);k++;B.forEach(z=>z.disabled=true);
+    B.find(z=>z.dataset.o==x.good).className='yes';later(ask1,good?500:1300)})}};
+ ask1();
+}
+/* きまりが一通りだけになる記号のならびを作る */
+const MARK=['○','△','□','☆','◇'];
+const period=a=>{for(let p=2;p<=4;p++)if(a.every((c,j)=>j<p||c===a[j-p])&&new Set(a).size>1)return p;return 0};
+function pattern(){for(;;){
+ const p=2+rnd(3),u=[...Array(p)].map(()=>MARK[rnd(5)]),a=[...Array(9)].map((_,j)=>u[j%p]),h=2+rnd(7);
+ if(period(a)!==p)continue;
+ if(MARK.filter(m=>period(a.map((c,j)=>j==h?m:c))).length==1)return{a,h}}}
+const ROWS=8;
+/* ページの行を順にこくする。速さが変わったら、今の行を頭からやり直す */
+/* ページ読みは、1行のときの1.5倍の速さで30秒。区切りは6・15・9秒 */
+function tracer(i,rows,v){
+ const many=rows>1,TR=many?T.page:T.trace,P=many?'pos2':'pos',L=many?flow(story()):lines(story()),b=(S[P]||0)%L.length,at=n=>L[(b+n)%L.length];let n=0,from=0,ph=0,pg=-1,on=0,cur=-1,total=0;
+ play(i,{html:`<div class="${rows>1?'pg':'line'}" id="tl"></div>`,sec:TR.sec,
+ frame(t){
+  const cps=()=>v*TR.phases[ph][1]/60000;let re=false;
+  for(;;){const nx=TR.phases[ph+1]?.[0]??1e9,fin=from+at(n).length/cps();
+   if(t>=nx&&fin>nx){ph++;from=nx;re=true}else if(t>=fin){total+=at(n).length;n++;from=fin}else break}
+  const el=$('#tl'),q=Math.floor(n/rows),row=j=>rows>1?el.children[j]:el;
+  if(pg!==q){pg=q;const h=c=>[...c].map(x=>`<i>${x}</i>`).join('');el.innerHTML=rows>1?[...Array(rows)].map((_,j)=>`<p>${h(at(q*rows+j))}</p>`).join(''):h(at(n));cur=-1}
+  if(cur!==n){for(let j=0;j<n%rows;j++)for(const c of row(j).children)c.className='on';cur=n;on=0}
+  const R=row(n%rows).children;if(re){for(const c of R)c.className='';on=0}
+  const k=Math.min(R.length,Math.floor((t-from)*cps())+1);while(on<k)R[on++].className='on';
+  $('#left').textContent=`${Math.round(v*TR.phases[ph][1])}文字/分　あと${Math.ceil(TR.sec-t/1000)}秒`},
+ end(){S[P]=(b+n)%L.length;result(i,{m:150,note:'最後まで追いかけました。物語の続きは、次の練習で読めます。',rows:[['はじめの速さ',v+' 文字/分'],['一番速いとき',v*3+' 文字/分'],['流れた文字',total+' 文字']]})}});
+}
+/* ===== 練習 ===== */
+const GAME={
+speed(i){
+ const TX=texts(),pool=TX.map((_,k)=>k).filter(k=>!my().last.includes(k)),k=pool[rnd(pool.length)],x=TX[k];
+ play(i,{html:`<div class="read"><p>${x.t}</p></div>`,tap(t){
+  if(t<1000)return;stop();
+  const n=len(x.t),c=Math.round(n/t*60000);my().last=[...my().last,k].slice(-4);save();
+  if(c>3000){show(`<section class="page"><div class="res">${art('たこ','c')}<h2>速すぎるみたい</h2><p>まちがえてさわったかもしれません。別の文章で、もう一度はかりましょう。</p><div class="row"><button class="go" id="g">もう一度はかる</button></div></div></section>`);$('#g').onclick=()=>GAME.speed(i);return}
+  ask({q:x.q,opts:x.a,good:x.a[0],done(ok){
+   const p=logs().at(-1),st=1+(ok?1:0)+(ok&&(!p||c>=p.c*.9)?1:0);tally(x.k||'sa',!!ok);const was=kyuNow();S.log.push({d:Date.now(),c,ok:!!ok,g:S.gr});S.log=S.log.slice(-300);const q=kyuNow();
+   const cheer=q.have>was.have?`<strong>${was.have<0?'級がきまりました。':'級が上がりました！'}${kyuName(q.have)}です。</strong>`:q.have==was.have&&q.star>was.star?'<strong>★がふえました！</strong>':'';
+   result(i,{extra:cheer+kyuBox(q),big:c+'<small> 文字/分</small>',score:ok?1:0,m:ok?200:100,stars:st,ev:{c,ok:!!ok},again:'別の文章ではかる',note:ok?'中身もしっかり読めました。':'次は、少しゆっくりでもだいじょうぶ。中身がわかることが大切です。',rows:[['文字数',n+' 文字'],['かかった時間',(t/1000).toFixed(1)+' 秒'],...(p?[['前回',p.c+' 文字/分']]:[])]})}})}});
+},
+jump(i){
+ const N=T.jump.sec*1000/T.jump.step,P=[...Array(N)].map((_,k)=>k<32?[6+88*k/31,k%2?92:8]:k<64?[k%2?94:6,8+84*(k-32)/31]:k%2?[94-88*(k-64)/36,92]:[6+88*(k-64)/36,8]);
+ const who=mix(NAMES),hit=55+rnd(35);let cur=-1;
+ play(i,{html:`<svg class="full" viewBox="0 0 100 100" preserveAspectRatio="none"><line id="ln" stroke="#9fb4bb" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="at" id="pt"></div>`,sec:T.jump.sec,
+ frame(t){const k=Math.min(N-1,Math.floor(t/T.jump.step));if(k===cur)return;cur=k;const p=P[k],o=P[k-1]||p,d=$('#pt'),l=$('#ln');
+  d.style.left=p[0]+'%';d.style.top=p[1]+'%';d.className=k===hit?'at face':'at dot';d.innerHTML=k===hit?art(who[0]):'';
+  if(k===hit){d.style.left=Math.min(86,Math.max(14,p[0]))+'%';d.style.top=Math.min(86,Math.max(14,p[1]))+'%'}
+  l.setAttribute('x1',o[0]);l.setAttribute('y1',o[1]);l.setAttribute('x2',p[0]);l.setAttribute('y2',p[1])},
+ end(){ask({q:'出てきたのはどれ？',opts:who.slice(0,4),good:who[0],pic:1,done:ok=>result(i,{score:ok?1:0,m:ok?200:50,rows:[['問題',ok?'せいかい':'ざんねん']]})})}});
+},
+ring(i){
+ const C=['#d8432b','#0d6f8c','#7b4bb3','#1d7a4d'],who=mix(NAMES),cues=[4000+rnd(3000),12000+rnd(3000),23000+rnd(3500)],ft=17000+rnd(3500),max=21,hits=new Set;let key='';
+ play(i,{html:`<svg class="full" id="rg" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"></svg><div class="at eye"></div><div id="ov"></div>`,sec:T.ring.sec,
+ frame(t){const s=Math.floor(t/T.ring.shape),n=Math.min(max,1+Math.floor(t%T.ring.shape/T.ring.line)),cue=cues.findIndex(c=>t>=c&&t<c+T.ring.cue),f=t>=ft&&t<ft+T.ring.face,k=[s,n,cue,f,hits.size]+'';
+  if(k===key)return;key=k;
+  $('#rg').innerHTML=[...Array(n)].map((_,j)=>{const r=(j+1)/max*48,a=`stroke="${C[(s>>1)%4]}" stroke-width="2.5" vector-effect="non-scaling-stroke"`;return s%2?`<rect x="${50-r}" y="${50-r}" width="${2*r}" height="${2*r}" ${a}/>`:`<ellipse cx="50" cy="50" rx="${r}" ry="${r}" ${a}/>`}).join('');
+  $('#ov').innerHTML=cue>=0?`<div class="at touch">${hits.has(cue)?'せいこう！':'タッチ！'}</div>`:f?`<div class="at face" style="left:20%;top:25%">${art(who[0])}</div><div class="at face" style="left:80%;top:75%">${art(who[0])}</div>`:''},
+ tap(t){const c=cues.findIndex(c=>t>=c&&t<c+T.ring.cue);if(c>=0)hits.add(c)},
+ end(){ask({q:'出てきたのはどれ？',opts:who.slice(0,4),good:who[0],pic:1,done:ok=>result(i,{score:(ok?.7:0)+hits.size/10,m:(ok?140:50)+hits.size*20,rows:[['問題',ok?'せいかい':'ざんねん'],['タッチ',`3回中 ${hits.size}回`]]})})}});
+},
+trace(i){tracer(i,1,pace)},
+page(i){tracer(i,ROWS,Math.round(pace*1.5/10)*10)},
+words(i){
+ const th=mix(WORDS),all=mix(th[0][1]),odd=th[1][1][rnd(11)],set=mix([...all.slice(0,9),odd]),miss=all[9],N=Math.ceil(T.words.sec*1000/T.words.step);let cur=-1,seen=new Set;
+ const cells=[[18,17],[50,14],[82,17],[18,50],[82,50],[18,83],[50,86],[82,83]];
+ play(i,{html:`<svg class="full" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"><ellipse cx="50" cy="50" rx="48" ry="48" stroke="#b9c6c9" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><div class="at eye"></div><div id="ws"></div>`,sec:T.words.sec,
+ frame(t){const k=Math.floor(t/T.words.step);if(k===cur)return;cur=k;
+  const w=mix(set).sort((a,b)=>seen.has(a)-seen.has(b)).slice(0,7),c=mix(cells);w.forEach(x=>seen.add(x));
+  $('#ws').innerHTML=w.map((x,j)=>`<div class="at word" style="left:${c[j][0]+rnd(5)-2}%;top:${c[j][1]+rnd(9)-4}%">${x}</div>`).join('')},
+ end(){ask({q:'出てこなかった言葉はどれ？',opts:[miss,...mix(set).slice(0,3)],good:miss,tries:2,done:n=>result(i,{score:n==1?1:n==2?.6:0,m:n==1?200:n==2?120:50,rows:[['テーマ',th[0][0]],['仲間はずれ',odd],['問題',n==1?'1回でせいかい':n==2?'2回目でせいかい':'ざんねん']]})})}});
+},
+tri(i){
+ const w0=mix(mix(WORDS)[0][1]),set=w0.slice(0,10),miss=w0[10],cells=[[18,20],[50,14],[82,20],[16,50],[84,50],[18,80],[50,86],[82,80]];let cur='',seen=new Set;
+ play(i,{html:`<div class="at eye"></div><div id="ws"></div>`,sec:T.tri.sec,
+ frame(t){let h=0;while(T.tri.phases[h+1]&&t>=T.tri.phases[h+1][0])h++;const[s,d]=T.tri.phases[h],k=h+':'+Math.floor((t-s)/d);if(k===cur)return;cur=k;
+  const w=mix(set).sort((a,b)=>seen.has(a)-seen.has(b)).slice(0,3),c=mix(cells);w.forEach(x=>seen.add(x));
+  $('#ws').innerHTML=w.map((x,j)=>`<div class="at word" style="left:${c[j][0]+rnd(5)-2}%;top:${c[j][1]+rnd(7)-3}%">${x}</div>`).join('')},
+ end(){ask({q:'出てこなかった言葉はどれ？',opts:[miss,...mix(set).slice(0,2)],good:miss,tries:2,done:n=>result(i,{score:n==1?1:n==2?.6:0,m:n==1?200:n==2?120:50,rows:[['問題',n==1?'1回でせいかい':n==2?'2回目でせいかい':'ざんねん']]})})}});
+},
+sides(i){
+ const L=flow(story()),b=(S.pos2||0)%L.length,v=Math.round(base()*(course?course.f:1)*1.5/50)*50,step=10/v*60000;let cur=-1,pg=-1;/* 1行20文字を、左右2回で見る */
+ play(i,{html:`<div class="pg" id="tl"></div>`,sec:T.sides.sec,
+ frame(t){const k=Math.floor(t/step);if(k===cur)return;cur=k;const n=k>>1,q=Math.floor(n/ROWS),el=$('#tl');
+  if(q!==pg){pg=q;el.innerHTML=[...Array(ROWS)].map((_,j)=>`<p>${L[(b+q*ROWS+j)%L.length]}</p>`).join('')}
+  [...el.children].forEach((p,j)=>p.className=j==n%ROWS?(k%2?'r':'l'):'')},
+ end(){const n=(cur>>1)+1;S.pos2=(b+n)%L.length;result(i,{m:150,note:'最後まで追いかけました。物語の続きは、次の練習で読めます。',rows:[['速さ',v+' 文字/分'],['進んだ行',n+' 行']]})}});
+},
+miss(i){drill(i,{n:10,q:'ない数字はどれ？',make(){const a=mix([1,2,3,4,5]),p=[[0,0],[100,0],[0,100],[100,100]],box=h=>`<div class="nums4">${h}</div>`;
+ return{view:box(p.map((c,j)=>`<b style="left:${c[0]}%;top:${c[1]}%">${a[j]}</b>`).join('')),hide:box(''),opts:[1,2,3,4,5],good:a[4]}}})},
+rule(i){drill(i,{n:10,q:'「？」に入る記号は？',make(){const{a,h}=pattern();return{view:`<div class="seq">${a.map((c,j)=>j==h?'<u>？</u>':c).join('')}</div>`,opts:MARK,good:a[h]}}})},
+cards(i){
+ const R=[[4,4],[6,6],[8,8]];let r=0,set,qs,until=0,mode='',ok=0,ms=0,s=0;
+ const deal=()=>{set=mix(NAMES).slice(0,R[r][0]);qs=mix([...set.keys()]).slice(0,3);until=Math.max(0,me.now())+R[r][1]*1000;mode='see';draw(true)};
+ const draw=open=>{$('.view').innerHTML=`<div class="cards"${set.length==6?' style="grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,510px)"':''}>${set.map((n,j)=>`<button data-j="${j}" class="${open?'':'back'}" aria-label="カード${j+1}">${open?art(n):''}</button>`).join('')}</div>`};
+ const next1=()=>{if(!qs.length){if(++r==R.length){stop();return result(i,{score:ok/9,m:20+ok*20,rows:[['せいかい',`9問中 ${ok}問`],['考えた時間',(ms/1000).toFixed(1)+' 秒']]})}return deal()}
+  const g=qs.pop();mode='ask';s=me.now();draw(false);$('.quiz h2').innerHTML=`<div class="who">${art(set[g])}${set[g]}はどこ？</div>`;
+  const B=[...app.querySelectorAll('.cards button')];B.forEach((b,j)=>b.onclick=()=>{if(mode!='ask')return;mode='';ms+=me.now()-s;const good=j==g;ok+=good;
+   B[j].innerHTML=art(set[j]);B[j].className=good?'yes':'no';if(!good){B[g].innerHTML=art(set[g]);B[g].className='yes'}
+   setTimeout(()=>run===me&&next1(),good?700:1300)})};
+ play(i,{html:`<div class="quiz"><h2></h2><div class="view"></div><div></div></div>`,frame(t){if(mode!='see')return;const l=Math.ceil((until-t)/1000);if(l>0){const x=`場所をおぼえよう　あと${l}`;const q=$('.quiz h2');if(q.dataset.x!==x){q.dataset.x=x;q.textContent=x}}else next1()}});
+ const me=run;deal();
+},
+check(i){const B=bank().check,o=my(),Q=pickCheck({items:B,ck:o.ck,seen:o.cv,sk:o.sk});o.ck=[...o.ck,...Q.map(x=>x.i)].slice(-28);o.cv={...o.cv,...Object.fromEntries(Q.map(x=>[x.i,x.v]))};save();drill(i,{n:7,btn:'読めた',wide:1,make(k){const x=Q[k];return{k:x.k,first:'読みましょう',q:x.q,view:`<p class="short">${B[x.i].t}</p>`,hide:'',opts:mix(x.a),good:x.a[0]}}})},
+more(i){drill(i,{n:10,make(){const v=mix([1,2,3,4,5,6,7,8,9,10]).slice(0,5),many=rnd(2),r=2+rnd(4),o=[...v].sort((a,b)=>many?b-a:a-b),g=v.indexOf(o[r-1])+1;
+ return{q:`${r}番目に${many?'多い':'少ない'}のは？`,view:`<div class="rows">${v.map((n,j)=>`<div><b>${j+1}</b>${[...Array(10)].map((_,x)=>`<i class="${x<n?'f':''}"></i>`).join('')}</div>`).join('')}</div>`,opts:[1,2,3,4,5],good:g}}})},
+face(i){
+ const P=['まゆげ','目','はな','口'],N=5;let r=0,f,until=0,mode='',ok=0,ms=0,s=0;
+ const deal=()=>{if(r==N){stop();return result(i,{score:ok/N,m:ok*40,rows:[['せいかい',`${N}問中 ${ok}問`],['考えた時間',(ms/1000).toFixed(1)+' 秒']]})}
+  f=mix(NAMES).slice(0,4);until=Math.max(0,me.now())+3000;mode='see';$('.view').innerHTML=helmet(f);$('.keys').innerHTML=''};
+ const ask1=()=>{const g=rnd(4);mode='ask';s=me.now();$('.quiz h2').textContent=`${r+1}問目　${P[g]}だったのは？`;$('.view').innerHTML=helmet();
+  $('.keys').innerHTML=mix(f).map(n=>`<button data-o="${n}">${art(n)}</button>`).join('');const B=[...app.querySelectorAll('.keys button')];
+  B.forEach(b=>b.onclick=()=>{if(mode!='ask')return;mode='';ms+=me.now()-s;r++;const good=b.dataset.o==f[g];ok+=good;b.className=good?'yes':'no';B.find(z=>z.dataset.o==f[g]).className='yes';$('.view').innerHTML=helmet(f);setTimeout(()=>run===me&&deal(),good?900:1800)})};
+ play(i,{html:`<div class="quiz big"><h2></h2><div class="view"></div><div class="keys"></div></div>`,frame(t){if(mode!='see')return;const l=Math.ceil((until-t)/1000);if(l>0){const x=`顔をおぼえよう　あと${l}`;const q=$('.quiz h2');if(q.dataset.x!==x){q.dataset.x=x;q.textContent=x}}else ask1()}});
+ const me=run;deal();
+},
+ox(i){
+ const B=bank().ox,j=++my().ox%B.length,x=B[j],n=len(x.t);save();let mode='read',until=6e4,read=0;const a=Array(5).fill(null);
+ play(i,{html:`<div class="oxr"><div class="tate"><p>${x.t}</p></div><div class="row"><button class="go">答える</button><span class="more" hidden>← 続きは横に動かして読めます</span></div></div>`,
+ frame(t){if(!mode)return;const l=Math.ceil((until-t)/1000);$('#left').textContent=`あと${Math.max(0,l)}秒`;if(l<=0)mode=='read'?quiz(6e4):mark()}});
+ const me=run,box=$('.oxr'),tate=$('.tate');box.querySelector('.more').hidden=tate.scrollWidth<=tate.clientWidth+2;
+ box.querySelector('.go').onclick=()=>quiz(me.now());
+ function quiz(t){read=t;mode='ask';until=me.now()+6e4;
+  box.innerHTML=`<ol>${x.s.map((q,k)=>`<li data-k="${k}"><p>${q[0]}</p><button data-v="1" aria-pressed="false" aria-label="まる">○</button><button data-v="0" aria-pressed="false" aria-label="ばつ">×</button></li>`).join('')}</ol><div class="row"><button class="go">できた</button></div>`;
+  box.querySelectorAll('li button').forEach(b=>b.onclick=()=>{if(mode!='ask')return;const li=b.parentNode;a[li.dataset.k]=+b.dataset.v;li.classList.remove('yet');li.querySelectorAll('button').forEach(z=>z.ariaPressed=z===b)});
+  box.querySelector('.go').onclick=()=>{const no=a.filter(v=>v===null).length;if(!no)return mark();box.querySelectorAll('li').forEach((li,k)=>li.classList.toggle('yet',a[k]===null));let w=box.querySelector('.warn');if(!w){w=document.createElement('p');w.className='warn';w.setAttribute('role','status');box.querySelector('.row').prepend(w)}w.textContent=`まだ ${no}つ のこっています`}}
+ function mark(){mode='';$('#left').textContent='';const ok=x.s.filter((q,k)=>a[k]===q[1]).length;
+  box.querySelectorAll('li').forEach((li,k)=>{li.className=a[k]===x.s[k][1]?'good':'bad';li.querySelector(`[data-v="${x.s[k][1]}"]`).classList.add('yes')});
+  box.querySelector('.row').innerHTML='<button class="go">結果を見る</button><button class="sub">文章をたしかめる</button>';
+  const[g,h]=box.querySelectorAll('.row button');g.onclick=()=>{stop();result(i,{score:ok/5,m:ok*40,rows:[['せいかい',`5問中 ${ok}問`],['文字数',n+' 文字'],['読んだ時間',(read/1000).toFixed(1)+' 秒']]})};
+  h.onclick=()=>{const o=box.querySelector('ol');if(o.hidden){o.hidden=false;box.querySelector('.tate').remove();h.textContent='文章をたしかめる'}else{o.hidden=true;o.insertAdjacentHTML('afterend',`<div class="tate"><p>${x.t}</p></div>`);h.textContent='答えにもどる'}}}
+},
+bub(i){
+ const N=S.lv||20,size=N==10?1.25:1;let want=1,bad=0;
+ play(i,{html:`<div class="sea">${mix([...Array(N).keys()]).map(k=>`<button data-k="${k+1}" style="transform:translate(${rnd(17)-8}%,${rnd(17)-8}%) scale(${size-.1})">${k+1}</button>`).join('')}</div>`,frame(t){$('#left').textContent=`次は ${want}　${Math.floor(t/1000)}秒`}});
+ const me=run;app.querySelectorAll('.sea button').forEach(b=>b.addEventListener('pointerdown',()=>tapB(b)));
+ app.querySelectorAll('.sea button').forEach(b=>b.addEventListener('keydown',e=>(e.key=='Enter'||e.key==' ')&&tapB(b)));
+ function tapB(b){if(run!==me||me.hold||me.now()<0)return;const k=+b.dataset.k;if(k<want)return;
+  if(k>want){bad++;b.classList.add('miss');setTimeout(()=>b.classList.remove('miss'),250);return}
+  b.classList.add('hit');if(want++<N)return;
+  const t=me.now()/1000,o=my().best[N];stop();if(!o||t<o)my().best[N]=+t.toFixed(1);
+  result(i,{big:t.toFixed(1)+'<small> 秒</small>',m:50+N*5,score:Math.max(0,1-bad/5),ev:{n:N,sec:+t.toFixed(1)},note:!o?'はじめてのきろくです。':t<o?'新しいきろくです！':'',rows:[['数字の数',N],['おしまちがい',bad+'回'],...(o?[['これまでの一番',o.toFixed(1)+' 秒']]:[])]})}
+}};
+/* 文章を20文字までの行に分ける。文の終わりを先に、次に読点、最後に言葉の切れ目 */
+function lines(s){
+ const seg=window.Intl?.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null,out=[];
+ for(let c of s.match(/[^。]+。」?/g)){
+  while(c.length>20){let p=c.lastIndexOf('、',18)+1;if(p<7){p=20;if(seg){p=0;for(const w of seg.segment(c)){if(w.index>20)break;if(w.isWordLike!==false)p=w.index}p=p||20}}
+   out.push(c.slice(0,p).trim());c=c.slice(p).trim()}
+  if(c.trim())out.push(c.trim())}
+ return out}
+/* 本のように、20文字ずつつめて行を作る。行の頭に「、」や「。」が来ないようにする */
+function flow(s){const c=[...s],o=[];while(c.length){while(c[0]==' ')c.shift();let l=c.splice(0,20);while(c.length&&'、。」っゃゅょー'.includes(c[0]))l.push(c.shift());o.push(l.join(''))}return o}
+S.gr?home():first();tell({t:'ready'});
+}
+</script></body></html>
