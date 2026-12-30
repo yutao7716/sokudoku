@@ -51,7 +51,7 @@ button:focus-visible{outline:4px solid #ffc53d;outline-offset:3px}
 .stage>svg.full{position:absolute;inset:0;width:100%;height:100%}
 .count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:900;color:var(--sea);background:var(--paper);z-index:3}
 .at{position:absolute;transform:translate(-50%,-50%)}
-.dot{width:30px;height:30px;border-radius:50%;background:#111}
+.dot{width:30px;height:30px;border-radius:50%;background:#111}.dot.big{width:46px;height:46px}
 .face{width:84px;height:84px}.face svg{width:100%;height:100%;display:block}
 .eye{left:50%;top:50%;width:20px;height:20px;border-radius:50%;border:5px solid var(--coral);background:#fff}
 .touch{left:50%;top:50%;background:var(--coral);color:#2b0a02;font-weight:900;font-size:19px;border-radius:99px;padding:7px 18px;white-space:nowrap}
@@ -87,7 +87,7 @@ button:focus-visible{outline:4px solid #ffc53d;outline-offset:3px}
 .set{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:26px}.seg{display:flex;align-items:center;gap:6px}.seg span{font-weight:700;margin-right:6px}.seg button{min-height:46px;padding:6px 18px;border-radius:99px;background:var(--sea);color:#fff;font-weight:700}.seg [aria-pressed=true]{background:#ffd98a;color:var(--ink)}
 h1:focus,h2:focus{outline:none}
 .pick button,.keys button,.cards button{position:relative}
-.pick .yes::after,.keys .yes::after,.cards .yes::after,.pick .no::after,.keys .no::after,.cards .no::after{position:absolute;right:-8px;top:-10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;font-weight:900;color:#fff;text-decoration:none}
+.pick .yes::after,.keys .yes::after,.cards .yes::after,.pick .no::after,.keys .no::after,.cards .no::after,.xodd .yes::after,.xodd .no::after,.xplates .yes::after,.xplates .no::after{position:absolute;right:-8px;top:-10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;font-weight:900;color:#fff;text-decoration:none}
 .yes::after{content:"○";background:#0a7d57}.no::after{content:"×";background:var(--coral2)}
 .oxr li.yes::after,.oxr li button.yes::after{content:none}.oxr li.good p::after{content:"　せいかい";font-weight:900;color:#0a6a4a}.oxr li.bad p::after{content:"　ざんねん";font-weight:900;color:#a3300f}
 .oxr li.yet{box-shadow:inset 0 0 0 4px var(--coral)}.warn{font-weight:900;color:#a3300f;width:100%;text-align:center}
@@ -266,7 +266,7 @@ face:`<svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="60" r="
 const D=[
 {id:'speed',easy:'ぶんしょうを よみおわったら、がめんを おします。そのあと、もんだいが 1つ 出ます。',n:'速さしらべ',s:'読む速さをはかる',why:'今の自分の読む速さを知ります。',how:'文章を読み終わったら、画面のどこかをおします。そのあと、中身の問題が1問出ます。',tip:'急ぎすぎず、中身がわかる速さで読みましょう。'},
 {id:'jump',easy:'黒い 点を、目だけで おいかけます。とちゅうで 出る 生きものを おぼえてね。',n:'目のジャンプ',s:'点を目で追う 30秒',why:'目をすばやく動かす練習です。',how:'黒い点を目だけで追いかけます。とちゅうで一回だけ、海の生き物が出ます。何が出たか、おぼえておきましょう。',tip:'顔は動かさず、目だけを動かします。'},
-{id:'ring',easy:'まん中を 見たまま、ひろがる 線を 見ます。「タッチ！」が 出たら、すぐに がめんを おします。ペンギンの ポーズが かわるのも 見つけてね。',n:'広がるリング',s:'広く見る 30秒',why:'一度に見えるはんいを広げる練習です。',how:'真ん中を見たまま、広がる線を感じます。「タッチ！」が出ている間に、画面をおします。はなれた所に何回も出るペンギンが、いつもとちがうポーズになったら、そのポーズをおぼえます。',tip:'目は、ずっと真ん中に置いておきます。'},
+{id:'ring',easy:'まん中を 見たまま、ひろがる 線を 見ます。「タッチ！」が 出たら、すぐに がめんを おします。ペンギンが どんな ポーズか おぼえてね。',n:'広がるリング',s:'広く見る 30秒',why:'一度に見えるはんいを広げる練習です。',how:'真ん中を見たまま、広がる線を感じます。「タッチ！」が出ている間に、画面をおします。はなれた所にペンギンが何回か出るので、そのポーズをおぼえます。',tip:'目は、ずっと真ん中に置いておきます。'},
 {id:'trace',easy:'黒く なる 文字を、目で おいかけます。はやすぎて 読めなくても だいじょうぶ。',n:'おいかけ読み',s:'文字を追う 60秒',why:'速い文字の流れに、目をならす練習です。',how:'こくなっていく文字を、目で追って読みます。速さは、ふつう、3倍、1.5倍と変わります。',tip:'3倍のときは、全部読めなくてもだいじょうぶ。'},
 {id:'words',easy:'まん中を 見たまま、つぎつぎに かわる ことばを 見ます。出て こなかった ことばを、あとで 答えます。',n:'ことばシャワー',s:'まとめて見る 30秒',why:'いくつもの言葉を、いっぺんに見る練習です。',how:'真ん中を見たまま、次々に変わる7つの言葉を見ます。出てこなかった言葉を、あとで答えます。',tip:'声に出さずに、形で見るつもりで。'},
 {id:'tri',easy:'まん中を 見たまま、3つの ことばを いっしょに 見ます。出て こなかった ことばを、あとで 答えます。',n:'ことば三つ',s:'全体を見る 60秒',why:'はなれた場所の言葉を、一目で見る練習です。',how:'真ん中を見たまま、同時に出る3つの言葉を見ます。変わる速さは、ゆっくり、速い、中くらいの順です。出てこなかった言葉を、あとで答えます。',tip:'目で追いかけず、ぼんやり全体を見ます。'},
@@ -281,7 +281,7 @@ const D=[
 {id:'more',n:'多い？少ない？',s:'数をくらべる 10問',easy:'あわの 数を くらべます。「2ばんめに 多い」のように 聞かれた ものを えらびます。',why:'数や長さを、ぱっとくらべる練習です。',how:'5つの行のあわの数をくらべます。「3番目に多いのは？」のような問題を読み、「答える」をおして、行の番号をえらびます。',tip:'一つずつ数えずに、長さでくらべます。'},
 {id:'face',n:'へんてこがお',s:'顔をおぼえる 5問',easy:'へんな かおが 3びょう 出ます。まゆげ、目、はな、口が、どの 生きものだったか おぼえてね。',why:'短い時間で、絵と場所をいっしょにおぼえる練習です。',how:'まゆげ、目、はな、口が海の生き物になった顔が、3秒だけ出ます。消えたら、聞かれた所にいた生き物をえらびます。',tip:'上から順に、「かめ、たこ、かに…」と言ってみます。'}];
 const GROUP=[['読む練習',['speed','trace','sides','page','check','ox']],['見る練習',['jump','ring','words','tri']],['頭の練習',['more','miss','rule','face','cards','bub']]];
-const T={jump:{step:300,sec:30},ring:{line:200,shape:4300,sec:30,cue:800,face:750},trace:{phases:[[0,1],[12e3,3],[42e3,1.5]],sec:60},words:{step:1600/3,sec:30},tri:{phases:[[0,3100/3],[12e3,1600/3],[42e3,2200/3]],sec:60},sides:{sec:30},page:{phases:[[0,1],[6e3,3],[21e3,1.5]],sec:30}};
+const T={jump:{step:300,sec:30},ring:{line:200,shape:4300,sec:30,cue:800,face:375},trace:{phases:[[0,1],[12e3,3],[42e3,1.5]],sec:60},words:{step:1600/3,sec:30},tri:{phases:[[0,3100/3],[12e3,1600/3],[42e3,2200/3]],sec:60},sides:{sec:30},page:{phases:[[0,1],[6e3,3],[21e3,1.5]],sec:30}};
 /* ===== 級だめしの文章 =====
    o: 正しい順の4つ（2問分）、q: [分類, 問い, 答え] を12問。分類は5つ（SKILL を見る）。どの文章でも、
    さがす3・ことば2・つなぐ4（順番の2問をふくむ）・考える3・まとめる2 にそろえる。答えはどれも最初のもの */
@@ -761,7 +761,7 @@ function first(next){
 }
 /* ===== 版と設定 ===== */
 /* 公開するたびに上げる */
-const VER='2026.12.30-1';
+const VER='2026.12.30-2';
 /* サーバーにある版を読んで、くらべる。新しい版があれば true */
 function checkVer(el,url,btn){el.textContent=`${VER}（確かめています…）`;
  return fetch(url,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const v=t.match(/VER='([0-9.-]+)'/)?.[1];if(!v)throw 0;const old=v!==VER;el.textContent=old?`${VER}　新しい版 ${v} があります`:`${VER}　✓ 最新です`;if(btn)btn.hidden=!old;return old})
@@ -1005,22 +1005,22 @@ jump(i){
  const who=mix(NAMES),hit=55+rnd(35);let cur=-1;
  play(i,{html:`<svg class="full" viewBox="0 0 100 100" preserveAspectRatio="none"><line id="ln" stroke="#9fb4bb" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="at" id="pt"></div>`,sec:T.jump.sec,
  frame(t){const k=Math.min(N-1,Math.floor(t/T.jump.step));if(k===cur)return;cur=k;const p=P[k],o=P[k-1]||p,d=$('#pt'),l=$('#ln');
-  d.style.left=p[0]+'%';d.style.top=p[1]+'%';d.className=k===hit?'at face':'at dot';d.innerHTML=k===hit?art(who[0]):'';
+  d.style.left=p[0]+'%';d.style.top=p[1]+'%';d.className=k===hit?'at face':'at dot big';d.innerHTML=k===hit?art(who[0]):'';
   if(k===hit){d.style.left=Math.min(86,Math.max(14,p[0]))+'%';d.style.top=Math.min(86,Math.max(14,p[1]))+'%'}
   l.setAttribute('x1',o[0]);l.setAttribute('y1',o[1]);l.setAttribute('x2',p[0]);l.setAttribute('y2',p[1])},
  end(){ask({q:'出てきたのはどれ？',opts:who.slice(0,4),good:who[0],pic:1,done:ok=>result(i,{score:ok?1:0,m:ok?200:50,rows:[['問題',ok?'せいかい':'ざんねん']]})})}});
 },
 ring(i){
- /* 同じペンギンが何回か出る。1回だけポーズがかわるので、どのポーズかを当てる */
- const C=['#d8432b','#0d6f8c','#7b4bb3','#1d7a4d'],cues=[4000+rnd(3000),12000+rnd(3000),23000+rnd(3500)],faces=[2500,9500,18000,28000].map(t=>t+rnd(1000)),odd=1+rnd(3),pose=mix(Object.keys(POSE).slice(1))[0],max=21,hits=new Set;let key='';
+ /* 同じポーズのペンギンが何回か出るので、どのポーズかを当てる */
+ const C=['#d8432b','#0d6f8c','#7b4bb3','#1d7a4d'],cues=[4000+rnd(3000),12000+rnd(3000),23000+rnd(3500)],faces=[2500,9500,18000,28000].map(t=>t+rnd(1000)),pose=mix(Object.keys(POSE).slice(1))[0],max=21,hits=new Set;let key='';
  play(i,{html:`<svg class="full" id="rg" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"></svg><div class="at eye"></div><div id="ov"></div>`,sec:T.ring.sec,
  frame(t){const s=Math.floor(t/T.ring.shape),n=Math.min(max,1+Math.floor(t%T.ring.shape/T.ring.line)),cue=cues.findIndex(c=>t>=c&&t<c+T.ring.cue),f=faces.findIndex(c=>t>=c&&t<c+T.ring.face),k=[s,n,cue,f,hits.size]+'';
   if(k===key)return;key=k;
   $('#rg').innerHTML=[...Array(n)].map((_,j)=>{const r=(j+1)/max*48,a=`stroke="${C[(s>>1)%4]}" stroke-width="2.5" vector-effect="non-scaling-stroke"`;return s%2?`<rect x="${50-r}" y="${50-r}" width="${2*r}" height="${2*r}" ${a}/>`:`<ellipse cx="50" cy="50" rx="${r}" ry="${r}" ${a}/>`}).join('');
-  const p=peng(f==odd?pose:'ふつう');
+  const p=peng(pose);
   $('#ov').innerHTML=cue>=0?`<div class="at touch">${hits.has(cue)?'せいこう！':'タッチ！'}</div>`:f>=0?`<div class="at face" style="left:20%;top:25%">${p}</div><div class="at face" style="left:80%;top:75%">${p}</div>`:''},
  tap(t){const c=cues.findIndex(c=>t>=c&&t<c+T.ring.cue);if(c>=0)hits.add(c)},
- end(){ask({q:'ペンギンは、どのポーズにかわった？',opts:Object.keys(POSE).slice(1),good:pose,draw:peng,done:ok=>result(i,{score:(ok?.7:0)+hits.size/10,m:(ok?140:50)+hits.size*20,rows:[['ポーズ',ok?'せいかい':'ざんねん'],['タッチ',`3回中 ${hits.size}回`]]})})}});
+ end(){ask({q:'出てきたペンギンは、どのポーズ？',opts:Object.keys(POSE).slice(1),good:pose,draw:peng,done:ok=>result(i,{score:(ok?.7:0)+hits.size/10,m:(ok?140:50)+hits.size*20,rows:[['ポーズ',ok?'せいかい':'ざんねん'],['タッチ',`3回中 ${hits.size}回`]]})})}});
 },
 trace(i){tracer(i,1,pace)},
 page(i){tracer(i,ROWS,Math.round(pace*1.5/10)*10)},
@@ -1141,7 +1141,7 @@ find:xIcon('<circle cx="86" cy="54" r="34" fill="none" stroke="currentColor" str
 odd:xIcon('<g font-size="34"><text x="52" y="52">大</text><text x="100" y="52">大</text><text x="148" y="52">大</text><text x="52" y="100">大</text><text x="100" y="100" fill="#c93f20">犬</text><text x="148" y="100">大</text></g>'),
 none:xIcon('<text x="100" y="42" font-size="28">5 5 7 5 3</text><text x="100" y="78" font-size="28">5 3 5 5 7</text><text x="100" y="114" font-size="28" fill="#c93f20">？</text>')});
 GROUP[1][1].push('four','order');GROUP[2][1].push('amida','maze','plate','sym','str','word','color','find','odd','none');
-document.head.insertAdjacentHTML('beforeend',`<style>.xbig{font-size:clamp(34px,8vw,68px);letter-spacing:.08em;white-space:nowrap}.xmid{font-size:clamp(22px,4.5vw,36px)}.xfull{position:absolute;inset:0;width:100%;height:100%}.xgrid{display:grid;gap:4px 2px;line-height:1.5;font-size:clamp(19px,4vw,32px);white-space:nowrap}.xfour{display:grid;grid-template-columns:auto auto;gap:44px 72px;font-size:clamp(26px,4.5vw,36px)}.quiz.xpal .keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%}.quiz.xpal .keys button:not(.go){max-width:none;min-height:56px}.quiz.x32 .keys{flex-wrap:wrap;gap:10px}.quiz.x32 .keys button:not(.go){flex:0 0 auto;min-width:30%;max-width:220px;min-height:58px;white-space:nowrap;font-size:clamp(18px,5.4vw,30px);padding:4px 8px}.quiz.xvert .keys{flex-direction:column;gap:8px}.quiz.xvert .keys button:not(.go){flex:none;width:260px;max-width:100%;min-height:54px}.xcol{display:grid;gap:10px;font-size:clamp(34px,7vh,52px)}.xodd{display:grid;grid-template-columns:repeat(3,auto);gap:14px}.xodd button{font-size:clamp(34px,8vw,56px);width:2em;height:2em;border-radius:16px;background:var(--paper);border:4px solid transparent}.xodd .yes{border-color:#0a7d57;background:#d8f5e6}.xodd .no{border-color:var(--coral2);background:#ffe0d6}.xplates{position:relative;width:min(100%,600px,80vh);aspect-ratio:16/10}.xplates button{position:absolute;width:23%}.xplates button,.xtray button{aspect-ratio:2/1.2;border-radius:50%;background:#fff;border:4px solid #c9dfe4;padding:2px;min-width:0}.xplates svg,.xtray svg{height:100%;width:100%}.xtray{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.xtray button{width:76px;height:54px}.xtray .sel{border-color:#ff6845;background:#fff0c9}.xtray .used{opacity:.35}.xplates .yes{border-color:#0a7d57}.xplates .no{border-color:var(--coral2)}.xpick .keys svg{height:56px;width:100%;display:block}.xorder{font-size:clamp(36px,9vw,72px);letter-spacing:.15em;font-weight:900;white-space:nowrap}@media(max-height:520px){.xodd button{font-size:30px}.xfour{gap:12px 40px}.xplates{width:min(100%,300px,70vh)}}
+document.head.insertAdjacentHTML('beforeend',`<style>.xbig{font-size:clamp(34px,8vw,68px);letter-spacing:.08em;white-space:nowrap}.xmid{font-size:clamp(22px,4.5vw,36px)}.xfull{position:absolute;inset:0;width:100%;height:100%}.xgrid{display:grid;gap:4px 2px;line-height:1.5;font-size:clamp(19px,4vw,32px);white-space:nowrap}.xfour{display:grid;grid-template-columns:auto auto;gap:44px 72px;font-size:clamp(26px,4.5vw,36px)}.quiz.xpal .keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%}.quiz.xpal .keys button:not(.go){max-width:none;min-height:56px}.quiz.x32 .keys{flex-wrap:wrap;gap:10px}.quiz.x32 .keys button:not(.go){flex:0 0 auto;min-width:30%;max-width:220px;min-height:58px;white-space:nowrap;font-size:clamp(18px,5.4vw,30px);padding:4px 8px}.quiz.xvert .keys{flex-direction:column;gap:8px}.quiz.xvert .keys button:not(.go){flex:none;width:260px;max-width:100%;min-height:54px}.xcol{display:grid;gap:10px;font-size:clamp(34px,7vh,52px)}.xodd{display:grid;grid-template-columns:repeat(3,auto);gap:14px}.xodd .yes::after,.xodd .no::after{width:26px;height:26px;font-size:16px;right:-9px;top:-9px}.xodd button{position:relative;font-size:clamp(34px,8vw,56px);width:2em;height:2em;border-radius:16px;background:var(--paper);border:4px solid transparent}.xodd .yes{border-color:#0a7d57;background:#d8f5e6}.xodd .no{border-color:var(--coral2);background:#ffe0d6}.xplates{position:relative;width:min(100%,600px,80vh);aspect-ratio:16/10}.xplates button{position:absolute;width:23%}.xplates button,.xtray button{aspect-ratio:2/1.2;border-radius:50%;background:#fff;border:4px solid #c9dfe4;padding:2px;min-width:0}.xplates svg,.xtray svg{height:100%;width:100%}.xtray{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.xtray button{width:76px;height:54px}.xtray .sel{border-color:#ff6845;background:#fff0c9}.xtray .used{opacity:.35}.xplates .yes{border-color:#0a7d57}.xplates .no{border-color:var(--coral2)}.xpick .keys svg{height:56px;width:100%;display:block}.xorder{font-size:clamp(36px,9vw,72px);letter-spacing:.15em;font-weight:900;white-space:nowrap}@media(max-height:520px){.xodd button{font-size:30px}.xfour{gap:12px 40px}.xplates{width:min(100%,300px,70vh)}}
 .xtray{gap:14px;padding-top:14px}
 .quiz .keys .xtray button[data-w]{position:relative;transition:transform .12s}
 .quiz .keys .xtray button[data-w].sel{border:6px solid #ff4d1f;background:#ffe15a;opacity:1;transform:translateY(-8px) scale(1.18);box-shadow:0 0 0 4px #fff,0 12px 20px rgba(0,0,0,.35)}
