@@ -656,18 +656,29 @@ function first(){
  S.gr=null;show(`<section class="page"><div class="res">${art('かに','c')}<h2>だれが 読みますか？</h2><p>文の むずかしさが かわります。あとで ホームで かえられます。</p><div class="row"><button class="go" data-first="low">1・2年生</button><button class="go" data-first="mid">3・4年生</button></div></div></section>`);
  app.querySelectorAll('[data-first]').forEach(b=>b.onclick=()=>{S.gr=b.dataset.first;save();home()});
 }
+/* ===== 版と設定 ===== */
+/* 公開するたびに上げる */
+const VER='2026.12.30-1';
+/* サーバーにある版を読んで、くらべる。新しい版があれば true */
+function checkVer(el,url,btn){el.textContent=`${VER}（確かめています…）`;
+ return fetch(url,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const v=t.match(/VER='([0-9.-]+)'/)?.[1];if(!v)throw 0;const old=v!==VER;el.textContent=old?`${VER}　新しい版 ${v} があります`:`${VER}　✓ 最新です`;if(btn)btn.hidden=!old;return old})
+  .catch(()=>{el.textContent=`${VER}（最新かどうかは、つながっている時に確かめられます）`;return false})}
+/* 読みこんだファイルを取り直してから、開き直す。記録は消えない */
+async function updateApp(){const L=[location.href.split('#')[0],...performance.getEntriesByType('resource').map(e=>e.name).filter(u=>u.startsWith(location.origin+'/')&&!u.includes('/api/'))];await Promise.all([...new Set(L)].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));location.reload()}
+function config(){box(`<h2>設定</h2><p>アプリの版</p><p id="ver"><b>${VER}</b></p><div class="row"><button class="go" id="upd" hidden>新しい版にする</button><button class="sub" id="hm">ホームへ</button></div><p class="note">新しい版にしても、記録は消えません。</p>`);
+ $('#hm').onclick=home;$('#upd').onclick=e=>{e.currentTarget.textContent='読みこんでいます…';updateApp()};checkVer($('#ver'),location.href.split('#')[0],$('#upd'))}
 /* ===== ホーム ===== */
 function home(){
  course=null;const L=logs();
  show(`<section class="hero">${SCENE}<div><h1>ふかよみ号</h1><p>速く読む。深くわかる。</p><div class="seg times" role="group" aria-label="コースの長さ">${TIMES.map(n=>`<button data-min="${n}" aria-pressed="${n==S.min}">${n}分</button>`).join('')}</div><button class="go" id="start">きょうのコースでもぐる<small>${S.min}分・休けいあり</small></button></div></section>
 <section class="band rank" id="rank" hidden></section>
-<section class="band drills"><div class="set"><div class="seg" role="group" aria-label="文章の学年"><span>文章</span>${[['low','1・2年'],['mid','3・4年']].map(([k,n])=>`<button data-gr="${k}" aria-pressed="${S.gr==k}">${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="文字の大きさ"><span>文字</span>${['小','中','大'].map((n,k)=>`<button data-fs="${k}" aria-pressed="${S.fs==k}">${n}</button>`).join('')}</div></div><h2>一つだけ練習する</h2>${GROUP.map(g=>`<h3>${g[0]}</h3><ul>${g[1].map(id=>{const i=D.findIndex(d=>d.id==id),d=D[i];return`<li><button data-i="${i}">${ICON[id]}<b>${d.n}</b><small>${d.s}</small></button></li>`}).join('')}</ul>`).join('')}</section>
+<section class="band drills"><div class="set"><div class="seg" role="group" aria-label="文章の学年"><span>文章</span>${[['low','1・2年'],['mid','3・4年']].map(([k,n])=>`<button data-gr="${k}" aria-pressed="${S.gr==k}">${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="文字の大きさ"><span>文字</span>${['小','中','大'].map((n,k)=>`<button data-fs="${k}" aria-pressed="${S.fs==k}">${n}</button>`).join('')}</div><button class="sub" id="cfg">設定</button></div><h2>一つだけ練習する</h2>${GROUP.map(g=>`<h3>${g[0]}</h3><ul>${g[1].map(id=>{const i=D.findIndex(d=>d.id==id),d=D[i];return`<li><button data-i="${i}">${ICON[id]}<b>${d.n}</b><small>${d.s}</small></button></li>`}).join('')}</ul>`).join('')}</section>
 <section class="band log"><div class="row"><h2>読む速さのきろく（${low()?'1・2年':'3・4年'}の文章）</h2><div class="nums"><span>もぐった深さ <b>${my().depth}</b> m</span>${L.length?`<span>一番新しい速さ <b>${L.at(-1).c}</b> 文字/分</span>`:''}</div></div>
 ${kyuBox()}${exBox()}${skBox()}
 <div class="week" role="img" aria-label="この1週間に練習した回数">${[6,5,4,3,2,1,0].map(k=>{const d=new Date();d.setDate(d.getDate()-k);const n=my().days[dkey(d)]||0;return`<span class="${n?'did':''}"><i>${n||''}</i>${k?'日月火水木金土'[d.getDay()]:'今日'}</span>`}).join('')}<small>この1週間に練習した回数</small></div>
 <p class="note">「いつもの級」は、速さしらべの短い文で出す、ふだんのめやすです。「級だめし」は長い文なので、本物のけんていに近くなります。どちらも、けんていでもらう級ではありません。</p>
 ${L.length?`<svg id="chart" role="img" aria-label="読む速さのグラフ"></svg><p>●は中身の問題にせいかい、○はまちがい。新しい20回分です。</p><button id="wipe">この学年のきろくを消す</button>`:`<p>「速さしらべ」をすると、ここに読む速さのグラフができます。</p>`}</section>`);
- $('#start').onclick=preview;$('#exam').onclick=examHome;
+ $('#start').onclick=preview;$('#cfg').onclick=config;$('#exam').onclick=examHome;
  app.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{S.min=+b.dataset.min;save();home()});
  app.querySelectorAll('[data-gr],[data-fs]').forEach(b=>b.onclick=()=>{const y=app.scrollTop;if(b.dataset.gr)S.gr=b.dataset.gr;else S.fs=+b.dataset.fs;save();home();app.scrollTop=y});
  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>intro(+b.dataset.i));
