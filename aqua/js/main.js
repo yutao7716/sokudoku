@@ -10,7 +10,7 @@ import {events,appearRate,streak,wish,wishReady,thankWish,specialName,specialMsg
 import * as RU from './rules.js';
 import {makeOutdoor,yardThumbs} from './outdoor.js';
 import {S,load,save,reset,now,newDay,rank,level,depthMax,diveSec,owned,has,gain,dkey} from './state.js';
-import {AREA,SIZE,canPlace,canDoor,findSpot,arrange,pushOut,isFlat,rect,sizeOf} from './layout.js';
+import {spread,freeSpot,apart,AREA,SIZE,canPlace,canDoor,findSpot,arrange,pushOut,isFlat,rect,sizeOf} from './layout.js';
 import {rb,setRuby} from './ruby.js';
 import {I} from './icons.js';
 import {DR,GR} from './drills.js';
@@ -46,7 +46,7 @@ function showLetters(){const L=letters.splice(0);confetti();snd('get');card(`<h2
 function pickGuests(all,n){const top=all.at(-1),rest=all.slice(0,-1),d=Math.floor(now()/864e5),turn=rest.map((k,i)=>rest[(i+d*3)%rest.length]);return[top,...turn].slice(0,n)}
 function crowd(){const all=GUESTS.filter(comes),n=Math.min(9,Math.ceil(fishIn()/2)+(S.decos.length>3?1:0)+Math.floor((S.guests||0)/100));
  /* 新しく来るようになったお客さんが、先に見える */
- const e=events(),want=[...(e.special?[e.special]:[]),...(e.birthday&&!S.ev.bday?[e.birthday.kind]:[]),...pickGuests(all.map(x=>x[0]),n).filter(k=>k!==e.birthday?.kind),...(S.staff||[]).map(k=>'staff:'+k)];if(visitors.map(v=>v.k).join()!==want.join()){visitors.forEach((v,i)=>{unbub('v'+i);drop(v.g)});visitors=[];want.forEach((k,i)=>{const g=makeGuest(k,i);g.scale.setScalar(.74);const q=spot();g.position.set(q.x,0,q.z);hallS.add(g);visitors.push({k,g,to:null,wait:i*2+1,say:6+i*7})})}}
+ const e=events(),want=[...(e.special?[e.special]:[]),...(e.birthday&&!S.ev.bday?[e.birthday.kind]:[]),...pickGuests(all.map(x=>x[0]),n).filter(k=>k!==e.birthday?.kind),...(S.staff||[]).map(k=>'staff:'+k)];if(visitors.map(v=>v.k).join()!==want.join()){visitors.forEach((v,i)=>{unbub('v'+i);drop(v.g)});visitors=[];want.forEach((k,i)=>{const g=makeGuest(k,i);g.scale.setScalar(.74);const q=freeSpot(spot,[me?.position,...visitors.map(v=>v.g.position)].filter(Boolean));g.position.set(q.x,0,q.z);hallS.add(g);visitors.push({k,g,to:null,wait:i*2+1,say:6+i*7})})}}
 const spot=()=>{const[W,D]=AREA[S.hall];return pushOut(S,{x:(Math.random()-.5)*(W-3),z:2+Math.random()*(D-4)},.7)};
 function setModel(L,obj){const k=obj||JSON.stringify(L);if(k===modelKey)return;modelKey=k;if(model){if(model.userData.shared)stageS.remove(model);else drop(model)}
  if(!obj)model=makeDirector(L);else{const o=make3(obj);model=new THREE.Group();const b=new THREE.Box3().setFromObject(o),s=b.getSize(V3()),c=b.getCenter(V3()),q=2.5/Math.max(s.x*.85,s.y,s.z*.7);o.position.set(-c.x,-b.min.y,-c.z);const w=new THREE.Group();w.add(o);w.scale.setScalar(q);model.add(w);model.userData.thing=true}stageS.add(model)}
@@ -341,9 +341,13 @@ function morning(){const last=S.report,k=dkey(),up=(S.guests||0)-(last?.guests||
 function hallFrame(dt){weather.update(T,...AREA[S.hall]);if(S.intro&&mode==='home'&&!busy()&&!letters.length&&S.report?.date!==dkey())morning();if(letters.length&&mode==='home'&&!busy())showLetters();
  const[W,D]=AREA[S.hall],p=me.position,x0=p.x,z0=p.z,mv=mode==='home'&&!busy()&&walk(p,5.6,dt,()=>pushOut(S,p));
  if(Math.hypot(p.x-x0,p.z-z0)>1e-4)turnTo(me,Math.atan2(p.x-x0,p.z-z0),dt*12);else if(mode==='home')turnTo(me,0,dt*2);animate(me,T,mv);me.visible=['home','skin','gaze'].includes(mode);
- for(const[i,v]of visitors.entries()){v.g.visible=['home','skin','gaze'].includes(mode);const g=v.g.position;let w=false;if(v.to){const d=Math.hypot(v.to.x-g.x,v.to.z-g.z),s=1.7*dt,ox=g.x,oz=g.z;if(d<s)v.to=null;else{g.x+=(v.to.x-g.x)/d*s;g.z+=(v.to.z-g.z)/d*s;pushOut(S,g,.4);w=true;if(Math.hypot(g.x-ox,g.z-oz)<s*.3)v.to=null;else turnTo(v.g,Math.atan2(g.x-ox,g.z-oz),dt*7)}}else if((v.wait-=dt)<0){v.look=null;const t=S.tanks[Math.floor(Math.random()*S.tanks.length)];if(t?.x!=null&&Math.random()<.65){v.look=t;v.to=pushOut(S,{x:t.x+(Math.random()-.5)*1.6,z:t.z+1.5},.6)}else v.to=spot();v.wait=4+Math.random()*6}
+ const others=v=>[me.position,...visitors.filter(o=>o!==v).map(o=>o.to||o.g.position)];
+ for(const[i,v]of visitors.entries()){v.g.visible=['home','skin','gaze'].includes(mode);const g=v.g.position;let w=false;if(v.to){const d=Math.hypot(v.to.x-g.x,v.to.z-g.z),s=1.7*dt,ox=g.x,oz=g.z;if(d<s)v.to=null;else{g.x+=(v.to.x-g.x)/d*s;g.z+=(v.to.z-g.z)/d*s;pushOut(S,g,.4);w=true;if(Math.hypot(g.x-ox,g.z-oz)<s*.3)v.to=null;else turnTo(v.g,Math.atan2(g.x-ox,g.z-oz),dt*7)}}else if((v.wait-=dt)<0){v.look=null;const t=S.tanks[Math.floor(Math.random()*S.tanks.length)];if(t?.x!=null&&Math.random()<.65){v.look=t;const w=TANK[t.size][1];v.to=freeSpot(n=>pushOut(S,{x:t.x+(Math.random()-.5)*(w+1),z:t.z+1.5+(n>5?1.3:0)},.6),others(v),1.9);
+     /* 水そうの前がこんでいたら、別の所へ行く */
+     if(others(v).some(o=>apart(o,v.to)<1.9)){v.look=null;v.to=freeSpot(spot,others(v),2.2)}}else v.to=freeSpot(spot,others(v),2.2);v.wait=4+Math.random()*6}
    else if(v.look)turnTo(v.g,Math.atan2(v.look.x-g.x,v.look.z-g.z),dt*5);moveGuest(v.g,T+i*1.3,w);
   if(mode==='home'){v.say-=dt;if(v.say<0){/* せりふは1秒ごとに切りかえて、3つ話したら消える */bub('v'+i,TALK[((v.n||0)+i+Math.floor(-v.say))%TALK.length],'sm');if(v.say<=-3){unbub('v'+i);v.say=16+Math.random()*14;v.n=(v.n||0)+3}}if(B.has('v'+i))pin(B.get('v'+i),V4(g.x,2.35,g.z))}}
+ {const P=visitors.map(v=>v.g.position);spread(P,[p],1.35,Math.min(1,dt*9));P.forEach(q=>pushOut(S,q,.4))}
  const a=innerWidth/innerHeight;let far=1;
  if(mode==='home'){const hid=S.tanks.some(t=>{const[,w,h]=TANK[t.size];return t.z>p.z+.3&&t.z-p.z<h*1.5&&Math.abs(t.x-p.x)<w/2+.8});tilt+=((hid?1:0)-tilt)*Math.min(1,dt*2.5);far=a>1?1:clamp(1.25/a*.72,1,1.75);const lx=Math.max(0,W/2-(a>1?8:4)),x=clamp(p.x,-lx,lx),z=clamp(p.z,4,D-1);cam2(V4(x,(8.2+6.5*tilt)*far,z+(12.6-6*tilt)*far),V4(x,1.6,z-3.2+2*tilt),dt);
   const e=bub('me',hint(),'sm');const show=T%14<7&&!busy()&&!mv&&!$('#casc');if(show)pin(e,V4(p.x,3.05,p.z));else e.style.visibility='hidden'}
@@ -367,4 +371,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(
 window.claude?.hot?.snapshot?.(()=>({mode}));
 (async()=>{try{await loadCreatures('fish-models.json',p=>$('#load s').style.width=3+p*90+'%');rebuild();dressMe();go('home');R.setAnimationLoop(loop);$('#load').remove();window.claude?.hot?.ready?.(()=>{});if(!S.intro)intro();setTimeout(mkFrame,2500)}catch(e){console.error(e);$('#load p').textContent='読みこめませんでした。ページを開き直してください。'}})();
 /* 確認用 */
-if(DEV)window.__t={S:()=>S,A,go,mode:()=>mode,save,rebuild,me:()=>me.position,wild:()=>wild,sub:()=>sub,near:()=>near,setLeft:v=>left=v,left:()=>left,info:()=>R.info.render,cam,hall:()=>hall,yard:yardW,draw,credit:e=>RU.credit(S,e),grp,busy};
+if(DEV)window.__t={S:()=>S,A,go,mode:()=>mode,save,rebuild,me:()=>me.position,wild:()=>wild,sub:()=>sub,near:()=>near,setLeft:v=>left=v,left:()=>left,info:()=>R.info.render,cam,hall:()=>hall,yard:yardW,vis:()=>visitors,draw,credit:e=>RU.credit(S,e),grp,busy};

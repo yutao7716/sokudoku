@@ -33,5 +33,12 @@ export function arrange(S,kind='row'){const W=AREA[S.hall][0];S.doors={gate:0,se
  /* かざりは、手前や水そうのすき間へちらす */
  Q.forEach((d,i)=>{d.r=0;const tx=((i*.618)%1-.5)*(W-4);put('deco',d,(x,z,r,W,D)=>Math.abs(x-tx)+Math.abs(z-(i%2?D-1.6:D*.62))*1.5,.5)});S.decos=Q.filter(d=>d.x!=null);return left.length===0}
 /* 歩く人を、置いてある物の外へおし出す */
+/* 人どうしが重ならないように、はなす。動かせるのは list の中だけ。fixed は場所をゆずらない人 */
+/* 斜め上から見るので、前後（z）は横（x）より広く空けないと重なって見える */
+const DEPTH=.45;
+export const apart=(a,b)=>Math.hypot(a.x-b.x,(a.z-b.z)*DEPTH);
+export function spread(list,fixed=[],min=1.35,step=1){for(let i=0;i<list.length;i++){const a=list[i];for(const[j,b]of[...fixed,...list.slice(i+1)].entries()){const own=j<fixed.length;let dx=a.x-b.x,dz=(a.z-b.z)*DEPTH,d=Math.hypot(dx,dz);if(d>=min)continue;if(d<1e-3){dx=Math.cos(i*2.4+j);dz=Math.sin(i*2.4+j);d=1;}const q=(min-apart(a,b))*step/(own?1:2)/d;a.x+=dx*q;a.z+=dz*q/DEPTH;if(!own){b.x-=dx*q;b.z-=dz*q/DEPTH}}}}
+/* 行き先は、ほかの人のいる所や行き先を避けて選ぶ */
+export function freeSpot(make,taken,min=1.5,tries=12){let best=null,bd=-1;for(let i=0;i<tries;i++){const q=make(i),d=Math.min(99,...taken.map(t=>apart(t,q)));if(d>bd){best=q;bd=d}if(d>=min)break}return best}
 export function pushOut(S,p,m=.45){const[W,D]=AREA[S.hall];p.x=Math.max(-W/2+.7,Math.min(W/2-.7,p.x));p.z=Math.max(.9,Math.min(D-.5,p.z));
  for(const a of[...S.tanks.map(t=>rect(t,tankSize(t))),...S.decos.filter(d=>!isFlat(d.id)&&d.id!=='arch').map(d=>rect(d,SIZE[d.id]||[1,1]))])if(p.x>a[0]-m&&p.x<a[2]+m&&p.z>a[1]-m&&p.z<a[3]+m){const e=[p.x-a[0]+m,a[2]+m-p.x,p.z-a[1]+m,a[3]+m-p.z],k=e.indexOf(Math.min(...e));if(k===0)p.x=a[0]-m;else if(k===1)p.x=a[2]+m;else if(k===2)p.z=a[1]-m;else p.z=a[3]+m}return p}

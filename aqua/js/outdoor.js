@@ -4,6 +4,7 @@ import {buildYard,yardModel,yardPush,FAC,YDECO,YALL,SPOTS,YW,YD} from './yard.js
 import {makeDirector,animate,cheer} from './director.js';
 import {makeGuest,moveGuest} from './visitors.js';
 import {makeSeason,season,daytime} from './season.js';
+import {spread,freeSpot} from './layout.js';
 import {CAT,SETS,SET_SEASON,PART_SEASON} from './data.js';
 import {S,dkey,save,rank,owned,gain} from './state.js';
 import * as RU from './rules.js';
@@ -34,7 +35,8 @@ export function makeOutdoor(C){const{mkScene,cam,cam2,wide,land,R,bub,unbub,pin,
   const p=me.position,x0=p.x,z0=p.z,mv=!show&&!busy()&&walk(p,5.6,dt,()=>yardPush(S.yard.have,p));
   if(Math.hypot(p.x-x0,p.z-z0)>1e-4)turnTo(me,Math.atan2(p.x-x0,p.z-z0),dt*12);else turnTo(me,show?PI:0,dt*3);animate(me,T,mv);
   guests.forEach((v,i)=>{const g=v.g.position;let w=false;if(show){const a=PI*1.18+i/Math.max(1,guests.length-1)*PI*.64,[px,pz]=SPOTS.pool;g.set(px+Math.cos(a)*6.1,.55,pz+Math.sin(a)*6.1);v.g.rotation.y=Math.atan2(px-g.x,pz-g.z);moveGuest(v.g,T+i,false);if(show.cheer>0)g.y+=Math.abs(Math.sin(T*9+i))*.3;return}
-    g.y=0;if(v.to){const d=Math.hypot(v.to.x-g.x,v.to.z-g.z),s=1.6*dt,ox=g.x,oz=g.z;if(d<s)v.to=null;else{g.x+=(v.to.x-g.x)/d*s;g.z+=(v.to.z-g.z)/d*s;yardPush(S.yard.have,g);w=true;if(Math.hypot(g.x-ox,g.z-oz)<s*.3)v.to=null;else turnTo(v.g,Math.atan2(g.x-ox,g.z-oz),dt*7)}}else if((v.wait-=dt)<0){v.to=point({x:(Math.random()-.5)*24,z:3+Math.random()*19});v.wait=3+Math.random()*5}moveGuest(v.g,T+i*1.3,w)});
+    g.y=0;if(v.to){const d=Math.hypot(v.to.x-g.x,v.to.z-g.z),s=1.6*dt,ox=g.x,oz=g.z;if(d<s)v.to=null;else{g.x+=(v.to.x-g.x)/d*s;g.z+=(v.to.z-g.z)/d*s;yardPush(S.yard.have,g);w=true;if(Math.hypot(g.x-ox,g.z-oz)<s*.3)v.to=null;else turnTo(v.g,Math.atan2(g.x-ox,g.z-oz),dt*7)}}else if((v.wait-=dt)<0){v.to=freeSpot(()=>point({x:(Math.random()-.5)*24,z:3+Math.random()*19}),[p,...guests.filter(o=>o!==v).map(o=>o.to||o.g.position)],1.8);v.wait=3+Math.random()*5}moveGuest(v.g,T+i*1.3,w)});
+  if(!show){const P=guests.map(v=>v.g.position);spread(P,[p],1.35,Math.min(1,dt*9));P.forEach(q=>yardPush(S.yard.have,q))}
   yard.update(T,dt);
   if(parade)paradeFrame(dt,T);if(show)showFrame(dt,T);
   const a=innerWidth/innerHeight,far=a>1?1:clamp(1.25/a*.72,1,1.7);
