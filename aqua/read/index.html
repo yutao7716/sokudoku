@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ふかよみ号のれんしゅう</title>
 <meta name="apple-mobile-web-app-title" content="ふかよみ号">
-<meta name="claude:search" content="小学生向けの日本語の速読トレーニングアプリ。読む練習、見る練習、頭の練習の28種類を、1つずつ、またはコースで続けて行う。文章は1・2年用、3・4年用、5・6年用を選べる。読む速さと中身の問題の結果をグラフに残す。海にもぐる潜水艦の絵の、速読・視野・記憶のトレーニングゲーム。">
+<meta name="claude:search" content="小学生向けの日本語の速読トレーニングアプリ。読む練習、見る練習、頭の練習、計算の練習の36種類を、1つずつ、またはコースで続けて行う。文章は1・2年用、3・4年用、5・6年用を選べる。読む速さと中身の問題の結果をグラフに残す。海にもぐる潜水艦の絵の、速読・視野・記憶のトレーニングゲーム。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light;--deep:#07405a;--sea:#0d6f8c;--sky:#bdeaf0;--sand:#f7e2b4;--coral:#ff6845;--coral2:#c93f20;--ink:#0a2c3c;--paper:#fffdf7}
@@ -637,8 +637,8 @@ function famMenu(){
   try{await call('members/'+F.me.id,'DELETE');F.q=F.q.filter(x=>x.who!=F.me.id);const k=keyOf(F.me);try{localStorage.setItem('fukayomi-aqua-read',localStorage.getItem(k)||'{}')}catch{}leave();home()}catch(x){msg(why(x))}}}
 /* ===== コースを組む（ここから「コースを組むおわり」までは、試験でも読みこむ） ===== */
 /* はじめの見つもり（秒。せつめいと答える時間をふくむ）。練習するたびに、本人の実際の時間に近づく */
-const EST={speed:50,jump:50,ring:50,trace:75,words:55,tri:80,sides:45,page:45,miss:60,rule:75,cards:60,bub:45,check:150,ox:135,more:80,face:55,four:45,order:40,amida:60,maze:70,plate:70,sym:45,str:55,word:45,color:50,find:40,odd:40,none:60};
-const CAT={see:['jump','ring','words','tri','four','order'],read:['trace','sides','page'],und:['check','ox'],head:['more','miss','rule','face','cards','bub','amida','maze','plate','sym','str','word','color','find','odd','none']};
+const EST={speed:50,jump:50,ring:50,trace:75,words:55,tri:80,sides:45,page:45,miss:60,rule:75,cards:60,bub:45,check:150,ox:135,more:80,face:55,four:45,order:40,amida:60,maze:70,plate:70,sym:45,str:55,word:45,color:50,find:40,odd:40,none:60,calc:55,kuku:65,dots:70,seq:70,cube:50,block:80,diff:40,hidden:45};
+const CAT={see:['jump','ring','words','tri','four','order'],read:['trace','sides','page'],und:['check','ox'],head:['more','miss','rule','face','cards','bub','amida','maze','plate','sym','str','word','color','find','odd','none','cube','block','diff','hidden','calc','kuku','dots','seq']};
 /* 中身の問題のできぐあいで、時間の分け方と読む速さを変える */
 const MODE={up:{see:.35,read:.35,und:.1,head:.2,f:1.1},mid:{see:.3,read:.3,und:.2,head:.2,f:1},und:{see:.25,read:.15,und:.4,head:.2,f:.85}};
 const REST=20,EVERY=270,TIMES=[5,10,15,20];
@@ -761,7 +761,7 @@ function first(next){
 }
 /* ===== 版と設定 ===== */
 /* 公開するたびに上げる */
-const VER='2026.12.30-3';
+const VER='2026.12.31-1';
 /* サーバーにある版を読んで、くらべる。新しい版があれば true */
 function checkVer(el,url,btn){el.textContent=`${VER}（確かめています…）`;
  return fetch(url,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const v=t.match(/VER='([0-9.-]+)'/)?.[1];if(!v)throw 0;const old=v!==VER;el.textContent=old?`${VER}　新しい版 ${v} があります`:`${VER}　✓ 最新です`;if(btn)btn.hidden=!old;return old})
@@ -1256,6 +1256,91 @@ order(i){
    const show=k<0?`${a}${b}`:(t-LOOK)%STEP<STEP-250?list[k]:'';if(o.textContent!==show)o.textContent=show;
    if(k!==cur){cur=k;$('#xs').textContent=k<0?'おぼえてください':''}},
   tap(t){const k=Math.floor((t-LOOK)/STEP);if(t<LOOK||k>=N||tapped.has(k))return;tapped.add(k);const ok=yes.includes(k),m=$('#xs');m.textContent=ok?'○':'×';m.style.color=ok?'#0a7d57':'#c93f20'}})}
+});
+/* ===== 追加の練習（計算とイメージ 8種類） ===== */
+D.push(
+{id:'calc',n:'たしひき計算',s:'すばやく計算 10問',easy:'けいさんの 答えを おぼえて、「答える」を おします。',why:'見てすぐに考える力をつける練習です。',how:'たし算かひき算の式が出ます。答えがわかったら「答える」をおして、5つの中からえらびます。',tip:'指で数えず、ぱっと答えを思いうかべます。'},
+{id:'kuku',n:'九九チャレンジ',s:'かけ算 10問',easy:'かけざんの もんだいです。わかったら「答える」を おします。',why:'かけ算を、すばやく思い出す練習です。',how:'答えを出す問題、式をえらぶ問題、□に入る数を考える問題が、順に出ます。',tip:'九九を、声に出さずに思いうかべます。'},
+{id:'dots',n:'つぶつぶ たし算',s:'数を見てたす 8問',easy:'くろい まるを かぞえて、たします。',why:'数のかたまりを、ひと目でつかむ練習です。',how:'左と右の黒い丸の数をたします。わかったら「答える」をおして、答えをえらびます。',tip:'1つずつ数えず、5こや10このまとまりで見ます。'},
+{id:'seq',n:'数のきまり',s:'きまりを見つける 10問',easy:'数の ならびの「□」に 入る 数を えらびます。',why:'ならび方のきまりを見つける練習です。',how:'きまりよくならんだ数の中に、□が1つあります。わかったら「答える」をおして、入る数をえらびます。',tip:'となりの数との差を、くらべます。'},
+{id:'cube',n:'つみ木かぞえ',s:'形をつかむ 5問',easy:'つみ木は ぜんぶで 何こ？ うしろや 下に かくれた ものも かぞえます。',why:'見えない所まで思いうかべる練習です。',how:'積み木の数を数えます。下でささえている、かくれた積み木も入れます。',tip:'たての列ごとに、何こ積んであるかを数えます。'},
+{id:'block',n:'もようあわせ',s:'形をそろえる 5問',easy:'しかくを おすと、まわります。見本と おなじ もように します。',why:'形の向きを、すばやく見分ける練習です。',how:'右のしかくをおすと、向きが回ります。左の見本と同じもようにします。',tip:'はじめに見本の全体の形を見ます。'},
+{id:'diff',n:'ちがう絵さがし',s:'絵を見くらべる 10問',easy:'1つだけ ちがう 絵を おします。',why:'小さなちがいに、すばやく気づく練習です。',how:'4まいの絵のうち、1まいだけ大きさや向き、あわの数がちがいます。見つけておします。',tip:'目をあまり動かさず、4まいをいっしょに見ます。'},
+{id:'hidden',n:'かくれたことば',s:'ことばを見つける 5問',easy:'じゃまな 字が まざって います。かくれた ことばを 見つけます。',why:'文字をまとまりで読み取る練習です。',how:'言葉の字の間に、関係のない字がまざって出ます。わかったら「答える」をおして、かくれていた言葉をえらびます。',tip:'左から順に、字をとばしながら読みます。'});
+Object.assign(ICON,{
+calc:xIcon('<text x="100" y="74" font-size="46">8 + 5</text>'),
+kuku:xIcon('<text x="100" y="74" font-size="46">6 × 7</text>'),
+dots:xIcon(`<g>${[0,1,2,3,4,5,6,7].map(k=>`<circle cx="${32+(k%3)*24}" cy="${36+Math.floor(k/3)*24}" r="9"/>`).join('')}${[0,1,2,3].map(k=>`<circle cx="${132+(k%2)*24}" cy="${48+Math.floor(k/2)*24}" r="9"/>`).join('')}</g><text x="106" y="72" font-size="34">+</text>`),
+seq:xIcon('<text x="100" y="72" font-size="36">2 4 □ 8</text>'),
+cube:xIcon('<g stroke="#0a2c3c" stroke-width="3" stroke-linejoin="round"><path d="M100 10l30 16-30 16-30-16z" fill="#d7f1f5"/><path d="M70 26l30 16v34L70 60z" fill="#6cc3d4"/><path d="M130 26l-30 16v34l30-16z" fill="#2f97ae"/><path d="M70 60l30 16-30 16-30-16zM130 60l30 16-30 16-30-16z" fill="#d7f1f5"/><path d="M40 76l30 16v22L40 98zM100 76l30 16v22l-30-16z" fill="#6cc3d4"/><path d="M100 76L70 92v22l30-16zM160 76l-30 16v22l30-16z" fill="#2f97ae"/></g>'),
+block:xIcon('<g stroke="#0a2c3c" stroke-width="3"><path d="M55 15h90v90H55z" fill="#ffe7b8"/><path d="M55 15l45 45H55zM145 15v45h-45zM55 105V60h45zM145 105h-45V60z" fill="#0d6f8c"/></g>'),
+diff:xIcon(`${at('かに',22,6,.52)}${at('かに',122,6,.52)}${at('かに',22,62,.52)}${at('かめ',122,62,.52)}`),
+hidden:xIcon('<g font-size="34"><text x="46" y="60">か</text><text x="88" y="88" fill="#9aa9b4">ぬ</text><text x="126" y="52">め</text></g>')});
+GROUP[2][1].push('cube','block','diff','hidden');GROUP.push(['計算の練習',['calc','kuku','dots','seq']]);
+document.head.insertAdjacentHTML('beforeend',`<style>.xtiles{display:flex;gap:clamp(18px,6vw,60px);align-items:center;justify-content:center;flex-wrap:wrap}.xtiles>div{display:grid;gap:3px;width:min(40vw,240px,36vh)}.xtiles>div::before{content:attr(data-cap);grid-column:1/-1;text-align:center;font-weight:900}.xtiles svg{display:block;width:100%;height:auto;background:#ffe7b8}.quiz .xtiles button{padding:0;border:0;border-radius:0;min-width:0;min-height:0;background:none}.xcards{display:grid;grid-template-columns:repeat(2,min(38vw,220px,30vh));gap:12px;justify-content:center}.xcards button{aspect-ratio:4/3;padding:4px;border-radius:16px;background:var(--paper);border:5px solid transparent}.xcards svg{width:100%;height:100%}.xcards .yes{border-color:#0a7d57}.xcards .no{border-color:var(--coral2)}.xsum{display:flex;gap:16px;align-items:center;justify-content:center;font-size:40px;font-weight:900}.xsum svg{width:min(34vw,200px,28vh)}.xscat{display:flex;gap:.35em;justify-content:center;font-size:clamp(34px,8vw,60px);font-weight:900;height:2.4em;align-items:flex-start}</style>`);
+/* 数の答えの選たくしを5つ作る（0より小さい数は出さない） */
+const numOpts=(good,steps=[-3,-2,-1,1,2,3,10,-10])=>around(good,v=>{const w=v+pickOne(steps);return w<0?v:w});
+const numQuiz=(i,n,make)=>quizRun(i,n,k=>{const[text,good,extra={}]=make(k);return{view:`<span class="xbig">${text}</span>`,q:'答えはどれ？',hide:'',cls:'x32',good,opts:numOpts(good),...extra}},'');
+const XHIDE={'やさい・くだもの':['みかん','りんご','ぶどう','すいか','きゅうり','にんじん','だいこん','いちご','れもん','かぼちゃ','たまねぎ','ばなな'],'生きもの':['きりん','らくだ','うさぎ','くじら','いるか','ぺんぎん','ひつじ','かもめ','まぐろ','くらげ','こあら','たぬき'],'学校にあるもの':['こくばん','えんぴつ','つくえ','ふでばこ','じょうぎ','はさみ','のーと','ぼうし','とけい','かばん','ほうき','ちりとり'],'食べもの':['おにぎり','うどん','たまご','とうふ','せんべい','ようかん','こんぶ','ちくわ','しょうゆ','わさび','もなか','まんじゅう']};
+const inOrder=(w,s)=>{let k=0;for(const c of s)if(c===w[k])k++;return k===w.length};
+/* 当たりが1回目かどうかを数えながら、絵やもようを直接おす練習 */
+function tapRun(i,N,show1){
+ let k=0,first=0,ms=0;
+ play(i,{html:`<div class="quiz"><h2></h2><div class="view"></div><div></div></div>`});
+ const me=run,h=()=>$('.quiz h2'),V=()=>$('.quiz .view');
+ const ask1=()=>{if(run!==me)return;
+  if(k==N){stop();return result(i,{score:first/N,m:Math.round(200*first/N),rows:[['1回でできた',`${N}問中 ${first}問`],['かかった時間',(ms/1000).toFixed(1)+' 秒']]})}
+  const s=me.now();h().textContent=`${k+1}問目　`;
+  show1(k,h(),V(),()=>run===me&&!me.hold,ok=>{if(ok)first++;ms+=me.now()-s;k++;setTimeout(ask1,600)})};
+ const wait=()=>{if(run!==me)return;me.now()<0?setTimeout(wait,100):ask1()};wait()}
+Object.assign(GAME,{
+calc(i){const lo=low();numQuiz(i,10,k=>{if(k%2){const a=(lo?10:21)+rnd(lo?10:30),b=1+rnd(9);return[`${a} − ${b}`,a-b]}
+  const a=1+rnd(lo?10:25),b=1+rnd(lo?10:25);return[`${a} ＋ ${b}`,a+b]})},
+kuku(i){const lo=low(),dan=()=>lo?1+rnd(5):2+rnd(8),x=()=>1+rnd(9);
+ numQuiz(i,10,k=>{const a=dan(),b=x();
+  if(k%3==1){const good=`${a}×${b}`,set=new Set();while(set.size<4){const c=dan(),d=x();if(c*d!==a*b)set.add(`${c}×${d}`)}
+   return[a*b,good,{q:'この答えになる式はどれ？',opts:mix([good,...set])}]}
+  if(k%3==2)return[`□ × ${b} ＝ ${a*b}`,a,{q:'□に入る数はどれ？'}];
+  return[`${a} × ${b}`,a*b]})},
+dots(i){const size=low()?10:25,grid=n=>`<svg viewBox="0 0 100 ${size/5*20}" aria-hidden="true">${[...Array(size)].map((_,m)=>`<circle cx="${10+m%5*20}" cy="${10+Math.floor(m/5)*20}" r="8" fill="${m<n?'#0a2c3c':'none'}" stroke="#0a2c3c" stroke-width="2"/>`).join('')}</svg>`;
+ quizRun(i,8,()=>{const a=1+rnd(size),b=1+rnd(size);return{view:`<div class="xsum">${grid(a)}<span>＋</span>${grid(b)}</div>`,q:'ぜんぶで何こ？',hide:'',cls:'x32',good:a+b,opts:numOpts(a+b,[-5,-2,-1,1,2,5])}},'')},
+seq(i){const lo=low();numQuiz(i,10,k=>{let a;
+  if(!lo&&k%5==4){const r=2+rnd(2),s=1+rnd(3);a=[0,1,2,3].map(m=>s*r**m);if(rnd(2))a.reverse()}
+  else{const d=lo?pickOne([1,2,5,10]):2+rnd(8),s=1+rnd(lo?20:50);a=[0,1,2,3].map(m=>s+d*m);if(rnd(2))a.reverse()}
+  const j=rnd(4),good=a[j];return[a.map((v,m)=>m===j?'□':v).join('・'),good,{q:'□に入る数はどれ？'}]})},
+cube(i){const top=low()?2:3;
+ quizRun(i,5,()=>{
+  /* 手前ほど低くする。こうすると、どの列もいちばん上の面が見えて、数が1つに決まる */
+  const H=[[0,0,0],[0,0,0],[0,0,0]];let n=0;
+  for(let x=0;x<3;x++)for(let y=0;y<3;y++){const max=Math.min(x?H[x-1][y]:top,y?H[x][y-1]:top);H[x][y]=!x&&!y?top:Math.max(0,max-rnd(2));n+=H[x][y]}
+  const cubes=[];for(let x=0;x<3;x++)for(let y=0;y<3;y++)for(let z=0;z<H[x][y];z++)cubes.push([x,y,z]);
+  cubes.sort((p,q)=>p[0]+p[1]-q[0]-q[1]||p[2]-q[2]);
+  const view=`<svg class="xfull" viewBox="-90 -100 180 230" stroke="#0a2c3c" stroke-width="1.5" stroke-linejoin="round">${cubes.map(([x,y,z])=>{const X=(x-y)*26,Y=(x+y)*15-z*30;return`<path d="M${X} ${Y}l26 15-26 15-26-15z" fill="#d7f1f5"/><path d="M${X-26} ${Y+15}l26 15v30l-26-15z" fill="#6cc3d4"/><path d="M${X+26} ${Y+15}l-26 15v30l26-15z" fill="#2f97ae"/>`}).join('')}</svg>`;
+  return{view,q:'つみ木は何こ？',hide:'',cls:'x32',good:n,opts:numOpts(n,[-3,-2,-1,1,2,3])}},'')},
+block(i){const lo=low();
+ const tile=r=>`<svg viewBox="0 0 10 10" aria-hidden="true"><path d="${['M0 0V10H10z','M0 0H10L0 10z','M0 0H10V10z','M10 0V10H0z'][r%4]}" fill="#0d6f8c"/><path d="M0 0H10V10H0z" fill="none" stroke="#0a2c3c" stroke-width=".25"/></svg>`;
+ tapRun(i,5,(k,h,V,live,done)=>{const n=!lo&&k>2?3:2,goal=[...Array(n*n)].map(()=>rnd(4)),now=goal.map(g=>g+rnd(4));
+  if(now.every((r,m)=>r%4===goal[m]))now[0]++;
+  const best=now.reduce((a,r,m)=>a+(goal[m]-r%4+4)%4,0);let taps=0,over=false;
+  h.textContent+='見本と同じもようにしよう';
+  V.innerHTML=`<div class="xtiles"><div style="grid-template-columns:repeat(${n},1fr)" role="img" aria-label="見本" data-cap="見本">${goal.map(tile).join('')}</div><div style="grid-template-columns:repeat(${n},1fr)" id="xb" data-cap="ここをおす">${now.map((r,m)=>`<button data-m="${m}" aria-label="${m+1}まい目をまわす">${tile(r)}</button>`).join('')}</div></div>`;
+  V.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(over||!live())return;const m=+b.dataset.m;taps++;b.innerHTML=tile(++now[m]);
+   if(now.every((r,m)=>r%4===goal[m])){over=true;h.textContent='できた！';done(taps<=best+2)}})})},
+diff(i){
+ const card=(who,{s=1,rot=0,b=[0,1,2]})=>`<svg viewBox="0 0 160 120" aria-hidden="true"><g transform="translate(70 62) rotate(${rot}) scale(${s}) translate(-50 -50)">${ART[who]}</g>${b.map(m=>`<circle cx="${[142,128,146][m]}" cy="${[22,52,86][m]}" r="9" fill="#bfe8f2" stroke="#0d6f8c" stroke-width="3"/>`).join('')}</svg>`;
+ tapRun(i,10,(k,h,V,live,done)=>{const who=pickOne(NAMES),j=rnd(4),kind=k<3?0:k<6?1:2;
+  const other=kind==0?{s:.72}:kind==1?{rot:rnd(2)?28:-28}:{b:[0,1,2].filter(m=>m!==rnd(3))};
+  let miss=false,over=false;h.textContent+='ちがう絵はどれ？';
+  V.innerHTML=`<div class="xcards">${[0,1,2,3].map(m=>`<button data-m="${m}" aria-label="絵${m+1}">${card(who,m===j?other:{})}</button>`).join('')}</div>`;
+  V.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(over||!live()||b.disabled)return;
+   if(+b.dataset.m!==j){miss=true;b.className='no';b.disabled=true;return}
+   over=true;b.className='yes';done(!miss)})})},
+hidden(i){const kana=[...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわ'],extra=low()?1:2;
+ const list=mix(Object.entries(XHIDE).flatMap(([c,L])=>L.map(w=>[c,w])));
+ quizRun(i,5,k=>{const[cat,good]=list[k],chars=[...good],noise=kana.filter(c=>!good.includes(c));
+  for(let n=0;n<extra;n++)chars.splice(1+rnd(chars.length-1),0,pickOne(noise));
+  const seen=chars.join(''),others=mix(XHIDE[cat].filter(w=>w!==good&&!inOrder(w,seen))).slice(0,3);
+  return{view:`<div class="xscat">${chars.map(c=>`<span style="margin-top:${rnd(5)/4}em">${c}</span>`).join('')}</div>`,first:`かくれた言葉は？（ヒント: ${cat}）`,hide:'',good,opts:mix([good,...others])}},'')}
 });
 /* ===== 追加の練習おわり ===== */
 /* 文章を20文字までの行に分ける。文の終わりを先に、次に読点、最後に言葉の切れ目 */

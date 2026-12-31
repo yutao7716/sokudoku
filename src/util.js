@@ -1,5 +1,5 @@
 // 記録の確認と、週の計算
-const GAMES = ["speed","jump","ring","trace","words","tri","sides","page","miss","rule","cards","bub","check","ox","more","face","four","order","amida","maze","plate","sym","str","word","color","find","odd","none"];
+const GAMES = ["speed","jump","ring","trace","words","tri","sides","page","miss","rule","cards","bub","check","ox","more","face","four","order","amida","maze","plate","sym","str","word","color","find","odd","none", "cube", "block", "diff", "hidden", "calc", "kuku", "dots", "seq"];
 export const ICONS = ["たこ","かに","かめ","くらげ","くじら","ひとで","さかな","ぺんぎん"];
 const JST = 9 * 3600e3;
 export const DAY = 864e5;
