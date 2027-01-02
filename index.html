@@ -658,7 +658,7 @@ function first(){
 }
 /* ===== 版と設定 ===== */
 /* 公開するたびに上げる */
-const VER='2026.12.31-1';
+const VER='2027.01.03-1';
 /* サーバーにある版を読んで、くらべる。新しい版があれば true */
 function checkVer(el,url,btn){el.textContent=`${VER}（確かめています…）`;
  return fetch(url,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const v=t.match(/VER='([0-9.-]+)'/)?.[1];if(!v)throw 0;const old=v!==VER;el.textContent=old?`${VER}　新しい版 ${v} があります`:`${VER}　✓ 最新です`;if(btn)btn.hidden=!old;return old})

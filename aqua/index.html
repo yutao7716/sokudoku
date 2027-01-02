@@ -21,6 +21,12 @@
 <div id="read" hidden><header><button id="readback" class="pillbtn"></button><div id="readbar"></div></header><div id="readbox"></div></div>
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="load"><b>ふかよみ号 水族館</b><i><s></s></i><p>海の生き物をあつめています…</p></div>
-<script type="module" src="js/main.js"></script>
+<script src="js/sync.js"></script>
+<script type="module">
+// 記録をつないだ端末は、開くときに保存してある記録を受けとってから始める（つながらないときは、そのまま始める）
+try { await window.YoteiSync?.startup(); } catch (e) {}
+await import('./js/main.js');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
 </body>
 </html>
